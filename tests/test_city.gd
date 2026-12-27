@@ -303,3 +303,15 @@ func test_elevated_story_building_sign_panels_are_removed() -> void:
 	for mesh_name in ["Mesh", "Mesh2", "Mesh3", "Mesh4", "Mesh5", "Mesh6", "Mesh7", "Mesh8", "Mesh9", "Mesh10", "Mesh11", "Mesh12", "Mesh13"]:
 		check(city._model.find_child(mesh_name, true, false) == null, "%s elevated story sign panel removed" % mesh_name)
 	city.free()
+
+
+func test_bushes_are_muted_olive() -> void:
+	var props := load("res://scripts/world/city_props.gd")
+	var mesh: ArrayMesh = props.model_mesh("bush")
+	if mesh == null:
+		return
+	for s in mesh.get_surface_count():
+		var material := mesh.surface_get_material(s) as BaseMaterial3D
+		if material != null:
+			var c := material.albedo_color
+			check(c.g - c.r < 0.35 and c.g < 0.7, "bush colour is muted olive, not lime: %s" % str(c))

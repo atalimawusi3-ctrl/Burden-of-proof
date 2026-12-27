@@ -344,7 +344,7 @@ func _remove_old_cars() -> void:
 
 func _is_old_car_triangle(a: Vector3, b: Vector3, c: Vector3) -> bool:
 	var top := maxf(a.y, maxf(b.y, c.y))
-	if top < 0.3 or top > 2.2:
+	if top < 0.1 or top > 2.2:
 		return false   # flat road markings stay; so do taller things such as buildings
 	return VehiclesScript.in_old_car((a.x + b.x + c.x) / 3.0, (a.z + b.z + c.z) / 3.0)
 

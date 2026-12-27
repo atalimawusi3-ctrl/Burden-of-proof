@@ -99,12 +99,30 @@ static func build_models(props: Array) -> Node3D:
 	return root
 
 
+## Models whose colour clashes with the muted 1940s street are pulled toward this colour.
+const TINTS := {"bush": Color("#4d5a3b")}
+const TINT_AMOUNT := 0.7
+
+
+## Re-colours every material of the mesh (on copies, so the loaded model file is not changed).
+static func _tint(mesh: ArrayMesh, target: Color) -> void:
+	for s in mesh.get_surface_count():
+		var material := mesh.surface_get_material(s) as BaseMaterial3D
+		if material == null:
+			continue
+		var copy := material.duplicate() as BaseMaterial3D
+		copy.albedo_color = copy.albedo_color.lerp(target, TINT_AMOUNT)
+		mesh.surface_set_material(s, copy)
+
+
 ## One merged mesh for the kind, scaled to its real-world size, standing on y = 0 and centred on x/z.
 static func model_mesh(kind: String) -> ArrayMesh:
 	if _mesh_cache.has(kind):
 		return _mesh_cache[kind]
 	var info: Dictionary = MODELS[kind]
 	var out := merged_mesh(MODEL_DIR + info["file"] + ".glb", info["fit"], float(info["size"]))
+	if out != null and TINTS.has(kind):
+		_tint(out, TINTS[kind])
 	_mesh_cache[kind] = out
 	return out
 
