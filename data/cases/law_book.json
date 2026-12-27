@@ -1,0 +1,176 @@
+{
+  "title": "The Law Book",
+  "subtitle": "New York law, as it stood in the 1940s",
+  "chapters": [
+    {
+      "id": "objections",
+      "title": "Objections",
+      "entries": [
+        {
+          "id": "hearsay",
+          "title": "Hearsay",
+          "text": "A witness may not repeat what someone else said outside court in order to prove that what was said is true. The person who said it was not under oath and cannot be cross-examined.\n\nIn court: Words offered only to show they were spoken, such as a threat or an order, are not offered for their truth, and may come in."
+        },
+        {
+          "id": "foundation",
+          "title": "No foundation",
+          "text": "Before an exhibit or a witness's statement is received, the party offering it must first show what it is and where it came from.\n\nIn court: A witness who handled or recognises the exhibit identifies it and explains how it reached the court. Without that, the objection is sustained."
+        },
+        {
+          "id": "relevance",
+          "title": "Relevance",
+          "text": "Evidence must tend to prove or disprove a fact that matters to the charge. Interesting background is not enough.\n\nIn court: Tie it to who was, or was not, at the scene, to the motive, or to the means. If you cannot say what it proves, expect to lose the point."
+        },
+        {
+          "id": "other_crimes",
+          "title": "Other crimes and bad acts",
+          "text": "The People may not prove that the accused committed other crimes simply to show he is a bad man. People v. Molineux (1901) allows it only to show motive, intent, absence of mistake, a common scheme, or identity.\n\nIn court: Object when the prosecutor reaches for a client's past. If he names one of those five purposes, the judge will usually let it in with a warning to the jury."
+        },
+        {
+          "id": "speculation",
+          "title": "Speculation",
+          "text": "A witness testifies to what he saw, heard or did. He may not guess at what happened, or at what another person thought.\n\nIn court: Press the witness on how he knows it. If the answer is 'I assumed', ask the court to strike it."
+        },
+        {
+          "id": "leading",
+          "title": "Leading question",
+          "text": "On direct examination the lawyer may not put the answer in the witness's mouth. Leading is allowed on cross-examination.\n\nIn court: Object to a prosecutor feeding his own witness. Remember the rule cuts both ways when you question your own witnesses."
+        },
+        {
+          "id": "asked_answered",
+          "title": "Asked and answered",
+          "text": "A question the witness has already answered may not be asked again and again to wear him down or to repeat a point for the jury.\n\nIn court: The judge decides how much repetition is fair. A new angle on the same point is usually allowed."
+        },
+        {
+          "id": "opinion",
+          "title": "Opinion",
+          "text": "Ordinary witnesses give facts. Conclusions are for the jury, except where an expert is qualified to give an opinion in his own field.\n\nIn court: Ask who is qualified to say it. A neighbour may say what he saw the man do. He may not say what the man intended."
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "title": "Bill of Rights",
+      "entries": [
+        {
+          "id": "self_incrimination",
+          "title": "Due process and silence",
+          "text": "The New York Constitution of 1938 (Article I, section 6) says no person may be held to answer for a capital or otherwise infamous crime without indictment by a grand jury, may be twice put in jeopardy for the same offense, or be compelled to be a witness against himself.\n\nIn court: A defendant may decline to testify. The jury is told not to hold his silence against him."
+        },
+        {
+          "id": "counsel",
+          "title": "Right to counsel",
+          "text": "Article I, section 6 also allows the accused to appear and defend in person and with counsel.\n\nIn court: This is why your client has a lawyer at all. It is your seat at the defense table."
+        },
+        {
+          "id": "bail_punishment",
+          "title": "Bail and punishment",
+          "text": "Article I, section 5 forbids excessive bail and excessive fines, and cruel and unusual punishments.\n\nIn court: Bail is argued before trial. The Constitution sets the limit, not the amount."
+        },
+        {
+          "id": "searches",
+          "title": "Searches and telephone taps",
+          "text": "Article I, section 12 protects against unreasonable searches and seizures. The 1938 convention added protection against unreasonable interception of telephone and telegraph communications, with ex parte orders issued only on oath that there is reasonable ground to believe evidence of crime may be obtained.\n\nIn court: The page on illegal searches explains why this protection is weaker in the courtroom than it sounds."
+        }
+      ]
+    },
+    {
+      "id": "penal",
+      "title": "Penal Law 1909",
+      "entries": [
+        {
+          "id": "murder",
+          "title": "Murder",
+          "text": "Murder in the first degree (sections 1044 and 1045) is a killing with deliberate and premeditated design, or in the course of a felony. It is punished by death, unless the jury recommends life imprisonment under section 1045-a, added in 1937 for felony murder.\n\nIn court: Premeditation is the point to fight over. Without it, the charge falls to a lower degree."
+        },
+        {
+          "id": "manslaughter",
+          "title": "Manslaughter",
+          "text": "Manslaughter in the second degree (section 1053) carries a maximum of fifteen years. It is the lesser homicide, without the planned design that murder requires.\n\nIn court: Show the jury the killing was not planned. The first-degree term is not set down in this book."
+        },
+        {
+          "id": "larceny",
+          "title": "Grand larceny",
+          "text": "Grand larceny in the first degree (sections 1294, 1295) is the taking of property worth more than $500, punished by a term not exceeding ten years. In the second degree (sections 1296, 1297) the value is over $100 and up to $500, and the term does not exceed five years.\n\nIn court: The value of the property decides the degree. Disputing the value can reduce the charge."
+        },
+        {
+          "id": "robbery_burglary",
+          "title": "Robbery and burglary",
+          "text": "Robbery is taking property from a person by force or fear. Burglary is entering a building to commit a crime inside. Burglary in the second degree carries up to fifteen years and in the third degree up to ten (section 407). The terms for the first degree are not set down here.\n\nIn court: Entry and intent are separate elements. The People must prove both."
+        },
+        {
+          "id": "extortion",
+          "title": "Extortion",
+          "text": "Section 850 defines extortion as obtaining property from another, with his consent, induced by a wrongful use of force or fear, or under color of official right. The term is not set down here.\n\nIn court: The victim paid willingly out of fear. That is what separates it from robbery."
+        },
+        {
+          "id": "bribery",
+          "title": "Bribery",
+          "text": "Sections 371 and 372 make it a crime to give or offer a bribe to an officer, and for an officer to take one. The punishment is up to ten years, a fine of up to $5,000, or both.\n\nIn court: Both sides are guilty. Look for who approached whom, and when."
+        },
+        {
+          "id": "policy",
+          "title": "Policy and the numbers",
+          "text": "Section 974 makes it a misdemeanor to keep a place for policy, to take or deliver money in the game, or to possess policy slips. Section 975 makes possession of the slips presumptive evidence of knowing possession.\n\nIn court: The presumption helps the People. You must show the slips were not the defendant's."
+        },
+        {
+          "id": "sullivan",
+          "title": "The Sullivan Act",
+          "text": "Since 1911 it has been an offense in New York to possess a concealable pistol without a license. Carrying certain weapons such as a slungshot or metal knuckles is a felony. The exact penalties are not set down here.\n\nIn court: A weapon found on your client is the offense itself. The question is whether he knew it was there and whether it was his."
+        }
+      ]
+    },
+    {
+      "id": "procedure",
+      "title": "Procedure",
+      "entries": [
+        {
+          "id": "grand_jury",
+          "title": "Indictment",
+          "text": "A felony prosecution begins with an indictment from a grand jury. The grand jury hears only the People's evidence.\n\nIn court: The charge in your case file is the indictment. The People are bound to it at trial."
+        },
+        {
+          "id": "confessions",
+          "title": "Confessions",
+          "text": "Code of Criminal Procedure section 395: a confession may be received unless made under fear produced by threats. It cannot convict unless there is additional proof that the crime was committed. The independent proof must establish the corpus delicti without relying on the confession.\n\nIn court: A confession alone is not enough. Ask what, apart from the confession, shows a crime occurred."
+        },
+        {
+          "id": "accomplices",
+          "title": "Accomplices",
+          "text": "Section 399: a conviction cannot rest on an accomplice's testimony unless it is corroborated by other evidence that tends to connect the defendant with the crime. Showing only that the crime happened as the accomplice described is not enough (People v. Maione, 1940).\n\nIn court: An accomplice's story needs support that points at your client. Look for what backs him up, and what does not."
+        },
+        {
+          "id": "capital",
+          "title": "The death sentence",
+          "text": "In the 1940s a conviction for premeditated first-degree murder carried a mandatory sentence of death. In felony murder the jury could recommend life under section 1045-a.\n\nIn court: Whether the charge is premeditated or felony murder decides whether the jury has any choice over the sentence."
+        }
+      ]
+    },
+    {
+      "id": "traps",
+      "title": "1940s Traps",
+      "entries": [
+        {
+          "id": "illegal_search",
+          "title": "Illegal searches",
+          "text": "Under People v. Defore (1926), evidence found in an unlawful search was still admitted in New York. The rule that excludes it came to the state only with Mapp v. Ohio (1961).\n\nIn court: A motion to suppress will not succeed. You can attack the officer's credibility but cannot keep the exhibit out."
+        },
+        {
+          "id": "no_miranda",
+          "title": "No warnings",
+          "text": "Police were not required to warn a suspect of his right to silence or to counsel. Miranda v. Arizona is from 1966.\n\nIn court: The question is whether the statement was voluntary. Fear produced by threats makes it inadmissible."
+        },
+        {
+          "id": "wiretaps",
+          "title": "Wiretaps",
+          "text": "The constitution allowed taps on an ex parte order, but taps made without one were often still received in court. Berger v. New York (1967) later struck down the state's eavesdropping law.\n\nIn court: A recording may be played even if the police were careless in getting it."
+        },
+        {
+          "id": "polygraph",
+          "title": "Lie detectors",
+          "text": "A polygraph result is not accepted as evidence. The courts follow Frye v. United States (1923), which requires a method to be generally accepted in its field.\n\nIn court: A client who passed a test cannot tell the jury so."
+        }
+      ]
+    }
+  ]
+}

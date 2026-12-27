@@ -1,0 +1,99 @@
+# Handoff: Burden of Proof (Godot 4.8), state on 2026-12-27
+
+Base = user's Phase 2 zip (BurdenOfProof_Phase2_StoryProgression_01). Everything below the Phase 2 section was added on top of it; see CHANGED_FILES.txt in the patch zip.
+
+Run tests: `./run_tests.sh` (headless; 183 tests, 0 failed at last run). Expected ERROR lines come from corrupt-save tests.
+
+## Just built (this session)
+- Law Book filled in (`data/cases/law_book.json`, 5 tabs, verified rows only; unknown penalties left out on purpose).
+- New objections other_crimes, speculation, opinion (`data/cases/objections.json`) plus 4 clue templates using them.
+- Story system for Chapter One ("The Last Witness"), voice script from the user's PDF:
+  - `data/story/ch01.json`: 8 scenes, 159 lines, plus `clips` map (line id -> clip ids). Lines without an entry play as text only.
+  - `scripts/story/story_data.gd`, `dialogue_runner.gd`, `story_director.gd`; `scripts/ui/dialogue_box.gd` (subtitles, choices, voice, Auto/Skip, `cinematic` mode).
+  - `audio/voice/CH01/<speaker>/CH01_<SPK>_NNN.mp3`: the user's clips (see README.md in that folder).
+  - Case manager: `play_scene`, `play_story`, `play_opening_if_new` (plays scene01 then scene02 once, tracked in user://story_progress.json; skipped when headless). Director staged scenes: scene01 (city flyover), scene02 (law office with Elias + Arthur model), scene06/07 (3D courtroom). Other scenes fall back to subtitles on a dark card.
+  - The old "Story" tab in the case book is switched off (ctx `scenes` is empty) because the user wants cutscenes in the world, like GTA.
+
+## Not verified yet
+- Cutscene shots were checked in software renders (opening flyover, office, Arthur and Elias shots look right; courthouse establishing shot shows a plain grey slab). Re-run `tools/capture_cutscene.gd` after any change (run it in the background with nohup, it takes about 2 minutes).
+- Nothing tested on a real phone.
+
+## Clip mapping problem (waiting on the user)
+Clip counts differ from the script for Narrator (14 clips / 21 lines), Reed (9/13), Arthur (42/45), Hotel (6/7), Elias (15/14, mapped by hand with one split line). Only speakers whose clips match are linked: Elias, Whitmore, Mercer, Sloane, Judge, Finch, Second Voice, Officer, Arthur lines 1-25, Hotel lines 1-4. The user is resending a complete zip; when it arrives compare counts per speaker first and only link lines when order is certain. `/home/claude/work/*.py` held the helper scripts (script parsing, duration alignment); `build_story.py` regenerates `ch01.json` from the script PDF text.
+
+## Decisions from the user
+- Fixed protagonist Arthur Bell (no customisation). Fixed scripted main story with missions (map markers) plus sidequests (procedural cases, city errands); after the final chapter everything unlocks in the same city.
+- Law office interior is code-built: do not touch `law_office.gd`.
+- Audio and touch controls: the user handles them.
+- Design doc must be updated (quiz-style interview first, per their preference).
+
+## Next steps
+1. Render and fix cutscene camera shots; make the opening feel like a game start (title card, fades).
+2. Missions and map markers (also a minimap to the courthouse).
+3. Sets for the detention office, hotel lobby and corridor, and Unknown Man's office (scenes 03, 04, 05, 08).
+4. Finish voice mapping from the user's full zip.
+5. Update the design doc.
+
+
+## Character models (added 2026-12-25)
+- `scripts/world/character_library.gd`: role -> model file. Roles: reed (Drex, courtroom prosecutor), elias (Gordon, office cutscene), sloane (boss mafia, not placed in a scene yet), officer (police, replaces the courtroom bailiff). Missing files fall back to the code-built CourtFigure. `model_figure.gd` poses bones (arms down, nod, shake, gesture). Credits list is in the library (CREDITS), no credits screen yet.
+- Tools: `tools/prep_model.gd` (decimate + shrink textures), `tools/rig_arms.gd` (gives a T-posed static model a 9-bone skeleton), `tools/capture_cast.gd`, `tools/capture_court_cast.gd`.
+- Real gavel prop on the bench (`assets/props/gavel.glb`), taps on bang.
+- KNOWN BUG: `officer_rigged.glb` stretches badly when the arm is raised or the head nods (neck and sleeve stretch); neutral pose is fine, and Sloane's rig works. Cause not found (bone rests and skin look the same as Sloane's). The bailiff is static so it is not visible in the game yet.
+- The judge model (482k tris) cannot be slimmed with Godot's simplifier (mesh breaks into holes even at 57k); needs Blender. The code-built judge stays. The clerk upload is a headless clothing set (116k tris), unusable.
+- Not placed yet: Sloane (scene 08 has no set), Mercer, Finch, receptionist, judge, clerk (all still code-built or unsourced).
+
+## Story sets and credits (added 2026-12-26)
+- `scripts/world/story_set.gd`: small built interiors (hotel_lobby for scene04, unknown_office for scene08), hidden until their scene plays; the director builds them on first use (`SET_FOR`, `SET_ORIGINS`) and `cases.enter_stage_set()/leave_stage_set()` hide and restore the street. Sloane (real model) stands in his office; the Second Voice is a code-built placeholder. The hotel receptionist is a code-built placeholder woman (CourtFigure "reporter"). Finch uses the courtroom clerk figure (new "clerk" courtroom shot).
+- Credits: `scripts/ui/credits_screen.gd` + `data/story/credits.json` (edit this file to add names, voice actors, new model credits; a test fails if a model in the character library has no credit). `cases.play_credits()` rolls them; a chapter file can set `"credits_after": "<scene id>"` and the credits roll after that scene ends. No chapter sets it yet (only Chapter One exists). Drex is CC-BY-NC: remove or replace him before any monetisation.
+- Tools: `tools/capture_sets.gd`, `tools/capture_credits.gd`. Tests: 162 pass.
+
+## City visual overhaul (Dec 26)
+- `city_textures.gd`: procedural brick / asphalt / concrete, triplanar. Applied in `city.gd` (`_vary_building_colours`, `_texture_street`).
+- `city_facades.gd`: muted period palette, framed recessed windows, stone cornices with brackets. Facade triangle cap raised to 70000 in test_city.
+- `city_props.gd`: street furniture now uses the City Props pack (`assets/props/city/*.glb`, slimmed to 128 px textures). One MultiMesh per kind (`build_models`); mailbox, newsstand and barrel stay code-built. Manhole covers sit in the roads. Trees and bushes are sparse on pavements.
+- Unused from the pack (not imported): street light, traffic lights, stop sign, bike rack, barrier, cone, leaves, floor trash, long bush/tree. The city model's own lamps are still used.
+- TODO: credit the City Props pack author/licence in `data/story/credits.json` once known. Sidewalk texture, crosswalks, period cars, night look still to check.
+
+
+## Phase 1 follow-up: storefront alignment and solid facades (Dec 26)
+- Fixed generated storefront doors/windows floating away from the imported building fronts: facade offset reduced from 1.22 m to 0.36 m, matching the measured imported detail mesh projection.
+- Added solid box collision to each building detail shell, closing walk-through gaps at storefront/window areas. Kept mass collision as triangle meshes so the larger mass footprint does not block pavements.
+- Added regression checks for facade alignment and facade box collision.
+- Full headless suite: 168 tests, 0 failed. Godot still reports 2 leaked ObjectDB instances and 1 resource in use at shutdown; this is tracked, not silently treated as clean.
+- Physical Android playtest and visual confirmation of every storefront remain outstanding.
+
+## Phase 2 story travel (Dec 26)
+- Added `scripts/world/taxi_travel.gd`: reusable placeholder taxi, proximity interaction, short pull-away, fade transition and sequential destination travel.
+- Taxi unlocks after scene02 and after the case file is opened from the office desk.
+- Route: detention office (scene03), Argent Hotel lobby (scene04), hotel service corridor (scene05), courthouse (scenes06/07), then Sloane's office (scene08).
+- Added code-built detention-office and hotel-corridor environments in `story_set.gd`; staged scenes03 and05 in `story_director.gd`.
+- Destination set remains visible after the cutscene so control returns to Arthur at the destination. Taxi is ready for the next leg.
+- `story_progress.json` now preserves `seen`, `travel_stage`, and `case_file_examined` fields while remaining compatible with older files.
+- Reworked story scene callbacks to use bound methods; fixed toast tween replacement to avoid callbacks against freed toast labels.
+- Verification: Godot import/startup passed; 14 story tests passed; 162 non-story tests passed; end-to-end taxi route scene03→scene08 passed.
+- Limitations: taxi is not drivable; destination sets are staged spaces rather than full explorable buildings; Android playtest remains outstanding; existing shutdown resource leak warnings remain. Running/sprinting FBX files are not yet integrated.
+
+## Pavements and crosswalks (Dec 26)
+- `city_markings.gd`: concrete slab overlay on every block's pavement and zebra crosswalks on all four arms of each junction (two meshes, `PavementSlabs` and `Crosswalks`). Both use CULL_DISABLED because the shared quad winding faces down for horizontal quads.
+- No fire escapes (the user did not want them).
+
+## Taxi model (Dec 26)
+- `assets/vehicles/taxi.glb`: the user's 1950s Checker taxi, slimmed with prep_model to 11k triangles, 256 px textures. `taxi_travel.gd` loads it, scales it to 5 m, flips it to face -Z and falls back to the old box taxi if the file is missing.
+- Other vehicle uploads (1938 Vairogs flatbed, 1940 Ford V8, Volvo PV4) are not imported yet. The city's parked cars are baked into the city mesh.
+- Credit the taxi model author in `data/story/credits.json` once the name and licence are known.
+
+## Parked vehicles (Dec 26)
+- `city_vehicles.gd`: the city model's 14 boxy parked cars are cut out of Street_detail/Street_glow (`_remove_old_cars`, positions in `OLD_CARS`) and replaced by the supplied models: 1940 Ford V8, Volvo PV4, 1938 flatbed and the Checker taxi (`assets/vehicles/`, slimmed). One MultiMesh per model, plus box collision (the old cars were not solid).
+- Floating "VOLVO PV4" text mesh in the Volvo file is skipped by `CityProps.merged_mesh` (names starting with "Text").
+- TODO credits for all four vehicle authors once names and licences are known.
+
+## Movement (Dec 26): run, sprint, jump
+- Mixamo clips in `assets/characters/lawyer/anims/` (running, sprinting, jumping). `PlayerModel` adds them as run/sprint/jump; gait follows speed (walk <= 3.2, run <= 5.4, else sprint). Player: Shift (or touch RUN button) runs at 4.6 m/s, sprint at 6.2 after 2 s of running; Space (or touch JUMP) hops 5 m/s up. Touch buttons are bottom-right in `touch_controls.gd`.
+
+## QA report pass (Dec 26)
+- HUD states: `hud_state.gd` fades minimap, clock, site name and touch buttons while `GameInput.locked` (dialogue, cutscenes, books, taxi); expanded map (M) stays. Compact minimap drawn at 68%.
+- Courtroom: stronger lights plus two fills, `room_fill.gd` self-fill shader on the room, figures and story sets (0.32 courtroom, 0.45 story sets); gallery spectators seated at the bench.
+- Dialogue cameras re-authored in `story_set.gd` (side/over-the-shoulder shots so Arthur no longer blocks the receptionist; Mercer close-up in the corridor; look targets lowered so faces sit above the dialogue panel). Opening city shot raised so no rooftop fills the foreground.
+- `tools/audit_voice.py` writes `VOICE_AUDIT.md`: 57 of 159 lines unmapped; 42 of those have a clip with their own name on disk; 22 clips of 5+ words fail a length sanity check (e.g. a 19-word line in a 1.6 s clip), including mapped Elias lines. Mappings were NOT changed: listen first.
+- Not done from the report: facial detail, hotel/office dressing, resolution tests, collision/objective/taxi test matrix (needs device play).

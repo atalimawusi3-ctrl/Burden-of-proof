@@ -1,0 +1,326 @@
+{
+  "key_clean": [
+    {
+      "text": "Muddy boot prints near {scene} match {culprit}'s distinctive worn heel.",
+      "type": "physical",
+      "skill": "perception",
+      "source": "scene",
+      "weight": [
+        12,
+        16
+      ]
+    },
+    {
+      "text": "A pawn ticket in {culprit}'s name for an item taken in the crime, found near {scene}.",
+      "type": "document",
+      "skill": "logic",
+      "source": "scene",
+      "weight": [
+        12,
+        16
+      ],
+      "crimes": [
+        "burglary",
+        "larceny"
+      ]
+    },
+    {
+      "text": "{witness} saw {culprit} hurrying away from {scene} around the time of the crime.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        12,
+        16
+      ],
+      "quote": "I saw {culprit} hurrying away from {scene} around the time it happened. Head down, never looked back."
+    },
+    {
+      "text": "A torn thread of {culprit}'s overcoat was caught at {scene}.",
+      "type": "physical",
+      "skill": "perception",
+      "source": "scene",
+      "weight": [
+        12,
+        16
+      ]
+    },
+    {
+      "text": "A bloodstained handkerchief monogrammed with {culprit}'s initials was found near {scene}.",
+      "type": "physical",
+      "skill": "perception",
+      "source": "scene",
+      "weight": [
+        12,
+        16
+      ],
+      "crimes": [
+        "assault"
+      ]
+    },
+    {
+      "text": "The pry marks at {scene} match a crowbar {culprit} bought at a hardware store the week before.",
+      "type": "physical",
+      "skill": "logic",
+      "source": "scene",
+      "weight": [
+        12,
+        16
+      ],
+      "crimes": [
+        "burglary"
+      ]
+    },
+    {
+      "text": "A claim check stub for the stolen briefcase, made out to {culprit}, was found at {scene}.",
+      "type": "document",
+      "skill": "logic",
+      "source": "scene",
+      "weight": [
+        12,
+        16
+      ],
+      "crimes": [
+        "larceny"
+      ]
+    }
+  ],
+  "key_curable": [
+    {
+      "text": "A ledger page showing {culprit} owed the victim money, found at {scene}.",
+      "type": "document",
+      "skill": "legal",
+      "source": "scene",
+      "weight": [
+        14,
+        18
+      ],
+      "flaw": "foundation",
+      "curable": true,
+      "crimes": [
+        "larceny",
+        "assault"
+      ]
+    },
+    {
+      "text": "A broken watch chain found near {scene}, said to match {culprit}'s pocket watch.",
+      "type": "physical",
+      "skill": "logic",
+      "source": "scene",
+      "weight": [
+        14,
+        18
+      ],
+      "flaw": "foundation",
+      "curable": true
+    },
+    {
+      "text": "{witness} says the victim told them {culprit} had threatened to settle things.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        14,
+        18
+      ],
+      "flaw": "hearsay",
+      "curable": true,
+      "crimes": [
+        "assault"
+      ],
+      "quote": "The victim told me {culprit} had threatened to settle things. Those were the words I was given."
+    },
+    {
+      "text": "{witness} says {culprit} had been boasting about coming into easy money.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        14,
+        18
+      ],
+      "flaw": "hearsay",
+      "curable": true,
+      "crimes": [
+        "burglary",
+        "larceny"
+      ],
+      "quote": "I heard from a friend of a friend that {culprit} had been boasting about coming into easy money."
+    },
+    {
+      "text": "A telegram {culprit} sent the night before, found near {scene}.",
+      "type": "document",
+      "skill": "legal",
+      "source": "scene",
+      "weight": [
+        14,
+        18
+      ],
+      "flaw": "foundation",
+      "curable": true
+    },
+    {
+      "text": "{witness} says {culprit} was caught using the same method on a job two years ago.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        14,
+        18
+      ],
+      "flaw": "other_crimes",
+      "curable": true,
+      "crimes": [
+        "burglary",
+        "larceny"
+      ],
+      "quote": "Two years back I saw {culprit} work a job the very same way. Same tools, same trick."
+    },
+    {
+      "text": "A locksmith, {witness}, says the lock at {scene} was forced with a pry bar.",
+      "type": "testimony",
+      "skill": "logic",
+      "source": "witness",
+      "weight": [
+        14,
+        18
+      ],
+      "flaw": "opinion",
+      "curable": true,
+      "crimes": [
+        "burglary"
+      ],
+      "quote": "Thirty years at the trade. That lock was forced with a pry bar, no question."
+    }
+  ],
+  "alibi": [
+    {
+      "text": "A diner receipt, time-stamped during the crime, in {client}'s pocket.",
+      "type": "document",
+      "skill": "logic",
+      "source": "scene",
+      "weight": [
+        10,
+        14
+      ]
+    },
+    {
+      "text": "{witness} says {client} was at the card table all night.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        10,
+        14
+      ],
+      "quote": "{client} was at the card table all night. I dealt half the hands myself."
+    },
+    {
+      "text": "A streetcar conductor's log placing {client} across town.",
+      "type": "document",
+      "skill": "legal",
+      "source": "scene",
+      "weight": [
+        10,
+        14
+      ],
+      "flaw": "foundation",
+      "curable": true
+    }
+  ],
+  "herring": [
+    {
+      "text": "{other} argued with the victim a month ago.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        4,
+        6
+      ],
+      "relevance": "weak",
+      "quote": "{other} and the victim had words a month back. Loud ones, in front of everybody."
+    },
+    {
+      "text": "{other} owns a coat much like the one described in the case.",
+      "type": "physical",
+      "skill": "perception",
+      "source": "scene",
+      "weight": [
+        4,
+        6
+      ],
+      "relevance": "weak"
+    }
+  ],
+  "trap": [
+    {
+      "text": "An unsigned letter accusing {culprit}, author unknown.",
+      "type": "document",
+      "skill": "legal",
+      "source": "scene",
+      "weight": [
+        16,
+        20
+      ],
+      "flaw": "foundation",
+      "curable": false,
+      "reason": "Nobody can say who wrote an unsigned letter, so it cannot be authenticated."
+    },
+    {
+      "text": "{witness} repeats what a cabbie told them about {culprit}, but the cabbie cannot be found.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        16,
+        20
+      ],
+      "flaw": "hearsay",
+      "curable": false,
+      "reason": "The cabbie cannot be found or questioned, so the statement stays hearsay.",
+      "quote": "A cabbie told me about {culprit}. Never got his name, and I haven't seen him since."
+    },
+    {
+      "text": "Street gossip says {culprit} is a bad sort who has always been trouble.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        16,
+        20
+      ],
+      "flaw": "relevance",
+      "curable": false,
+      "reason": "Gossip about reputation proves nothing about this crime.",
+      "quote": "Everybody on the street says {culprit} is a bad sort who has always been trouble."
+    },
+    {
+      "text": "{witness} guesses {culprit} must have done it, though they were nowhere near {scene}.",
+      "type": "testimony",
+      "skill": "persuasion",
+      "source": "witness",
+      "weight": [
+        16,
+        20
+      ],
+      "flaw": "speculation",
+      "curable": false,
+      "reason": "The witness saw nothing, so a guess cannot be turned into evidence.",
+      "quote": "I wasn't there, but it has {culprit} written all over it."
+    },
+    {
+      "text": "A newspaper clipping about {culprit}'s old arrest for an unrelated brawl.",
+      "type": "document",
+      "skill": "legal",
+      "source": "scene",
+      "weight": [
+        16,
+        20
+      ],
+      "flaw": "other_crimes",
+      "curable": false,
+      "reason": "An unrelated old offense only shows bad character, and fits none of the permitted purposes."
+    }
+  ]
+}

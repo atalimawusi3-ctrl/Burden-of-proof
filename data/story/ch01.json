@@ -1,0 +1,1537 @@
+{
+ "chapter": "CH01",
+ "title": "The Last Witness",
+ "subtitle": "Chapter One: A Convenient Suspect",
+ "protagonist": "ARTHUR",
+ "speakers": {
+  "NARR": {
+   "name": "Narrator",
+   "folder": "narrator"
+  },
+  "ELIAS": {
+   "name": "Elias Vale",
+   "folder": "elias_vale"
+  },
+  "ARTHUR": {
+   "name": "Arthur Bell",
+   "folder": "arthur_bell"
+  },
+  "WHIT": {
+   "name": "Samuel Whitmore",
+   "folder": "samuel_whitmore"
+  },
+  "MERCER": {
+   "name": "Detective Mercer",
+   "folder": "detective_mercer"
+  },
+  "REED": {
+   "name": "Thomas Reed",
+   "folder": "thomas_reed"
+  },
+  "JUDGE": {
+   "name": "Judge Whitaker",
+   "folder": "judge_whitaker"
+  },
+  "FINCH": {
+   "name": "Walter Finch",
+   "folder": "walter_finch"
+  },
+  "HOTEL": {
+   "name": "Hotel Receptionist",
+   "folder": "hotel_receptionist"
+  },
+  "OFFICER": {
+   "name": "Court Officer",
+   "folder": "court_officer"
+  },
+  "SLOANE": {
+   "name": "Unknown Man",
+   "folder": "unknown_man"
+  },
+  "VOICE2": {
+   "name": "Second Voice",
+   "folder": "second_voice"
+  }
+ },
+ "voice_folder": "res://audio/voice/CH01",
+ "scenes": [
+  {
+   "id": "scene01",
+   "number": 1,
+   "title": "Opening cinematic",
+   "place": "GREYHAVEN, NEW YORK · 11:47 PM · AUTUMN 1947",
+   "nodes": [
+    {
+     "t": "cue",
+     "text": "Heavy rain. Distant thunder. A train passing. A clock ticking."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_001",
+     "spk": "NARR",
+     "text": "Greyhaven."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_002",
+     "spk": "NARR",
+     "text": "A city built on promises."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_003",
+     "spk": "NARR",
+     "text": "Factories promised prosperity. Politicians promised change. Police promised protection."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_004",
+     "spk": "NARR",
+     "text": "And the courts?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_005",
+     "spk": "NARR",
+     "text": "Well... the courts promised justice."
+    },
+    {
+     "t": "pause",
+     "s": 2.0
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_006",
+     "spk": "NARR",
+     "text": "Every morning, men walk into the courthouse believing the truth will save them."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_007",
+     "spk": "NARR",
+     "text": "Some walk out free."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_008",
+     "spk": "NARR",
+     "text": "Some never walk out at all."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_009",
+     "spk": "NARR",
+     "text": "And some..."
+    },
+    {
+     "t": "cue",
+     "text": "A match strikes. Cigarette lights."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_010",
+     "spk": "NARR",
+     "text": "...discover that the truth was never the thing they were supposed to prove."
+    },
+    {
+     "t": "title",
+     "text": "BURDEN OF PROOF — THE LAST WITNESS"
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_011",
+     "spk": "NARR",
+     "text": "Greyhaven. This is the story of one lawyer. One city. And a question nobody in Greyhaven wants answered."
+    }
+   ]
+  },
+  {
+   "id": "scene02",
+   "number": 2,
+   "title": "The law office",
+   "place": "",
+   "nodes": [
+    {
+     "t": "cue",
+     "text": "Rain tapping against glass. Typewriter keys. Telephone ringing."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_001",
+     "spk": "ELIAS",
+     "text": "You're late."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_001",
+     "spk": "ARTHUR",
+     "text": "The clock says eight."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_002",
+     "spk": "ELIAS",
+     "text": "Exactly. A lawyer who arrives on time is already late. A lawyer who arrives early has something to hide."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_002",
+     "spk": "ARTHUR",
+     "text": "You called me here. What's happened?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_003",
+     "spk": "ELIAS",
+     "text": "An accountant named Samuel Whitmore has been arrested."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_003",
+     "spk": "ARTHUR",
+     "text": "For what?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_004",
+     "spk": "ELIAS",
+     "text": "Murder."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_004",
+     "spk": "ARTHUR",
+     "text": "Who was killed?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_005",
+     "spk": "ELIAS",
+     "text": "Henry Caldwell. City accounts examiner. Found dead in his apartment three nights ago."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_005",
+     "spk": "ARTHUR",
+     "text": "And the evidence?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_006",
+     "spk": "ELIAS",
+     "text": "Whitmore's fingerprints. His signature on a missing financial ledger. Two witnesses who place him near the building."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_006",
+     "spk": "ARTHUR",
+     "text": "Sounds rather convenient."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_007",
+     "spk": "ELIAS",
+     "text": "That's what bothers me."
+    },
+    {
+     "t": "cue",
+     "text": "Paper slides across the desk."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_008",
+     "spk": "ELIAS",
+     "text": "Here's the case file. Whitmore claims he was framed. Says Caldwell was investigating someone."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_007",
+     "spk": "ARTHUR",
+     "text": "Someone important?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_009",
+     "spk": "ELIAS",
+     "text": "Important enough that the police stopped asking questions."
+    },
+    {
+     "t": "cue",
+     "text": "Telephone rings again"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_010",
+     "spk": "ELIAS",
+     "text": "There's something else. Whitmore specifically asked for you."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_008",
+     "spk": "ARTHUR",
+     "text": "Why me?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_011",
+     "spk": "ELIAS",
+     "text": "That's what I'd like to know."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_012",
+     "spk": "ELIAS",
+     "text": "Listen carefully. We don't defend people because we like them. We defend them because the law demands that their case be heard."
+    },
+    {
+     "t": "pause",
+     "s": 1.0
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_013",
+     "spk": "ELIAS",
+     "text": "And one more thing, Bell."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_009",
+     "spk": "ARTHUR",
+     "text": "Yes?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ELIAS_014",
+     "spk": "ELIAS",
+     "text": "Never confuse a convincing story with a proven fact."
+    },
+    {
+     "t": "interaction",
+     "text": "Examine case file"
+    }
+   ]
+  },
+  {
+   "id": "scene03",
+   "number": 3,
+   "title": "The client",
+   "place": "GREYHAVEN COUNTY DETENTION OFFICE",
+   "nodes": [
+    {
+     "t": "cue",
+     "text": "Metal door opens. Footsteps. Chair scraping."
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_001",
+     "spk": "WHIT",
+     "text": "Mr Bell?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_010",
+     "spk": "ARTHUR",
+     "text": "Samuel Whitmore?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_002",
+     "spk": "WHIT",
+     "text": "Yes. Thank God. I was beginning to think nobody was coming."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_011",
+     "spk": "ARTHUR",
+     "text": "Mr Vale sent me. I need you to tell me everything."
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_003",
+     "spk": "WHIT",
+     "text": "I didn't kill Henry."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_012",
+     "spk": "ARTHUR",
+     "text": "Start from the beginning."
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_004",
+     "spk": "WHIT",
+     "text": "Henry was examining the city's public works accounts. He found payments that didn't make sense. Money disappearing into companies that didn't exist."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_013",
+     "spk": "ARTHUR",
+     "text": "What companies?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_005",
+     "spk": "WHIT",
+     "text": "Construction firms. Shipping companies. A hotel. All connected somehow."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_014",
+     "spk": "ARTHUR",
+     "text": "Did he tell you who was behind them?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_006",
+     "spk": "WHIT",
+     "text": "He said he had a name. But he wouldn't tell me until he had proof."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_015",
+     "spk": "ARTHUR",
+     "text": "When did you last see him?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_007",
+     "spk": "WHIT",
+     "text": "Monday evening. At the Argent Hotel."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_016",
+     "spk": "ARTHUR",
+     "text": "Why?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_008",
+     "spk": "WHIT",
+     "text": "He wanted me to bring a copy of the accounts."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_017",
+     "spk": "ARTHUR",
+     "text": "Did you?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_009",
+     "spk": "WHIT",
+     "text": "Yes. But when I arrived, he was gone."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_018",
+     "spk": "ARTHUR",
+     "text": "And your fingerprints?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_010",
+     "spk": "WHIT",
+     "text": "I handled the ledger. I'm an accountant. I handled it every day. That doesn't make me a murderer!"
+    },
+    {
+     "t": "pause",
+     "s": 1.5
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_019",
+     "spk": "ARTHUR",
+     "text": "Did the police question you?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_011",
+     "spk": "WHIT",
+     "text": "All night."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_020",
+     "spk": "ARTHUR",
+     "text": "Did you confess?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_012",
+     "spk": "WHIT",
+     "text": "They wrote something down. I was exhausted. I signed a statement."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_021",
+     "spk": "ARTHUR",
+     "text": "What did it say?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_013",
+     "spk": "WHIT",
+     "text": "That I had argued with Henry. That I had threatened him."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_022",
+     "spk": "ARTHUR",
+     "text": "Did you?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_014",
+     "spk": "WHIT",
+     "text": "No. I told them Henry was frightened. That's all."
+    },
+    {
+     "t": "cue",
+     "text": "A distant door slams"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_015",
+     "spk": "WHIT",
+     "text": "Mr Bell... there's a man who visits the station."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_023",
+     "spk": "ARTHUR",
+     "text": "Who?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_016",
+     "spk": "WHIT",
+     "text": "I don't know his name."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_024",
+     "spk": "ARTHUR",
+     "text": "What does he look like?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_017",
+     "spk": "WHIT",
+     "text": "Grey suit. Silver tie. Never speaks to the officers. But whenever he leaves, somebody changes their statement."
+    },
+    {
+     "t": "pause",
+     "s": 1.0
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_018",
+     "spk": "WHIT",
+     "text": "He came yesterday."
+    },
+    {
+     "t": "cue",
+     "text": "Keys. Officer approaching."
+    },
+    {
+     "t": "line",
+     "id": "CH01_OFFICER_001",
+     "spk": "OFFICER",
+     "text": "Time's up."
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_019",
+     "spk": "WHIT",
+     "text": "Mr Bell!"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_025",
+     "spk": "ARTHUR",
+     "text": "Yes?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_WHIT_020",
+     "spk": "WHIT",
+     "text": "Find Henry's ledger."
+    },
+    {
+     "t": "cue",
+     "text": "Metal door closes"
+    }
+   ]
+  },
+  {
+   "id": "scene04",
+   "number": 4,
+   "title": "The first clue",
+   "place": "ARGENT HOTEL · INVESTIGATION",
+   "nodes": [
+    {
+     "t": "cue",
+     "text": "Piano playing softly. Hotel guests talking. Footsteps."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_012",
+     "spk": "NARR",
+     "text": "The Argent Hotel. A place where politicians drank with businessmen and businessmen pretended they weren't politicians."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_013",
+     "spk": "NARR",
+     "text": "Henry Caldwell had visited on the night he disappeared."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_014",
+     "spk": "NARR",
+     "text": "And if Whitmore was telling the truth, the answer was somewhere in this building."
+    },
+    {
+     "t": "line",
+     "id": "CH01_HOTEL_001",
+     "spk": "HOTEL",
+     "text": "Good evening, sir. Can I help you?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_026",
+     "spk": "ARTHUR",
+     "text": "I'm looking for information about a Mr Henry Caldwell."
+    },
+    {
+     "t": "line",
+     "id": "CH01_HOTEL_002",
+     "spk": "HOTEL",
+     "text": "I'm afraid we don't discuss our guests."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_027",
+     "spk": "ARTHUR",
+     "text": "He was involved in a criminal investigation."
+    },
+    {
+     "t": "line",
+     "id": "CH01_HOTEL_003",
+     "spk": "HOTEL",
+     "text": "Then perhaps you should speak to the police."
+    },
+    {
+     "t": "choice",
+     "prompt": "",
+     "options": [
+      {
+       "text": "I'm representing a man who may be wrongfully accused."
+      },
+      {
+       "text": "I can make this very uncomfortable for the hotel."
+      },
+      {
+       "text": "I'm not asking you to reveal anything confidential. Just confirm a date."
+      }
+     ]
+    },
+    {
+     "t": "line",
+     "id": "CH01_HOTEL_004",
+     "spk": "HOTEL",
+     "text": "Mr Caldwell did visit. But I cannot say more."
+    },
+    {
+     "t": "check",
+     "skill": "persuasion"
+    },
+    {
+     "t": "line",
+     "id": "CH01_HOTEL_005",
+     "spk": "HOTEL",
+     "text": "He left something at the desk."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_028",
+     "spk": "ARTHUR",
+     "text": "What?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_HOTEL_006",
+     "spk": "HOTEL",
+     "text": "An envelope. He told me to give it to a gentleman who asked the right question."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_029",
+     "spk": "ARTHUR",
+     "text": "And what is the right question?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_HOTEL_007",
+     "spk": "HOTEL",
+     "text": "He said... ask what happened to Room 214."
+    },
+    {
+     "t": "cue",
+     "text": "Piano abruptly stops."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_015",
+     "spk": "NARR",
+     "text": "Room 214. A room that, according to the hotel's records, had never been occupied."
+    },
+    {
+     "t": "objective",
+     "text": "Investigate Room 214."
+    }
+   ]
+  },
+  {
+   "id": "scene05",
+   "number": 5,
+   "title": "The detective",
+   "place": "HOTEL SERVICE CORRIDOR",
+   "nodes": [
+    {
+     "t": "cue",
+     "text": "Footsteps. Door creaks."
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_001",
+     "spk": "MERCER",
+     "text": "Well, well. Look what the rain dragged in."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_030",
+     "spk": "ARTHUR",
+     "text": "Detective Mercer."
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_002",
+     "spk": "MERCER",
+     "text": "You're a long way from your office."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_031",
+     "spk": "ARTHUR",
+     "text": "I'm investigating a client."
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_003",
+     "spk": "MERCER",
+     "text": "Your client confessed."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_032",
+     "spk": "ARTHUR",
+     "text": "Did he?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_004",
+     "spk": "MERCER",
+     "text": "Signed statement. Witnesses. Physical evidence. What more do you want?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_033",
+     "spk": "ARTHUR",
+     "text": "The truth."
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_005",
+     "spk": "MERCER",
+     "text": "That's expensive, kid."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_034",
+     "spk": "ARTHUR",
+     "text": "Room 214. Why does it not appear in the hotel's records?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_006",
+     "spk": "MERCER",
+     "text": "You're asking questions about a room that doesn't exist."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_035",
+     "spk": "ARTHUR",
+     "text": "Then you won't mind if I look."
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_007",
+     "spk": "MERCER",
+     "text": "I'd mind."
+    },
+    {
+     "t": "pause",
+     "s": 3.0
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_008",
+     "spk": "MERCER",
+     "text": "Listen, Bell. Your mentor was a decent lawyer once. Don't make the mistake of thinking this town rewards decency."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_036",
+     "spk": "ARTHUR",
+     "text": "Are you threatening me?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_009",
+     "spk": "MERCER",
+     "text": "I'm giving you professional advice."
+    },
+    {
+     "t": "cue",
+     "text": "Footsteps retreating."
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_010",
+     "spk": "MERCER",
+     "text": "Go home."
+    }
+   ]
+  },
+  {
+   "id": "scene06",
+   "number": 6,
+   "title": "The first trial",
+   "place": "GREYHAVEN COUNTY COURT · DAY",
+   "nodes": [
+    {
+     "t": "cue",
+     "text": "Courtroom murmurs. Wooden gavel."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_016",
+     "spk": "NARR",
+     "text": "Three days later, Samuel Whitmore stood before a jury."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_017",
+     "spk": "NARR",
+     "text": "The prosecution had a confession. The defence had questions. And in Greyhaven, questions were often more dangerous than answers."
+    },
+    {
+     "t": "line",
+     "id": "CH01_FINCH_001",
+     "spk": "FINCH",
+     "text": "All rise. The County Court of Greyhaven is now in session. The Honourable Judge Harold Whitaker presiding."
+    },
+    {
+     "t": "line",
+     "id": "CH01_JUDGE_001",
+     "spk": "JUDGE",
+     "text": "Be seated."
+    },
+    {
+     "t": "line",
+     "id": "CH01_FINCH_002",
+     "spk": "FINCH",
+     "text": "Case of the People against Samuel Whitmore."
+    },
+    {
+     "t": "line",
+     "id": "CH01_JUDGE_002",
+     "spk": "JUDGE",
+     "text": "Appearances."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_001",
+     "spk": "REED",
+     "text": "Thomas Reed for the People, Your Honor."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_037",
+     "spk": "ARTHUR",
+     "text": "Arthur Bell for the defendant, Your Honor."
+    },
+    {
+     "t": "line",
+     "id": "CH01_JUDGE_003",
+     "spk": "JUDGE",
+     "text": "Very well. Mr Reed, your opening."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_002",
+     "spk": "REED",
+     "text": "Ladies and gentlemen of the jury, this is a straightforward case."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_003",
+     "spk": "REED",
+     "text": "The defendant had access to the victim."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_004",
+     "spk": "REED",
+     "text": "The defendant had a motive."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_005",
+     "spk": "REED",
+     "text": "And the defendant made statements acknowledging his dispute with the deceased."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_006",
+     "spk": "REED",
+     "text": "At the conclusion of this trial, the evidence will show that Samuel Whitmore is responsible for the death of Henry Caldwell."
+    },
+    {
+     "t": "line",
+     "id": "CH01_JUDGE_004",
+     "spk": "JUDGE",
+     "text": "Mr Bell?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_038",
+     "spk": "ARTHUR",
+     "text": "Your Honor, the prosecution has promised you a straightforward case."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_039",
+     "spk": "ARTHUR",
+     "text": "I ask only that you examine whether the evidence is as straightforward as they claim."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_040",
+     "spk": "ARTHUR",
+     "text": "A fingerprint does not establish murder. An argument does not establish murder. And a signed statement does not become the truth merely because someone has signed it."
+    },
+    {
+     "t": "pause",
+     "s": 1.0
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_041",
+     "spk": "ARTHUR",
+     "text": "We intend to examine every piece of evidence. Every witness. Every contradiction."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_042",
+     "spk": "ARTHUR",
+     "text": "And when we're finished, I believe you'll have questions of your own."
+    },
+    {
+     "t": "line",
+     "id": "CH01_JUDGE_005",
+     "spk": "JUDGE",
+     "text": "Proceed."
+    }
+   ]
+  },
+  {
+   "id": "scene07",
+   "number": 7,
+   "title": "The first objection",
+   "place": "",
+   "nodes": [
+    {
+     "t": "line",
+     "id": "CH01_REED_007",
+     "spk": "REED",
+     "text": "The People call Detective Frank Mercer."
+    },
+    {
+     "t": "cue",
+     "text": "Footsteps to witness stand."
+    },
+    {
+     "t": "line",
+     "id": "CH01_FINCH_003",
+     "spk": "FINCH",
+     "text": "Do you swear to tell the truth?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_011",
+     "spk": "MERCER",
+     "text": "I do."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_008",
+     "spk": "REED",
+     "text": "Detective, did you investigate the death of Henry Caldwell?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_012",
+     "spk": "MERCER",
+     "text": "Yes."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_009",
+     "spk": "REED",
+     "text": "And what did you discover?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_013",
+     "spk": "MERCER",
+     "text": "We discovered the defendant's fingerprints on the victim's financial ledger."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_010",
+     "spk": "REED",
+     "text": "Was the defendant known to the victim?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_014",
+     "spk": "MERCER",
+     "text": "Yes. They worked together."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_011",
+     "spk": "REED",
+     "text": "And did you find a statement signed by the defendant?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_MERCER_015",
+     "spk": "MERCER",
+     "text": "We did."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_012",
+     "spk": "REED",
+     "text": "Your Honor, the People offer the statement."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_043",
+     "spk": "ARTHUR",
+     "text": "Objection, Your Honor."
+    },
+    {
+     "t": "line",
+     "id": "CH01_JUDGE_006",
+     "spk": "JUDGE",
+     "text": "On what grounds, Mr Bell?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_044",
+     "spk": "ARTHUR",
+     "text": "The circumstances under which the statement was obtained are disputed. We ask that the circumstances of the questioning and the defendant's condition be examined before the jury gives that statement weight."
+    },
+    {
+     "t": "line",
+     "id": "CH01_REED_013",
+     "spk": "REED",
+     "text": "The statement was voluntarily signed."
+    },
+    {
+     "t": "line",
+     "id": "CH01_ARTHUR_045",
+     "spk": "ARTHUR",
+     "text": "That is precisely what remains to be established."
+    },
+    {
+     "t": "line",
+     "id": "CH01_JUDGE_007",
+     "spk": "JUDGE",
+     "text": "Proceed with your examination. The jury will consider the disputed circumstances alongside the question of guilt."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_018",
+     "spk": "NARR",
+     "text": "The rules of this courtroom were not the rules of the future."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_019",
+     "spk": "NARR",
+     "text": "There were no Miranda warnings to invoke."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_020",
+     "spk": "NARR",
+     "text": "But a coerced confession was still a different matter."
+    },
+    {
+     "t": "line",
+     "id": "CH01_NARR_021",
+     "spk": "NARR",
+     "text": "And the defence had just found its first opening."
+    },
+    {
+     "t": "interaction",
+     "text": "Cross-examine Detective Mercer"
+    }
+   ]
+  },
+  {
+   "id": "scene08",
+   "number": 8,
+   "title": "The man in the grey suit",
+   "place": "UNKNOWN OFFICE · NIGHT",
+   "nodes": [
+    {
+     "t": "cue",
+     "text": "Whiskey glass placed on wooden table. Clock ticking."
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_001",
+     "spk": "SLOANE",
+     "text": "He's asking questions."
+    },
+    {
+     "t": "line",
+     "id": "CH01_VOICE2_001",
+     "spk": "VOICE2",
+     "text": "Who?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_002",
+     "spk": "SLOANE",
+     "text": "The young lawyer."
+    },
+    {
+     "t": "line",
+     "id": "CH01_VOICE2_002",
+     "spk": "VOICE2",
+     "text": "Should I speak to him?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_003",
+     "spk": "SLOANE",
+     "text": "No."
+    },
+    {
+     "t": "pause",
+     "s": 1.0
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_004",
+     "spk": "SLOANE",
+     "text": "Let him investigate."
+    },
+    {
+     "t": "line",
+     "id": "CH01_VOICE2_003",
+     "spk": "VOICE2",
+     "text": "You're sure?"
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_005",
+     "spk": "SLOANE",
+     "text": "Absolutely."
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_006",
+     "spk": "SLOANE",
+     "text": "Every man has a price. Some simply haven't discovered theirs."
+    },
+    {
+     "t": "cue",
+     "text": "Telephone rings."
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_007",
+     "spk": "SLOANE",
+     "text": "Yes?"
+    },
+    {
+     "t": "cue",
+     "text": "A distant voice speaks, inaudible"
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_008",
+     "spk": "SLOANE",
+     "text": "What do you mean, the ledger is missing?"
+    },
+    {
+     "t": "pause",
+     "s": 1.5
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_009",
+     "spk": "SLOANE",
+     "text": "Find it."
+    },
+    {
+     "t": "cue",
+     "text": "He hangs up"
+    },
+    {
+     "t": "line",
+     "id": "CH01_SLOANE_010",
+     "spk": "SLOANE",
+     "text": "And find out who gave that lawyer the name of the hotel."
+    },
+    {
+     "t": "title",
+     "text": "CHAPTER ONE — A CONVENIENT SUSPECT"
+    },
+    {
+     "t": "end"
+    }
+   ]
+  }
+ ],
+ "clips": {
+  "CH01_WHIT_001": [
+   "CH01_WHIT_001"
+  ],
+  "CH01_WHIT_002": [
+   "CH01_WHIT_002"
+  ],
+  "CH01_WHIT_003": [
+   "CH01_WHIT_003"
+  ],
+  "CH01_WHIT_004": [
+   "CH01_WHIT_004"
+  ],
+  "CH01_WHIT_005": [
+   "CH01_WHIT_005"
+  ],
+  "CH01_WHIT_006": [
+   "CH01_WHIT_006"
+  ],
+  "CH01_WHIT_007": [
+   "CH01_WHIT_007"
+  ],
+  "CH01_WHIT_008": [
+   "CH01_WHIT_008"
+  ],
+  "CH01_WHIT_009": [
+   "CH01_WHIT_009"
+  ],
+  "CH01_WHIT_010": [
+   "CH01_WHIT_010"
+  ],
+  "CH01_WHIT_011": [
+   "CH01_WHIT_011"
+  ],
+  "CH01_WHIT_012": [
+   "CH01_WHIT_012"
+  ],
+  "CH01_WHIT_013": [
+   "CH01_WHIT_013"
+  ],
+  "CH01_WHIT_014": [
+   "CH01_WHIT_014"
+  ],
+  "CH01_WHIT_015": [
+   "CH01_WHIT_015"
+  ],
+  "CH01_WHIT_016": [
+   "CH01_WHIT_016"
+  ],
+  "CH01_WHIT_017": [
+   "CH01_WHIT_017"
+  ],
+  "CH01_WHIT_018": [
+   "CH01_WHIT_018"
+  ],
+  "CH01_WHIT_019": [
+   "CH01_WHIT_019"
+  ],
+  "CH01_WHIT_020": [
+   "CH01_WHIT_020"
+  ],
+  "CH01_MERCER_001": [
+   "CH01_MERCER_001"
+  ],
+  "CH01_MERCER_002": [
+   "CH01_MERCER_002"
+  ],
+  "CH01_MERCER_003": [
+   "CH01_MERCER_003"
+  ],
+  "CH01_MERCER_004": [
+   "CH01_MERCER_004"
+  ],
+  "CH01_MERCER_005": [
+   "CH01_MERCER_005"
+  ],
+  "CH01_MERCER_006": [
+   "CH01_MERCER_006"
+  ],
+  "CH01_MERCER_007": [
+   "CH01_MERCER_007"
+  ],
+  "CH01_MERCER_008": [
+   "CH01_MERCER_008"
+  ],
+  "CH01_MERCER_009": [
+   "CH01_MERCER_009"
+  ],
+  "CH01_MERCER_010": [
+   "CH01_MERCER_010"
+  ],
+  "CH01_MERCER_011": [
+   "CH01_MERCER_011"
+  ],
+  "CH01_MERCER_012": [
+   "CH01_MERCER_012"
+  ],
+  "CH01_MERCER_013": [
+   "CH01_MERCER_013"
+  ],
+  "CH01_MERCER_014": [
+   "CH01_MERCER_014"
+  ],
+  "CH01_MERCER_015": [
+   "CH01_MERCER_015"
+  ],
+  "CH01_SLOANE_001": [
+   "CH01_SLOANE_001"
+  ],
+  "CH01_SLOANE_002": [
+   "CH01_SLOANE_002"
+  ],
+  "CH01_SLOANE_003": [
+   "CH01_SLOANE_003"
+  ],
+  "CH01_SLOANE_004": [
+   "CH01_SLOANE_004"
+  ],
+  "CH01_SLOANE_005": [
+   "CH01_SLOANE_005"
+  ],
+  "CH01_SLOANE_006": [
+   "CH01_SLOANE_006"
+  ],
+  "CH01_SLOANE_007": [
+   "CH01_SLOANE_007"
+  ],
+  "CH01_SLOANE_008": [
+   "CH01_SLOANE_008"
+  ],
+  "CH01_SLOANE_009": [
+   "CH01_SLOANE_009"
+  ],
+  "CH01_SLOANE_010": [
+   "CH01_SLOANE_010"
+  ],
+  "CH01_JUDGE_001": [
+   "CH01_JUDGE_001"
+  ],
+  "CH01_JUDGE_002": [
+   "CH01_JUDGE_002"
+  ],
+  "CH01_JUDGE_003": [
+   "CH01_JUDGE_003"
+  ],
+  "CH01_JUDGE_004": [
+   "CH01_JUDGE_004"
+  ],
+  "CH01_JUDGE_005": [
+   "CH01_JUDGE_005"
+  ],
+  "CH01_JUDGE_006": [
+   "CH01_JUDGE_006"
+  ],
+  "CH01_JUDGE_007": [
+   "CH01_JUDGE_007"
+  ],
+  "CH01_FINCH_001": [
+   "CH01_FINCH_001"
+  ],
+  "CH01_FINCH_002": [
+   "CH01_FINCH_002"
+  ],
+  "CH01_FINCH_003": [
+   "CH01_FINCH_003"
+  ],
+  "CH01_VOICE2_001": [
+   "CH01_VOICE2_001"
+  ],
+  "CH01_VOICE2_002": [
+   "CH01_VOICE2_002"
+  ],
+  "CH01_VOICE2_003": [
+   "CH01_VOICE2_003"
+  ],
+  "CH01_OFFICER_001": [
+   "CH01_OFFICER_001"
+  ],
+  "CH01_HOTEL_001": [
+   "CH01_HOTEL_001"
+  ],
+  "CH01_HOTEL_002": [
+   "CH01_HOTEL_002"
+  ],
+  "CH01_HOTEL_003": [
+   "CH01_HOTEL_003"
+  ],
+  "CH01_HOTEL_004": [
+   "CH01_HOTEL_004"
+  ],
+  "CH01_ARTHUR_001": [
+   "CH01_ARTHUR_001"
+  ],
+  "CH01_ARTHUR_002": [
+   "CH01_ARTHUR_002"
+  ],
+  "CH01_ARTHUR_003": [
+   "CH01_ARTHUR_003"
+  ],
+  "CH01_ARTHUR_004": [
+   "CH01_ARTHUR_004"
+  ],
+  "CH01_ARTHUR_005": [
+   "CH01_ARTHUR_005"
+  ],
+  "CH01_ARTHUR_006": [
+   "CH01_ARTHUR_006"
+  ],
+  "CH01_ARTHUR_007": [
+   "CH01_ARTHUR_007"
+  ],
+  "CH01_ARTHUR_008": [
+   "CH01_ARTHUR_008"
+  ],
+  "CH01_ARTHUR_009": [
+   "CH01_ARTHUR_009"
+  ],
+  "CH01_ARTHUR_010": [
+   "CH01_ARTHUR_010"
+  ],
+  "CH01_ARTHUR_011": [
+   "CH01_ARTHUR_011"
+  ],
+  "CH01_ARTHUR_012": [
+   "CH01_ARTHUR_012"
+  ],
+  "CH01_ARTHUR_013": [
+   "CH01_ARTHUR_013"
+  ],
+  "CH01_ARTHUR_014": [
+   "CH01_ARTHUR_014"
+  ],
+  "CH01_ARTHUR_015": [
+   "CH01_ARTHUR_015"
+  ],
+  "CH01_ARTHUR_016": [
+   "CH01_ARTHUR_016"
+  ],
+  "CH01_ARTHUR_017": [
+   "CH01_ARTHUR_017"
+  ],
+  "CH01_ARTHUR_018": [
+   "CH01_ARTHUR_018"
+  ],
+  "CH01_ARTHUR_019": [
+   "CH01_ARTHUR_019"
+  ],
+  "CH01_ARTHUR_020": [
+   "CH01_ARTHUR_020"
+  ],
+  "CH01_ARTHUR_021": [
+   "CH01_ARTHUR_021"
+  ],
+  "CH01_ARTHUR_022": [
+   "CH01_ARTHUR_022"
+  ],
+  "CH01_ARTHUR_023": [
+   "CH01_ARTHUR_023"
+  ],
+  "CH01_ARTHUR_024": [
+   "CH01_ARTHUR_024"
+  ],
+  "CH01_ARTHUR_025": [
+   "CH01_ARTHUR_025"
+  ],
+  "CH01_ELIAS_001": [
+   "CH01_ELIAS_001"
+  ],
+  "CH01_ELIAS_002": [
+   "CH01_ELIAS_002",
+   "CH01_ELIAS_003"
+  ],
+  "CH01_ELIAS_003": [
+   "CH01_ELIAS_004"
+  ],
+  "CH01_ELIAS_004": [
+   "CH01_ELIAS_005"
+  ],
+  "CH01_ELIAS_005": [
+   "CH01_ELIAS_006"
+  ],
+  "CH01_ELIAS_006": [
+   "CH01_ELIAS_007"
+  ],
+  "CH01_ELIAS_007": [
+   "CH01_ELIAS_008"
+  ],
+  "CH01_ELIAS_008": [
+   "CH01_ELIAS_009"
+  ],
+  "CH01_ELIAS_009": [
+   "CH01_ELIAS_010"
+  ],
+  "CH01_ELIAS_010": [
+   "CH01_ELIAS_011"
+  ],
+  "CH01_ELIAS_011": [
+   "CH01_ELIAS_012"
+  ],
+  "CH01_ELIAS_012": [
+   "CH01_ELIAS_013"
+  ],
+  "CH01_ELIAS_013": [
+   "CH01_ELIAS_014"
+  ],
+  "CH01_ELIAS_014": [
+   "CH01_ELIAS_015"
+  ]
+ },
+ "voice_note": "Line to clip map. Lines with no entry have no verified recording yet and play as text only. A line may use several clips played in order."
+}

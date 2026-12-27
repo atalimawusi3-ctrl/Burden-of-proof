@@ -1,0 +1,9 @@
+{
+  "prompt": "The alibi is in. What does it prove?",
+  "options": [
+    {"id": "al1", "label": "It puts {client} somewhere else when the crime happened, too far away to have done it.", "correct": true},
+    {"id": "al2", "label": "It proves {culprit} is the one who did it.", "correct": false},
+    {"id": "al3", "label": "It shows {client} is an honest person.", "correct": false}
+  ],
+  "wrong_text": "The prosecutor tears into it: that does not follow. An alibi only counts if it puts your client elsewhere at the time of the crime, far enough away that they could not have done it."
+}

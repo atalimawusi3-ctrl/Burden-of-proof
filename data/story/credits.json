@@ -1,0 +1,26 @@
+{
+  "title": "BURDEN OF PROOF",
+  "speed": 46.0,
+  "lines": [
+    {"t": "title", "text": "BURDEN OF PROOF"},
+    {"t": "gap", "n": 2},
+    {"t": "heading", "text": "Characters"},
+    {"t": "text", "text": "Arthur Bell: lawyer model and animation from Mixamo"},
+    {"t": "gap", "n": 1},
+    {"t": "credit", "what": "Reed", "title": "DREX – Human 3D Character", "by": "Sunny (sanaullahrais)", "licence": "CC BY-NC 4.0", "where": "sketchfab.com"},
+    {"t": "credit", "what": "Elias Vale", "title": "Gordon - LOD Man character", "by": "Egunoff", "licence": "CC BY 4.0", "where": "sketchfab.com"},
+    {"t": "credit", "what": "Sloane", "title": "Boss Mafia Man character", "by": "GhulamRasool201", "licence": "CC BY 4.0", "where": "sketchfab.com"},
+    {"t": "credit", "what": "Court officer", "title": "Male Police Officer in Multiple Uniforms lowpoly", "by": "Umar (123umar123)", "licence": "CC BY 4.0", "where": "sketchfab.com"},
+    {"t": "gap", "n": 2},
+    {"t": "heading", "text": "Props"},
+    {"t": "credit", "what": "Judge's gavel", "title": "Judge's Gavel", "by": "Sviatoslav Semenov (svyasem)", "licence": "CC BY 4.0", "where": "sketchfab.com"},
+    {"t": "gap", "n": 2},
+    {"t": "heading", "text": "The Law"},
+    {"t": "text", "text": "The Law Book is based on New York law as it stood in the 1940s."},
+    {"t": "gap", "n": 2},
+    {"t": "heading", "text": "Engine"},
+    {"t": "text", "text": "Made with the Godot Engine"},
+    {"t": "gap", "n": 3},
+    {"t": "text", "text": "Thank you for playing."}
+  ]
+}

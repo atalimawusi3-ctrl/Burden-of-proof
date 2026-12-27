@@ -1,0 +1,8 @@
+[
+  {"id": "burglary", "label": "burglary", "summary": "a break-in at Halloran's Jewelers",
+   "scenes": ["the back room of Halloran's Jewelers", "the alley behind the shop", "Dutch Kessler's pawnshop", "the shop's loading dock"]},
+  {"id": "larceny", "label": "grand larceny", "summary": "a stolen briefcase of cash",
+   "scenes": ["the lobby of the Grand Meridian Hotel", "the coat check room", "the hotel's service stairs", "the platform at Union Station"]},
+  {"id": "assault", "label": "assault", "summary": "a beating outside the Blue Lantern tavern",
+   "scenes": ["the Blue Lantern tavern", "the dockside alley", "a rooming house stairwell", "the tavern's back door"]}
+]

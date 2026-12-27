@@ -1,0 +1,47 @@
+{
+  "backgrounds": {
+    "assault": [
+      "Tends bar two doors down from the Blue Lantern.",
+      "Sells newspapers on the dock road.",
+      "Rents a room above the tavern.",
+      "Works nights on the docks."
+    ],
+    "burglary": [
+      "Sweeps up at Halloran's Jewelers on weekends.",
+      "Runs the newsstand across from the shop.",
+      "Delivers for the dry cleaner on the same block.",
+      "Works the night desk at a nearby boarding house."
+    ],
+    "larceny": [
+      "Works the coat check at the Grand Meridian.",
+      "Shines shoes in the hotel lobby.",
+      "Sells tickets at Union Station.",
+      "Is a bellhop on the evening shift."
+    ]
+  },
+  "nothing_seen": [
+    "I was near {scene} that night, but I didn't see anything that matters.",
+    "I heard about it the next morning. I wasn't there when it happened.",
+    "I keep to myself. I saw nothing and heard nothing."
+  ],
+  "impairments": [
+    {"id": "drink", "note": "Admits to drinking since noon that day."},
+    {"id": "glasses", "note": "Needs thick glasses and was not wearing them."},
+    {"id": "distance", "note": "Was watching from far off, in poor light."},
+    {"id": "memory", "note": "Has changed small details of the story since the first interview."}
+  ],
+  "biases": {
+    "client": [
+      "Has known {client} since they were children.",
+      "Is {client}'s landlord, and is owed three months of rent."
+    ],
+    "culprit": [
+      "Fell out with {culprit} over a card game years ago.",
+      "Is a cousin of the victim."
+    ],
+    "other": [
+      "Was passed over for a job in favour of {other}.",
+      "Has not spoken to {other} since a quarrel last winter."
+    ]
+  }
+}

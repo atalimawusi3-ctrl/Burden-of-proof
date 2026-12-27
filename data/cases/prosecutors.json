@@ -1,0 +1,5 @@
+[
+  {"id": "p1", "name": "D.A. Reginald Thorne", "weak_objection_chance": 0.25},
+  {"id": "p2", "name": "Assistant D.A. Margaret Cole", "weak_objection_chance": 0.15},
+  {"id": "p3", "name": "Assistant D.A. Silas Crane", "weak_objection_chance": 0.35}
+]

@@ -1,0 +1,128 @@
+{
+  "hearsay": {
+    "label": "Hearsay",
+    "line": "Objection, Your Honor. Hearsay. The witness is repeating what someone else said.",
+    "counters": [
+      {
+        "id": "hs1",
+        "label": "It is offered to show the words were spoken, not that they are true.",
+        "correct": true
+      },
+      {
+        "id": "hs2",
+        "label": "The witness is an honest person.",
+        "correct": false
+      },
+      {
+        "id": "hs3",
+        "label": "The jury should hear everything.",
+        "correct": false
+      }
+    ]
+  },
+  "foundation": {
+    "label": "No foundation",
+    "line": "Objection. No foundation has been laid for this exhibit.",
+    "counters": [
+      {
+        "id": "fd1",
+        "label": "Call a witness who recognises it to identify it and show where it came from.",
+        "correct": true
+      },
+      {
+        "id": "fd2",
+        "label": "It is obviously genuine.",
+        "correct": false
+      },
+      {
+        "id": "fd3",
+        "label": "The prosecution had the chance to look at it beforehand.",
+        "correct": false
+      }
+    ]
+  },
+  "relevance": {
+    "label": "Relevance",
+    "line": "Objection. Relevance. What does this have to do with the charge?",
+    "counters": [
+      {
+        "id": "rl1",
+        "label": "It goes directly to who was, or was not, at the scene.",
+        "correct": true
+      },
+      {
+        "id": "rl2",
+        "label": "It is interesting background.",
+        "correct": false
+      },
+      {
+        "id": "rl3",
+        "label": "My client wants the jury to see it.",
+        "correct": false
+      }
+    ]
+  },
+  "other_crimes": {
+    "label": "Other crimes",
+    "line": "Objection. The People may not prove other crimes just to show he is a bad man.",
+    "counters": [
+      {
+        "id": "oc1",
+        "label": "It shows a common scheme: the same method used in this crime.",
+        "correct": true
+      },
+      {
+        "id": "oc2",
+        "label": "The jury ought to know what kind of man he is.",
+        "correct": false
+      },
+      {
+        "id": "oc3",
+        "label": "He was never punished for it, so it cannot hurt him.",
+        "correct": false
+      }
+    ]
+  },
+  "speculation": {
+    "label": "Speculation",
+    "line": "Objection. The witness is guessing. He did not see it.",
+    "counters": [
+      {
+        "id": "sp1",
+        "label": "Ask what he saw himself, and strike the guess.",
+        "correct": true
+      },
+      {
+        "id": "sp2",
+        "label": "He has a good instinct for these things.",
+        "correct": false
+      },
+      {
+        "id": "sp3",
+        "label": "Everyone in the neighbourhood thinks the same.",
+        "correct": false
+      }
+    ]
+  },
+  "opinion": {
+    "label": "Opinion",
+    "line": "Objection. The witness is giving an opinion he is not qualified to give.",
+    "counters": [
+      {
+        "id": "op1",
+        "label": "Show he is trained in this trade, so he may speak as an expert.",
+        "correct": true
+      },
+      {
+        "id": "op2",
+        "label": "He sounds very sure of himself.",
+        "correct": false
+      },
+      {
+        "id": "op3",
+        "label": "The jury can decide how much weight to give it.",
+        "correct": false
+      }
+    ]
+  }
+}
