@@ -89,7 +89,7 @@ func _add_environment_collision() -> void:
 		var mesh_name := String(mesh_node.name)
 		var is_mass := mesh_name.ends_with("_mass")
 		var is_building_detail := mesh_name.ends_with("_detail") and (mesh_name.begins_with("Block_") or mesh_name == "Courthouse_detail")
-		if mesh_node.mesh == null or not (is_mass or is_building_detail):
+		if mesh_node.mesh == null or mesh_node.mesh.get_surface_count() == 0 or not (is_mass or is_building_detail):
 			continue
 		var body := StaticBody3D.new()
 		body.name = "Collision_" + mesh_name
@@ -130,14 +130,13 @@ func _fix_ground() -> void:
 	slab.material_override = mat
 
 
-## Asphalt grain on the road and pavements (the street mesh holds both).
+## Asphalt grain on the roads. The road surface is the ground slab (pavements get their own
+## slabs in city_markings.gd); Street_mass only held the old car bodies.
 func _texture_street() -> void:
-	var street := _model.find_child("Street_mass", true, false) as MeshInstance3D
-	if street == null or street.mesh == null:
+	var slab := _model.find_child("Ground_mass", true, false) as MeshInstance3D
+	if slab == null or not slab.material_override is BaseMaterial3D:
 		return
-	var source := street.mesh.surface_get_material(0)
-	if source is BaseMaterial3D:
-		street.material_override = TexturesScript.apply(source, _textures["asphalt"], 5.0, Color(1.12, 1.12, 1.12))
+	slab.material_override = TexturesScript.apply(slab.material_override, _textures["asphalt"], 5.0, (slab.material_override as BaseMaterial3D).albedo_color * 1.12)
 
 
 func _collect_glow_materials() -> void:
