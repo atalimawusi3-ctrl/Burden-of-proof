@@ -112,7 +112,7 @@ func test_get_in_and_out_moves_the_player_with_the_car() -> void:
 	player.input = game_input
 	player.show_model = false
 	tree.root.add_child(player)
-	var layout := [{"kind": "taxi", "position": Vector3(10, 0, 0), "yaw": 0.0}]
+	var layout := [{"kind": "taxi", "position": Vector3(10, 0, 0), "yaw": 0.0, "owned": true}]
 	var driving: Node = DrivingScript.new()
 	driving.configure(player, null, game_input)
 	driving._layout = layout
@@ -187,3 +187,32 @@ func test_hide_slot_switches_off_the_picture_and_box() -> void:
 	# (The picture itself is a MultiMesh instance; the headless renderer cannot read it back, so a render checks that.)
 	root.free()
 	boxes.free()
+
+
+func test_only_the_lawyers_own_car_can_be_driven() -> void:
+	var layout := VehiclesScript.layout()
+	var owned := 0
+	for v in layout:
+		if bool(v.get("owned", false)):
+			owned += 1
+	check(owned == 1, "exactly one car is the player's (%d)" % owned)
+	var driving: Node = DrivingScript.new()
+	var player := CharacterBody3D.new()
+	tree.root.add_child(player)
+	tree.root.add_child(driving)
+	driving._layout = layout
+	driving.configure(player, null, null)
+	# Beside any other parked car: nothing to drive.
+	for v in layout:
+		if not bool(v.get("owned", false)):
+			player.global_position = (v["position"] as Vector3) + Vector3(0, 0, 0.5)
+			check(driving.nearest_target().is_empty(), "a stranger's %s cannot be taken" % v["kind"])
+			break
+	var own: Dictionary = VehiclesScript.OWN_CAR
+	player.global_position = (own["position"] as Vector3) + Vector3(0, 0, 2.0)
+	check(driving.nearest_target().has("slot"), "the car outside the office can be driven")
+	check(String(driving.prompt_info().get("detail", "")).begins_with("Your "), "the prompt calls it yours")
+	var office: Vector3 = Vector3(-40.0, 0.0, -53.0)
+	check(absf((own["position"] as Vector3).x - office.x) < 12.0 and absf((own["position"] as Vector3).z - office.z) < 8.0, "it is parked right outside the law office")
+	driving.free()
+	player.free()

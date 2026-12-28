@@ -57,7 +57,7 @@ func prompt_info() -> Dictionary:
 	var target := nearest_target()
 	if target.is_empty():
 		return {}
-	return {"verb": "Drive", "detail": String(NAMES.get(target["kind"], "Vehicle")), "available": true}
+	return {"verb": "Drive", "detail": "Your " + String(NAMES.get(target["kind"], "car")), "available": true}
 
 
 ## Handles an interact press. Returns true if it was used (so other interactions are skipped).
@@ -77,7 +77,7 @@ func interact() -> bool:
 	return true
 
 
-## The closest car (a driven one that was left standing, or a parked slot) within reach of the player.
+## The closest car of the player's own (one left standing after a drive, or the parked car outside the office) within reach of the player.
 func nearest_target() -> Dictionary:
 	if player == null:
 		return {}
@@ -93,6 +93,8 @@ func nearest_target() -> Dictionary:
 		if _used.has(i):
 			continue
 		var v: Dictionary = _layout[i]
+		if not bool(v.get("owned", false)):
+			continue   # the street's other cars are somebody else's: a lawyer does not take them
 		var info: Dictionary = VehiclesScript.MODELS[v["kind"]]
 		var local := Basis(Vector3.UP, float(v["yaw"])).inverse() * (point - (v["position"] as Vector3))
 		var d := Vector2(maxf(absf(local.x) - float(info["width"]) / 2.0, 0.0), maxf(absf(local.z) - float(info["length"]) / 2.0, 0.0)).length()

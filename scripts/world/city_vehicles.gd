@@ -26,6 +26,9 @@ const OLD_CARS := [
 const OLD_HALF_WIDTH := 1.4
 const OLD_BEHIND := 2.4   ## the old cars' tail lights stand about 2.2 m behind the lower body
 const OLD_AHEAD := 3.6
+## The lawyer's own car, the only one that can be driven. It waits at the kerb right outside the law
+## office (the office door is at (-40, -53) and the street runs along z = -60), facing east.
+const OWN_CAR := {"kind": "ford_v8", "position": Vector3(-33.0, 0.0, -55.4), "yaw": PI / 2.0, "owned": true}
 const CENTRE_OFFSET := 0.85   ## the old car's middle lies this far past its lower body
 
 
@@ -37,13 +40,14 @@ static func in_old_car(x: float, z: float) -> bool:
 	return false
 
 
-## {"kind", "position", "yaw"} for each vehicle. They face -Z or +Z, alternating, like parked traffic.
+## {"kind", "position", "yaw"} for each vehicle; only the lawyer's own car has "owned": true. They face -Z or +Z, alternating, like parked traffic.
 static func layout() -> Array:
 	var out: Array = []
 	for i in OLD_CARS.size():
 		var spot: Vector2 = OLD_CARS[i]
 		var yaw := 0.0 if i % 3 != 1 else PI
 		out.append({"kind": ORDER[i % ORDER.size()], "position": Vector3(spot.x, 0.0, spot.y + CENTRE_OFFSET), "yaw": yaw})
+	out.append(OWN_CAR.duplicate())
 	return out
 
 

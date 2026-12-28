@@ -113,3 +113,6 @@ Decision by the user: the story is walked, not driven. The taxi is no longer ins
 - `story_director.gd`: the scene03/04/05 sets are hidden again after their scene (the "destination set stays visible" rule only existed for taxi free-roam). The player now stays on the street where they were standing.
 - Tests: `test_missions.gd` added; the taxi test in `test_story.gd` became `test_the_story_is_walked_by_missions_not_a_taxi`; `test_the_hotel_and_sloanes_office_are_staged_sets` now expects the set hidden afterwards. Playtested in a software-rendered run: the whole chain scene03 to scene08 plays in order from a fresh save. Android playtest still outstanding.
 - Missions are off in headless runs (like the opening).
+
+## Driving: one owned car (Dec 28)
+Decision by the user: this is not GTA, the lawyer follows the rules, so only ONE car is drivable: the lawyer's own 1940 Ford V8, parked at the kerb right outside the law office (`OWN_CAR` in `scripts/world/city_vehicles.gd`, the layout entry marked `"owned": true`). The other 14 parked cars are scenery and solid. `scripts/world/driving.gd` only offers "Drive: Your 1940 Ford V8" for owned cars. Driving, exit rules and handling constants are as built on Dec 27 (`drive_car.gd`, `driving.gd`); handling is untuned and untested on a phone. `tools/capture_own_car.gd` renders get in, drive and get out.

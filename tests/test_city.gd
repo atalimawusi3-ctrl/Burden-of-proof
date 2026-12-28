@@ -192,7 +192,7 @@ func test_parked_vehicles_replace_the_boxy_model_cars() -> void:
 	if parked != null:
 		for node in parked.get_children():
 			count += (node as MultiMeshInstance3D).multimesh.instance_count
-	check(count == 14, "a vehicle stands in each of the 14 old car spots (%d)" % count)
+	check(count == 15, "a vehicle stands in each of the 14 old car spots, plus the lawyer's own car (%d)" % count)
 	check(city.get_node_or_null("VehicleCollision") != null, "vehicles are solid")
 	var detail := city.find_child("Street_detail", true, false) as MeshInstance3D
 	var left := 0
