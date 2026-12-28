@@ -16,7 +16,7 @@ const CaseManagerScript := preload("res://scripts/cases/case_manager.gd")
 const LawOfficeScript := preload("res://scripts/world/law_office.gd")
 const CourtroomScript := preload("res://scripts/world/courtroom.gd")
 const StoryDirectorScript := preload("res://scripts/story/story_director.gd")
-const TaxiTravelScript := preload("res://scripts/world/taxi_travel.gd")
+const StoryMissionsScript := preload("res://scripts/story/story_missions.gd")
 const DrivingScript := preload("res://scripts/world/driving.gd")
 
 const START_SITE := "Office"
@@ -110,18 +110,19 @@ func _ready() -> void:
 	director.clock = clock
 	add_child(director)
 	cases.director = director
-	var taxi := TaxiTravelScript.new()
-	taxi.name = "StoryTaxi"
-	taxi.position = city.get_site_position(START_SITE) + Vector3(5.0, 0.0, -8.0)
-	taxi.configure(player, cases, cases.input, layer)
-	cases.taxi = taxi
-	add_child(taxi)
 	var driving := DrivingScript.new()
 	driving.name = "Driving"
 	driving.configure(player, city, cases.input)
 	cases.vehicles = driving
 	add_child(driving)
 	add_child(cases)
+	# The story is walked, not driven: each mission points the map at a place and plays its scenes there.
+	var missions := StoryMissionsScript.new()
+	missions.name = "StoryMissions"
+	missions.cases = cases
+	missions.minimap = minimap
+	missions.enabled = DisplayServer.get_name() != "headless"  # like the opening, off in tests
+	add_child(missions)
 	# The game opens with its first cutscenes. Headless runs (tests) skip them.
 	if DisplayServer.get_name() != "headless":
 		cases.play_opening_if_new.call_deferred()

@@ -137,11 +137,6 @@ func cleanup(scene_id: String) -> void:
 	_actor = null
 	_shot = {}
 	if _active_set != null:
-		if scene_id in ["scene03", "scene04", "scene05"]:
-			# Keep the destination environment loaded for free-roam after its cutscene.
-			cases.leave_stage_set()
-			cases.restore_player_camera()
-			return
 		_active_set.visible = false
 		_active_set = null
 		cases.leave_stage_set()

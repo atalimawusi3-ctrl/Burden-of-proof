@@ -16,6 +16,7 @@ const MINI_SCALE := 0.68  ## the compact map is drawn this much smaller so it st
 var city: Node
 var player: Node3D
 var target_site := ""
+var objective_text := ""  ## the current mission line, drawn under the compact map and on the full map
 var expanded := false
 var _font: Font
 
@@ -32,6 +33,13 @@ func connect_to(world_city: Node, world_player: Node3D) -> void:
 
 func set_target_site(site_id: String) -> void:
 	target_site = site_id
+	queue_redraw()
+
+
+## Sets the mission shown on the map: a site to highlight (may be empty) and one line of text.
+func set_objective(site_id: String, text: String) -> void:
+	target_site = site_id
+	objective_text = text
 	queue_redraw()
 
 func _process(_delta: float) -> void:
@@ -61,6 +69,16 @@ func _draw_minimap() -> void:
 	draw_set_transform(Vector2(6.0, 6.0), 0.0, Vector2(MINI_SCALE, MINI_SCALE))
 	_draw_minimap_shapes()
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_objective_line()
+
+
+## The mission line sits under the compact map, wrapped to a readable width.
+func _draw_objective_line() -> void:
+	if objective_text.is_empty():
+		return
+	var origin := Vector2(8.0, 6.0 + (MINI_CENTER.y + MINI_RADIUS + 7.0) * MINI_SCALE + 40.0)
+	draw_multiline_string_outline(_font, origin, objective_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 17, -1, 6, Color(0.035, 0.045, 0.05, 0.95))
+	draw_multiline_string(_font, origin, objective_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 17, -1, Color("#ffd23f"))
 
 
 func _draw_minimap_shapes() -> void:
@@ -84,6 +102,8 @@ func _draw_expanded() -> void:
 		draw_circle(Vector2(legend_x + 8, y - 5), 7.0, SITE_COLORS[i])
 		draw_arc(Vector2(legend_x + 8, y - 5), 8.0, 0.0, TAU, 24, Color("#111820"), 1.5)
 		draw_string(_font, Vector2(legend_x + 26, y), SITE_LABELS[i], HORIZONTAL_ALIGNMENT_LEFT, 230, 15, Color("#eee8da"))
+	if not objective_text.is_empty():
+		draw_string(_font, Vector2(34, viewport.y - 82), objective_text, HORIZONTAL_ALIGNMENT_LEFT, 420, 16, Color("#ffd23f"))
 	if not target_site.is_empty():
 		var idx := SITE_ORDER.find(target_site)
 		if idx >= 0:

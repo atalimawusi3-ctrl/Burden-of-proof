@@ -220,7 +220,7 @@ func test_the_hotel_and_sloanes_office_are_staged_sets() -> void:
 		check(tree.root.get_camera_3d() == director.camera, "%s uses the cutscene camera" % pair[0])
 		check(not main.get_node("City").visible, "the street is hidden during %s" % pair[0])
 		_finish_scene(manager)
-		check(main.get_node("City").visible and (room.visible if pair[0] == "scene04" else not room.visible), "afterwards the street is back and destination set policy is respected (%s)" % pair[0])
+		check(main.get_node("City").visible and not room.visible, "afterwards the street is back and the set is hidden again (%s)" % pair[0])
 		check(not manager.inside_office, "the player is outside again after %s" % pair[0])
 		main.free()
 
@@ -233,24 +233,13 @@ func test_a_box_set_up_before_entering_the_tree_starts_when_it_arrives() -> void
 	check(String(box.current.get("kind", "")) == "line", "the first line starts on arrival, so its voice can play")
 	box.queue_free()
 
-func test_story_taxi_is_installed_and_has_all_travel_stops() -> void:
-	StoryDataScript.set_travel_stage(0)
-	StoryDataScript.set_case_file_examined(false)
+func test_the_story_is_walked_by_missions_not_a_taxi() -> void:
 	var main: Node = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(main)
-	var taxi: Node = main.get_node("StoryTaxi")
-	check(taxi != null and main.get_node("Cases").taxi == taxi, "the reusable taxi is connected to the case interaction system")
-	var model := taxi.get_node_or_null("TaxiModel") as Node3D
-	check(model != null and model.find_children("*", "MeshInstance3D", true, false).size() > 5, "the taxi uses the supplied taxi model")
-	if model != null:
-		var box: AABB = taxi._model_bounds(model.get_child(0) as Node3D)
-		check(absf(maxf(box.size.x, box.size.z) * model.scale.x - taxi.TAXI_LENGTH) < 0.1, "the taxi model is scaled to a realistic length")
-	check(taxi.DESTINATIONS.size() == 4, "the taxi route covers detention, hotel, corridor and courthouse")
-	check(taxi.prompt_info().is_empty(), "the taxi does not offer travel before the opening office scene is completed")
-	taxi.enabled = true
-	taxi.nearby = true
-	check(taxi.prompt_info().is_empty(), "the case file must be examined before the taxi becomes usable")
-	taxi.case_file_examined = true
-	check(not taxi.prompt_info().is_empty(), "examining the case file unlocks the taxi prompt")
+	check(main.get_node_or_null("StoryTaxi") == null, "there is no story taxi any more")
+	check(main.get_node("Cases").taxi == null, "the case interaction system has no taxi to offer")
+	var missions: Node = main.get_node_or_null("StoryMissions")
+	check(missions != null and missions.cases == main.get_node("Cases"), "the story missions are installed and use the case manager")
+	check(not missions.enabled, "the missions stay off in headless runs, like the opening")
 	main.free()
 

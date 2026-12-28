@@ -82,6 +82,7 @@ var _closed_at_msec := -10000
 var _loading := false
 var _story_queue: Array[String] = []
 var _queued_scene_id := ""
+var _story_gap := false  ## true during the short pause between two chained story scenes
 
 
 func _ready() -> void:
@@ -402,6 +403,12 @@ func play_story(scene_ids: Array) -> void:
 	_play_next_story_scene()
 
 
+## Whether a story scene could start right now: no screen open, no fade, no trial, and no chain of
+## scenes under way (including the pause between two scenes). The story missions ask this.
+func can_play_story() -> bool:
+	return _overlay == null and not _busy and not _in_court and _queued_scene_id.is_empty() and not _story_gap
+
+
 func _play_next_story_scene() -> void:
 	if _story_queue.is_empty():
 		_queued_scene_id = ""
@@ -418,7 +425,9 @@ func _on_story_queue_scene_finished(_result: Dictionary) -> void:
 		StoryDataScript.mark_seen(_queued_scene_id)
 	_queued_scene_id = ""
 	if not _story_queue.is_empty():
+		_story_gap = true
 		await get_tree().create_timer(1.2).timeout
+		_story_gap = false
 		_play_next_story_scene()
 
 

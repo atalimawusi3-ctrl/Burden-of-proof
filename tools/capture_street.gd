@@ -26,7 +26,6 @@ func _init() -> void:
 		"corner": [Vector3(60, 0, 60), 0.6],
 		"walk": [Vector3(20, 0, 5), 0.0],
 		"cars": [Vector3(20, 0, 62), -0.34],
-		"taxi": [main.get_node("StoryTaxi").position + Vector3(4, 0, 6), 0.588],
 	}
 	for hour in HOURS:
 		clock.set_hour(hour)

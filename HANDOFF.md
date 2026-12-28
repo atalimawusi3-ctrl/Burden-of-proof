@@ -29,7 +29,7 @@ Clip counts differ from the script for Narrator (14 clips / 21 lines), Reed (9/1
 
 ## Next steps
 1. Render and fix cutscene camera shots; make the opening feel like a game start (title card, fades).
-2. Missions and map markers (also a minimap to the courthouse).
+2. Missions and map markers (also a minimap to the courthouse). DONE Dec 27: see "On-foot story missions" at the end.
 3. Sets for the detention office, hotel lobby and corridor, and Unknown Man's office (scenes 03, 04, 05, 08).
 4. Finish voice mapping from the user's full zip.
 5. Update the design doc.
@@ -63,7 +63,7 @@ Clip counts differ from the script for Narrator (14 clips / 21 lines), Reed (9/1
 - Full headless suite: 168 tests, 0 failed. Godot still reports 2 leaked ObjectDB instances and 1 resource in use at shutdown; this is tracked, not silently treated as clean.
 - Physical Android playtest and visual confirmation of every storefront remain outstanding.
 
-## Phase 2 story travel (Dec 26)
+## Phase 2 story travel (Dec 26) — REPLACED on Dec 27 by on-foot story missions, see the section at the end
 - Added `scripts/world/taxi_travel.gd`: reusable placeholder taxi, proximity interaction, short pull-away, fade transition and sequential destination travel.
 - Taxi unlocks after scene02 and after the case file is opened from the office desk.
 - Route: detention office (scene03), Argent Hotel lobby (scene04), hotel service corridor (scene05), courthouse (scenes06/07), then Sloane's office (scene08).
@@ -97,3 +97,19 @@ Clip counts differ from the script for Narrator (14 clips / 21 lines), Reed (9/1
 - Dialogue cameras re-authored in `story_set.gd` (side/over-the-shoulder shots so Arthur no longer blocks the receptionist; Mercer close-up in the corridor; look targets lowered so faces sit above the dialogue panel). Opening city shot raised so no rooftop fills the foreground.
 - `tools/audit_voice.py` writes `VOICE_AUDIT.md`: 57 of 159 lines unmapped; 42 of those have a clip with their own name on disk; 22 clips of 5+ words fail a length sanity check (e.g. a 19-word line in a 1.6 s clip), including mapped Elias lines. Mappings were NOT changed: listen first.
 - Not done from the report: facial detail, hotel/office dressing, resolution tests, collision/objective/taxi test matrix (needs device play).
+
+
+## On-foot story missions replace the taxi (Dec 27)
+Decision by the user: the story is walked, not driven. The taxi is no longer installed in `main.gd` (`cases.taxi` stays null, so the prompt code is dormant). `scripts/world/taxi_travel.gd` is still in the repo, unused, in case taxi rides come back later.
+- `scripts/story/story_missions.gd` (installed in `main.gd` as `StoryMissions`): Chapter One as four missions. The current one is derived from the scenes already seen, so there is no new save data (delete `story_progress.json` to restart the chapter). `STEPS` at the top of the file says where each mission is; change a `site` to move one.
+  - Unlock: the opening is over (scene02 seen) AND the case file on the desk has been opened (`case_file_examined`). Until then the map line says "Read the case file on your desk".
+  1. Hall of Records (stand-in for the detention office): scene03, on the detention office set
+  2. Rooms to Let (stand-in for the Argent Hotel): scene04 (hotel lobby set), scene05 (corridor set)
+  3. Courthouse: scenes 06 and 07 in the courtroom (cutscenes on arrival; NOT tied to the playable trial)
+  4. Office, after the first real verdict (`case_finished`): scene08 on Sloane's office set
+  Stepping into a mission's site starts its unseen scenes through `cases.play_story`. A scene that is already seen never replays.
+- `minimap.gd`: new `objective_text` and `set_objective(site_id, text)`. The line shows under the compact map (and above NEXT: on the full map). The existing `target_site` highlight is what marks the place; before this, nothing in the game ever called `set_target_site`.
+- `case_manager.gd`: new `can_play_story()` (no screen, fade, trial or chained story under way, including the 1.2 s gap between chained scenes).
+- `story_director.gd`: the scene03/04/05 sets are hidden again after their scene (the "destination set stays visible" rule only existed for taxi free-roam). The player now stays on the street where they were standing.
+- Tests: `test_missions.gd` added; the taxi test in `test_story.gd` became `test_the_story_is_walked_by_missions_not_a_taxi`; `test_the_hotel_and_sloanes_office_are_staged_sets` now expects the set hidden afterwards. Playtested in a software-rendered run: the whole chain scene03 to scene08 plays in order from a fresh save. Android playtest still outstanding.
+- Missions are off in headless runs (like the opening).
