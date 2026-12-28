@@ -3,11 +3,12 @@ extends RefCounted
 ## zebra crosswalks across the roads at each junction. Both are flat overlays, so they cost
 ## almost nothing: one mesh each.
 
+const WorldLayout := preload("res://scripts/world/world_layout.gd")
 const ColorBatch := preload("res://scripts/world/color_batch.gd")
 const TexturesScript := preload("res://scripts/world/city_textures.gd")
 
 const BLOCK_CENTRES := [-80.0, -40.0, 0.0, 40.0, 80.0]
-const ROADS := [-100.0, -60.0, -20.0, 20.0, 60.0, 100.0]
+const ROADS := WorldLayout.ROADS
 const BLOCK_HALF := 14.0          ## the pavement top spans the block's 28 m footprint
 const PAVEMENT_TOP := 0.15
 const ROAD_TOP := -0.1

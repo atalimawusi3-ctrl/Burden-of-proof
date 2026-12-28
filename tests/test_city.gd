@@ -266,13 +266,16 @@ func test_blocks_have_their_own_tint_and_the_pavements_have_props() -> void:
 
 func test_buildings_have_shopfronts_and_props_are_solid() -> void:
 	var city := _make_city()
-	check(city.facades != null and city.facades.mesh != null, "shopfronts exist as a mesh")
+	check(city.facades != null and city.facades.get_child_count() > 1, "shopfronts exist, one mesh per chunk (%d)" % city.facades.get_child_count())
 	check(city.shop_glow != null and city.shop_glow.mesh != null, "shop windows glow in a second mesh")
 	var tris := 0
-	for node in [city.facades, city.shop_glow]:
-		if node != null and node.mesh != null:
-			var arrays: Array = node.mesh.surface_get_arrays(0)
-			tris += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	var meshes: Array = []
+	for piece in city.facades.get_children():
+		meshes.append((piece as MeshInstance3D).mesh)
+	meshes.append(city.shop_glow.mesh)
+	for mesh in meshes:
+		var arrays: Array = (mesh as Mesh).surface_get_arrays(0)
+		tris += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 	# Whole-city facade detail (frames, cornices, signs) is a few tens of thousands of triangles: tiny next to what a phone GPU draws per frame.
 	check(tris > 3000 and tris < 70000, "facade detail stays affordable (%d triangles)" % tris)
 	var collision := city.get_node_or_null("PropsCollision") as StaticBody3D

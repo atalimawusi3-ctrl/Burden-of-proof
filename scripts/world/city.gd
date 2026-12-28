@@ -6,6 +6,8 @@ signal site_entered(site_id: String)
 signal site_exited(site_id: String)
 
 const ColorBatch := preload("res://scripts/world/color_batch.gd")
+const WorldLayout := preload("res://scripts/world/world_layout.gd")
+const ChunksScript := preload("res://scripts/world/world_chunks.gd")
 const FacadesScript := preload("res://scripts/world/city_facades.gd")
 const VehiclesScript := preload("res://scripts/world/city_vehicles.gd")
 const MarkingsScript := preload("res://scripts/world/city_markings.gd")
@@ -29,12 +31,12 @@ const SITE_NAMES := {
 }
 
 ## Playable area, slightly inside the model's ground so nobody walks off the edge.
-const BOUNDS_MIN := Vector2(-122.0, -122.0)
-const BOUNDS_MAX := Vector2(122.0, 162.0)
+const BOUNDS_MIN := WorldLayout.BOUNDS_MIN
+const BOUNDS_MAX := WorldLayout.BOUNDS_MAX
 const WALL_HEIGHT := 30.0
 
 ## The lamps follow the district layout: columns every 40 m, a lamp every 20 m along them.
-const LAMP_COLUMNS := [-100.0, -60.0, -20.0, 20.0, 60.0, 100.0]
+const LAMP_COLUMNS := WorldLayout.ROADS
 const LAMP_ROWS := [-80.0, -60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0, 80.0]
 const LAMP_OFFSET := 7.0
 ## The model also stands lamps on the middle of the cross streets. Those rows are removed.
@@ -49,7 +51,10 @@ var sites := {}  ## site id -> world position on the ground
 
 var _model: Node3D
 var props: MeshInstance3D
-var facades: MeshInstance3D
+## The shopfronts, in one mesh per chunk cell (children "Facades_<x>_<z>").
+var facades: Node3D
+## Switches chunks on and off by distance from the camera.
+var chunks: Node
 var shop_glow: MeshInstance3D
 var _pool_material: StandardMaterial3D
 var _pools: MultiMeshInstance3D
@@ -80,6 +85,7 @@ func _ready() -> void:
 	_collect_glow_materials()
 	_add_boundary()
 	_add_lamp_pools()
+	_chunk_world()
 
 
 ## The district GLB is visual-only. Give its ground, roads and building masses static
@@ -308,10 +314,39 @@ func _add_facades() -> void:
 	for id in sites:
 		site_points.append(Vector2(sites[id].x, sites[id].z))
 	var built: Dictionary = FacadesScript.build(blocks, site_points)
-	facades = built["lit"]
 	shop_glow = built["glow"]
+	facades = Node3D.new()
+	facades.name = "Facades"
+	var lit: MeshInstance3D = built["lit"]
+	var pieces := ChunksScript.split_mesh(lit.mesh)
+	for cell in pieces:
+		var piece := MeshInstance3D.new()
+		piece.name = "Facades_%d_%d" % [cell.x, cell.y]
+		piece.mesh = pieces[cell]
+		piece.material_override = lit.material_override
+		piece.set_meta("cell", cell)
+		facades.add_child(piece)
+	lit.free()
 	add_child(facades)
 	add_child(shop_glow)
+
+
+## Every big batch of geometry is registered with the chunk culler under the cell it stands in: the model's
+## blocks and courthouse, the shopfronts, the parked cars and the street props.
+func _chunk_world() -> void:
+	chunks = ChunksScript.new()
+	chunks.name = "Chunks"
+	add_child(chunks)
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		if String(node.name).begins_with("Block_") or String(node.name).begins_with("Courthouse_"):
+			var box: AABB = (node as MeshInstance3D).get_aabb()
+			var middle: Vector3 = ((node as MeshInstance3D).global_transform if node.is_inside_tree() else (node as MeshInstance3D).transform) * box.get_center()
+			chunks.register(WorldLayout.cell_of(Vector2(middle.x, middle.z)), node)
+	chunks.adopt(facades)
+	chunks.adopt(_vehicle_pictures)
+	for child in get_children():
+		if child.name == "PropModels":
+			chunks.adopt(child)
 
 
 func _add_markings() -> void:

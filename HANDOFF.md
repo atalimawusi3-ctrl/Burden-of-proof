@@ -126,3 +126,12 @@ Decision by the user: this is not GTA, the lawyer follows the rules, so only ONE
 - Distance culling (the user's choice): a car further than `CULL_RADIUS` 70 m is not drawn and its box is off, but it keeps moving. Not built (not chosen): shared-mesh batching and auto-lowering density; one node per car (6 draw calls) is the current cost. Not yet measured on a tablet.
 - Night lamps (glowing patches only, no real lights): traffic cars show head and tail lights after dusk (`set_night_amount`, called through the "night_lights" group from `city.gd`); every third parked car (not the owned Ford) gets dim red tail lights (`city_vehicles.gd: build_parked_lamps`).
 - Tests: `tests/test_traffic.gd`. Render: `tools/capture_traffic.gd` (the traffic car is behind the player in frame 0; parked lamps not yet confirmed in a render).
+
+## World layout and chunk culling (city expansion, steps 1-2)
+
+- `scripts/world/world_layout.gd` is the single source for the street grid (`ROADS`, `ROAD_WIDTH`, `BLOCK_SPACING`, world bounds) and the chunk grid (`CELL=80`, `CELL_ORIGIN=-60`, `VIEW_RANGE=220`). City, markings, minimap and traffic all read it. When a district is added, change it here first.
+- `scripts/world/world_chunks.gd` switches whole cells on and off by distance from the camera (falls back to the current 3D camera, so cutscenes work). It re-checks after 4 m of movement, polled every 0.2 s.
+- Registered per cell: block meshes, courthouse meshes, facades (`Facades_<x>_<z>`), parked vehicles and props (one MultiMesh per kind and cell, meta `cell`). `ParkedVehicles` meta `slots` maps slot to [batch name, instance index].
+- Draw calls rise slightly at today's size; the gain comes once the world grows.
+- Tunable: fog clears at 330 m but cells drop at 220 m, so expect pop-in at the edge once the city is bigger. Pull `FOG_END_CLEAR` in or raise `VIEW_RANGE` then.
+- Tests: `tests/test_chunks.gd`.

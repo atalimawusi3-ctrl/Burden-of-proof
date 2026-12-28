@@ -24,6 +24,7 @@ const OLD_CARS := [
 	Vector2(23.0, 50.6), Vector2(23.0, 68.6), Vector2(63.0, -34.4), Vector2(63.0, -52.4),
 ]
 const OLD_HALF_WIDTH := 1.4
+const WorldLayout := preload("res://scripts/world/world_layout.gd")
 const ColorBatchScript := preload("res://scripts/world/color_batch.gd")
 const OLD_BEHIND := 2.4   ## the old cars' tail lights stand about 2.2 m behind the lower body
 const OLD_AHEAD := 3.6
@@ -55,26 +56,37 @@ static func layout() -> Array:
 static func build(vehicles: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "ParkedVehicles"
+	var slots := {}   # vehicle slot -> [node name, instance index], so one car can be switched off later
 	for kind in MODELS:
 		var info: Dictionary = MODELS[kind]
 		var mesh := PropsScript.merged_mesh(DIR + String(info["file"]) + ".glb", "width", float(info["length"]))
-		var transforms: Array[Transform3D] = []
-		for v in vehicles:
-			if v["kind"] == kind:
-				# The models' noses point +Z; yaw 0 therefore faces +Z here.
-				transforms.append(Transform3D(Basis(Vector3.UP, v["yaw"]), v["position"]))
-		if mesh == null or transforms.is_empty():
+		if mesh == null:
 			continue
-		var multi := MultiMesh.new()
-		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = mesh
-		multi.instance_count = transforms.size()
-		for i in transforms.size():
-			multi.set_instance_transform(i, transforms[i])
-		var node := MultiMeshInstance3D.new()
-		node.name = String(kind).capitalize()
-		node.multimesh = multi
-		root.add_child(node)
+		# One batch per chunk cell, so cars far from the player are not drawn.
+		var groups := {}   # cell -> slot indices
+		for i in vehicles.size():
+			if vehicles[i]["kind"] == kind:
+				var at: Vector3 = vehicles[i]["position"]
+				var cell := WorldLayout.cell_of(Vector2(at.x, at.z))
+				if not groups.has(cell):
+					groups[cell] = []
+				groups[cell].append(i)
+		for cell in groups:
+			var multi := MultiMesh.new()
+			multi.transform_format = MultiMesh.TRANSFORM_3D
+			multi.mesh = mesh
+			multi.instance_count = groups[cell].size()
+			var node := MultiMeshInstance3D.new()
+			node.name = "%s_%d_%d" % [String(kind).capitalize(), cell.x, cell.y]
+			for j in groups[cell].size():
+				var v: Dictionary = vehicles[groups[cell][j]]
+				# The models' noses point +Z; yaw 0 therefore faces +Z here.
+				multi.set_instance_transform(j, Transform3D(Basis(Vector3.UP, v["yaw"]), v["position"]))
+				slots[groups[cell][j]] = [node.name, j]
+			node.multimesh = multi
+			node.set_meta("cell", cell)
+			root.add_child(node)
+	root.set_meta("slots", slots)
 	return root
 
 
@@ -95,14 +107,12 @@ static func build_collision(vehicles: Array) -> StaticBody3D:
 
 ## Switches off parked vehicle `slot` (its picture and its solid box), because a drivable car replaces it.
 static func hide_slot(root: Node3D, collision: StaticBody3D, vehicles: Array, slot: int) -> void:
-	var kind: String = vehicles[slot]["kind"]
-	var instance := 0
-	for i in slot:
-		if vehicles[i]["kind"] == kind:
-			instance += 1
-	var node := root.get_node_or_null(String(kind).capitalize()) as MultiMeshInstance3D
-	if node != null and instance < node.multimesh.instance_count:
-		node.multimesh.set_instance_transform(instance, Transform3D(Basis().scaled(Vector3.ZERO), Vector3(0.0, -50.0, 0.0)))
+	var slots: Dictionary = root.get_meta("slots", {}) if root != null else {}
+	if slots.has(slot):
+		var node := root.get_node_or_null(String(slots[slot][0])) as MultiMeshInstance3D
+		var instance: int = slots[slot][1]
+		if node != null and instance < node.multimesh.instance_count:
+			node.multimesh.set_instance_transform(instance, Transform3D(Basis().scaled(Vector3.ZERO), Vector3(0.0, -50.0, 0.0)))
 	if collision != null and slot < collision.get_child_count():
 		(collision.get_child(slot) as CollisionShape3D).disabled = true
 

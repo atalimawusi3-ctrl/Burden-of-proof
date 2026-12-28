@@ -24,7 +24,6 @@ func _init() -> void:
 	traffic.step(0.0)   # refresh which cars are in range now that the player has moved
 	for i in 4: await physics_frame
 	for i in 6: await process_frame
-	print("DBG car ", c["pos"], " f ", c["f"], " player ", player.global_position, " visible ", (c["node"] as Node3D).visible, " node ", (c["node"] as Node3D).global_position, " kids ", c["node"].get_child_count(), " holder kids ", c["node"].get_node("Holder").get_child_count())
 	root.get_texture().get_image().save_png("/tmp/traffic_0_day.png")
 	clock.set_hour(22.0)
 	for i in 4: await physics_frame

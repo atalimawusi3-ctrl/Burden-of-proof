@@ -10,7 +10,7 @@ extends Node3D
 
 const VehiclesScript := preload("res://scripts/world/city_vehicles.gd")
 const PropsScript := preload("res://scripts/world/city_props.gd")
-const MarkingsScript := preload("res://scripts/world/city_markings.gd")
+const WorldLayout := preload("res://scripts/world/world_layout.gd")
 const ColorBatch := preload("res://scripts/world/color_batch.gd")
 
 const MAX_CARS := 6
@@ -70,7 +70,7 @@ static func lane_point(f: Vector2, road: float, along: float) -> Vector2:
 
 ## The next road coordinate beyond `coord` when moving in `direction` (+1 or -1), or NAN when there is none.
 static func next_road(coord: float, direction: float) -> float:
-	var roads: Array = MarkingsScript.ROADS
+	var roads: Array = WorldLayout.ROADS
 	if direction > 0.0:
 		for r in roads:
 			if r > coord + 0.01:
@@ -93,8 +93,8 @@ static func _direction(f: Vector2) -> float:
 ## The road a car is on (the nearest road line across its heading).
 static func road_of(p: Vector2, f: Vector2) -> float:
 	var lateral := p.x if absf(f.y) > 0.5 else p.y
-	var best: float = MarkingsScript.ROADS[0]
-	for r in MarkingsScript.ROADS:
+	var best: float = WorldLayout.ROADS[0]
+	for r in WorldLayout.ROADS:
 		if absf(r - lateral) < absf(best - lateral):
 			best = r
 	return best
@@ -140,7 +140,7 @@ static func _bezier_tangent(a: Vector2, k: Vector2, b: Vector2, u: float) -> Vec
 # ---- the cars -------------------------------------------------------------------------------------------
 
 func _spawn_cars() -> void:
-	var roads: Array = MarkingsScript.ROADS
+	var roads: Array = WorldLayout.ROADS
 	var tries := 0
 	while cars.size() < max_cars and tries < 200:
 		tries += 1

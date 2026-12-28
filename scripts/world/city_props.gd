@@ -3,6 +3,7 @@ extends RefCounted
 ## newsstands. They are scattered deterministically along the pavement strip of every block and
 ## merged into ONE mesh, so the whole set costs a single draw call.
 
+const WorldLayout := preload("res://scripts/world/world_layout.gd")
 const ColorBatch := preload("res://scripts/world/color_batch.gd")
 
 const BLOCK_CENTRES := [-80.0, -40.0, 0.0, 40.0, 80.0]
@@ -79,23 +80,31 @@ static func build_models(props: Array) -> Node3D:
 	var root := Node3D.new()
 	root.name = "PropModels"
 	for kind in MODELS:
-		var transforms: Array[Transform3D] = []
+		var mesh := model_mesh(kind)
+		if mesh == null:
+			continue
+		# One batch per chunk cell, so props far from the player are not drawn.
+		var groups := {}   # cell -> transforms
 		for prop in props:
 			if prop["kind"] == kind:
-				transforms.append(Transform3D(Basis(Vector3.UP, prop["yaw"]), prop["position"]))
-		var mesh := model_mesh(kind)
-		if transforms.is_empty() or mesh == null:
-			continue
-		var multi := MultiMesh.new()
-		multi.transform_format = MultiMesh.TRANSFORM_3D
-		multi.mesh = mesh
-		multi.instance_count = transforms.size()
-		for i in transforms.size():
-			multi.set_instance_transform(i, transforms[i])
-		var node := MultiMeshInstance3D.new()
-		node.name = kind.capitalize()
-		node.multimesh = multi
-		root.add_child(node)
+				var at: Vector3 = prop["position"]
+				var cell := WorldLayout.cell_of(Vector2(at.x, at.z))
+				if not groups.has(cell):
+					groups[cell] = []
+				groups[cell].append(Transform3D(Basis(Vector3.UP, prop["yaw"]), at))
+		for cell in groups:
+			var transforms: Array = groups[cell]
+			var multi := MultiMesh.new()
+			multi.transform_format = MultiMesh.TRANSFORM_3D
+			multi.mesh = mesh
+			multi.instance_count = transforms.size()
+			for i in transforms.size():
+				multi.set_instance_transform(i, transforms[i])
+			var node := MultiMeshInstance3D.new()
+			node.name = "%s_%d_%d" % [kind.capitalize(), cell.x, cell.y]
+			node.multimesh = multi
+			node.set_meta("cell", cell)
+			root.add_child(node)
 	return root
 
 

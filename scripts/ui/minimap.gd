@@ -7,12 +7,13 @@ const SITE_COLORS := [
 	Color("#90be6d"), Color("#48cae4"), Color("#f28482"), Color("#adb5bd")
 ]
 const SITE_LABELS := ["Law Office", "Courthouse", "Crime Scene", "Harbor Import Co.", "Rooms to Let", "All-Nite Diner", "Hall of Records", "Pawn & Loan"]
-const WORLD_MIN := Vector2(-122.0, -122.0)
-const WORLD_MAX := Vector2(122.0, 162.0)
+const WorldLayout := preload("res://scripts/world/world_layout.gd")
+const WORLD_MIN := WorldLayout.BOUNDS_MIN
+const WORLD_MAX := WorldLayout.BOUNDS_MAX
 const MINI_CENTER := Vector2(112.0, 112.0)
 const MINI_RADIUS := 94.0
-const ROADS := [-100.0, -60.0, -20.0, 20.0, 60.0, 100.0]   ## the street grid, same as the city's markings
-const ROAD_WIDTH := 12.0
+const ROADS := WorldLayout.ROADS
+const ROAD_WIDTH := WorldLayout.ROAD_WIDTH
 const VIEW_RADIUS_M := 80.0   ## how far the compact map sees around the player
 const MINI_SCALE := 0.68  ## the compact map is drawn this much smaller so it stays out of the way
 
