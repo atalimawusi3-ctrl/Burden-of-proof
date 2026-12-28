@@ -894,10 +894,23 @@ func _make_label(top: float, bottom: float) -> Label:
 	return label
 
 
+## The prompt depends on where you stand (the car's reach, a site), so it is re-checked every frame
+## and only redrawn when what it should say has changed.
+var _shown_prompt: Dictionary = {}
+
+
+func _process(_delta: float) -> void:
+	if _prompt == null:
+		return
+	if prompt_info() != _shown_prompt:
+		_update_hint()
+
+
 func _update_hint() -> void:
 	if _prompt == null:
 		return
 	var info := prompt_info()
+	_shown_prompt = info
 	if info.is_empty():
 		_prompt.clear()
 	else:

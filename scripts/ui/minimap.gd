@@ -11,6 +11,9 @@ const WORLD_MIN := Vector2(-122.0, -122.0)
 const WORLD_MAX := Vector2(122.0, 162.0)
 const MINI_CENTER := Vector2(112.0, 112.0)
 const MINI_RADIUS := 94.0
+const ROADS := [-100.0, -60.0, -20.0, 20.0, 60.0, 100.0]   ## the street grid, same as the city's markings
+const ROAD_WIDTH := 12.0
+const VIEW_RADIUS_M := 80.0   ## how far the compact map sees around the player
 const MINI_SCALE := 0.68  ## the compact map is drawn this much smaller so it stays out of the way
 
 var city: Node
@@ -87,7 +90,6 @@ func _draw_minimap_shapes() -> void:
 	draw_circle(MINI_CENTER, MINI_RADIUS, Color("#d9a64e"))
 	_draw_map_contents(Rect2(MINI_CENTER - Vector2(MINI_RADIUS, MINI_RADIUS), Vector2(MINI_RADIUS * 2.0, MINI_RADIUS * 2.0)), true)
 	draw_arc(MINI_CENTER, MINI_RADIUS + 2.0, 0.0, TAU, 96, Color("#202326"), 6.0, true)
-	draw_circle(MINI_CENTER, 5.0, Color("#202326"))
 	draw_string(_font, Vector2(18, 224), "M  MAP", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#f3e9d2"))
 
 func _draw_expanded() -> void:
@@ -119,20 +121,17 @@ func _draw_expanded() -> void:
 	draw_rect(map_rect, Color("#d8c39b"), false, 2.0)
 
 func _draw_map_contents(map_rect: Rect2, circular: bool) -> void:
-	# Draw a readable street grid. In circular mode each segment is clipped to the circular edge.
-	for x in [-100.0, -60.0, -20.0, 20.0, 60.0, 100.0]:
-		var px := _world_to_map(x, 0.0, map_rect).x
-		_draw_map_line(Vector2(px, map_rect.position.y), Vector2(px, map_rect.end.y), map_rect, circular, Color("#8b9695"), 4.0 if not circular else 2.0)
-	for z in [-100.0, -60.0, -20.0, 20.0, 60.0, 100.0, 140.0]:
-		var py := _world_to_map(0.0, z, map_rect).y
-		_draw_map_line(Vector2(map_rect.position.x, py), Vector2(map_rect.end.x, py), map_rect, circular, Color("#8b9695"), 4.0 if not circular else 2.0)
-	# A few diagonal connectors make the blocks feel like a navigable street plan.
-	for pair in [Vector4(-122, 72, -35, 12), Vector4(-20, -122, 75, -45), Vector4(32, 162, 122, 78)]:
-		var a := _world_to_map(pair.x, pair.y, map_rect)
-		var b := _world_to_map(pair.z, pair.w, map_rect)
-		_draw_map_line(a, b, map_rect, circular, Color("#9ca5a0"), 3.0 if not circular else 1.7)
+	# The streets are the city's real grid, drawn at their real width. The compact map is centred on the
+	# player and turns with the camera, so "up" on it is always "ahead". The big map is north-up (north is +Z).
+	var width_px := ROAD_WIDTH * _pixels_per_metre(map_rect, circular)
+	for r in ROADS:
+		_draw_map_line(_to_map(Vector2(r, WORLD_MIN.y), map_rect, circular), _to_map(Vector2(r, WORLD_MAX.y), map_rect, circular), map_rect, circular, Color("#8b9695"), width_px)
+		_draw_map_line(_to_map(Vector2(WORLD_MIN.x, r), map_rect, circular), _to_map(Vector2(WORLD_MAX.x, r), map_rect, circular), map_rect, circular, Color("#8b9695"), width_px)
+	if circular:
+		_draw_north_marker(map_rect)
 	_draw_sites(map_rect, circular)
-	_draw_player(map_rect)
+	_draw_player(map_rect, circular)
+
 
 func _draw_map_line(a: Vector2, b: Vector2, map_rect: Rect2, circular: bool, color: Color, width: float) -> void:
 	if not circular:
@@ -156,10 +155,54 @@ func _draw_map_line(a: Vector2, b: Vector2, map_rect: Rect2, circular: bool, col
 	if t0 <= t1:
 		draw_line(a + d * t0, a + d * t1, color, width)
 
+
+## Pixels per metre: the same on both axes, so streets keep their real shape.
+func _pixels_per_metre(map_rect: Rect2, circular: bool) -> float:
+	if circular:
+		return MINI_RADIUS / VIEW_RADIUS_M
+	return minf(map_rect.size.x / (WORLD_MAX.x - WORLD_MIN.x), map_rect.size.y / (WORLD_MAX.y - WORLD_MIN.y))
+
+
+## Where a world point (x, z) lands on the map.
+func _to_map(world: Vector2, map_rect: Rect2, circular: bool) -> Vector2:
+	if circular:
+		var origin := Vector2(player.global_position.x, player.global_position.z) if player != null else Vector2.ZERO
+		return project_heading_up(world, origin, _camera_yaw(), _pixels_per_metre(map_rect, true)) + map_rect.get_center()
+	return _world_to_map(world.x, world.y, map_rect)
+
+
+func _camera_yaw() -> float:
+	if player == null:
+		return 0.0
+	var camera_yaw = player.get("yaw")
+	return float(camera_yaw) if camera_yaw != null else player.rotation.y
+
+
+## Heading-up projection. A yaw of 0 looks along -Z; the result is in map pixels from the map centre
+## (x to the right, y down), so something straight ahead has a negative y.
+static func project_heading_up(world: Vector2, origin: Vector2, yaw: float, pixels_per_metre: float) -> Vector2:
+	var rel := world - origin
+	var forward := Vector2(-sin(yaw), -cos(yaw))
+	var right := Vector2(cos(yaw), -sin(yaw))
+	return Vector2(rel.dot(right), -rel.dot(forward)) * pixels_per_metre
+
+
+## North-up projection of the whole district into a rectangle, the same scale on both axes, centred.
+## North is +Z (up the map), so east is to the LEFT: with +Z up and +X to the right the map would be a
+## mirror image and a left turn would spin the arrow the wrong way.
 func _world_to_map(world_x: float, world_z: float, map_rect: Rect2) -> Vector2:
-	var nx := inverse_lerp(WORLD_MIN.x, WORLD_MAX.x, world_x)
-	var nz := inverse_lerp(WORLD_MIN.y, WORLD_MAX.y, world_z)
-	return Vector2(map_rect.position.x + nx * map_rect.size.x, map_rect.position.y + (1.0 - nz) * map_rect.size.y)
+	var scale := _pixels_per_metre(map_rect, false)
+	var middle := (WORLD_MIN + WORLD_MAX) / 2.0
+	return map_rect.get_center() + Vector2(-(world_x - middle.x) * scale, -(world_z - middle.y) * scale)
+
+
+func _draw_north_marker(map_rect: Rect2) -> void:
+	var north := _to_map(Vector2(0.0, 1.0), map_rect, true) - _to_map(Vector2.ZERO, map_rect, true)
+	var direction := north.normalized() if north.length() > 0.001 else Vector2.UP
+	var at := map_rect.get_center() + direction * (MINI_RADIUS - 11.0)
+	draw_circle(at, 8.0, Color("#202326"))
+	draw_string(_font, at + Vector2(-4.5, 5.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#f3e9d2"))
+
 
 func _draw_sites(map_rect: Rect2, circular: bool) -> void:
 	if city == null:
@@ -169,24 +212,32 @@ func _draw_sites(map_rect: Rect2, circular: bool) -> void:
 		if not city.sites.has(id):
 			continue
 		var site_pos: Vector3 = city.get_site_position(id)
-		var marker := _world_to_map(site_pos.x, site_pos.z, map_rect)
-		if circular and marker.distance_to(map_rect.get_center()) > MINI_RADIUS - 9.0:
-			continue
+		var marker := _to_map(Vector2(site_pos.x, site_pos.z), map_rect, circular)
+		var center := map_rect.get_center()
+		var on_rim := false
+		if circular and marker.distance_to(center) > MINI_RADIUS - 9.0:
+			if id != target_site:
+				continue
+			# The current objective stays on the rim, pointing the way to it.
+			marker = center + (marker - center).normalized() * (MINI_RADIUS - 9.0)
+			on_rim = true
 		var color: Color = SITE_COLORS[i]
 		if id == target_site:
 			draw_circle(marker, 11.0 if not circular else 6.0, Color(color, 0.24))
 		draw_circle(marker, 6.0 if not circular else 3.5, color)
-		draw_arc(marker, 7.0 if not circular else 4.5, 0.0, TAU, 24, Color("#172027"), 1.5)
+		draw_arc(marker, 7.0 if not circular else 4.5, 0.0, TAU, 24, Color("#172027") if not on_rim else Color("#ffd23f"), 1.5)
 
-func _draw_player(map_rect: Rect2) -> void:
+
+func _draw_player(map_rect: Rect2, circular: bool) -> void:
 	if player == null:
 		return
-	var p := _world_to_map(player.global_position.x, player.global_position.z, map_rect)
-	if not expanded and p.distance_to(map_rect.get_center()) > MINI_RADIUS - 8.0:
-		return
-	var direction := Vector2(-sin(player.rotation.y), -cos(player.rotation.y)).normalized()
+	var here := Vector2(player.global_position.x, player.global_position.z)
+	var p := map_rect.get_center() if circular else _world_to_map(here.x, here.y, map_rect)
+	# The arrow points the way the player's body faces, as the map is drawn.
+	var ahead := here + Vector2(-sin(player.rotation.y), -cos(player.rotation.y))
+	var direction := (_to_map(ahead, map_rect, circular) - _to_map(here, map_rect, circular)).normalized()
 	var side := Vector2(-direction.y, direction.x)
-	var scale := 1.0 if expanded else 0.72
+	var scale := 1.0 if not circular else 0.72
 	var points := PackedVector2Array([p + direction * 11.0 * scale, p - direction * 7.0 * scale + side * 7.0 * scale, p - direction * 7.0 * scale - side * 7.0 * scale])
 	draw_colored_polygon(points, Color("#ffffff"))
 	draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[0]]), Color("#18232a"), 1.5)

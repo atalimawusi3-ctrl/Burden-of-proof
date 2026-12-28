@@ -216,3 +216,22 @@ func test_only_the_lawyers_own_car_can_be_driven() -> void:
 	check(absf((own["position"] as Vector3).x - office.x) < 12.0 and absf((own["position"] as Vector3).z - office.z) < 8.0, "it is parked right outside the law office")
 	driving.free()
 	player.free()
+
+
+func test_the_drive_prompt_follows_the_player_and_goes_away() -> void:
+	var manager: Node = load("res://scripts/cases/case_manager.gd").new()
+	var driving: Node = DrivingScript.new()
+	var player := CharacterBody3D.new()
+	tree.root.add_child(player)
+	tree.root.add_child(driving)
+	driving.configure(player, null, null)
+	driving._layout = VehiclesScript.layout()
+	manager.vehicles = driving
+	var own: Vector3 = VehiclesScript.OWN_CAR["position"]
+	player.global_position = own + Vector3(0, 0, 1.6)
+	check(not manager.prompt_info().is_empty(), "the prompt shows next to the car")
+	player.global_position = own + Vector3(0, 0, 12.0)
+	check(manager.prompt_info().is_empty(), "and is gone 12 m away")
+	manager.free()
+	driving.free()
+	player.free()
