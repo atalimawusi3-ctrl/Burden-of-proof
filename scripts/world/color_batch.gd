@@ -49,6 +49,17 @@ func add_quad(center: Vector3, half_right: Vector3, half_up: Vector3, color: Col
 	_indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
 
 
+## One flat triangle, wound so it faces the same way as the corners are given counter-clockwise.
+func add_triangle(a: Vector3, b: Vector3, c: Vector3, color: Color) -> void:
+	var normal := (b - a).cross(c - a).normalized()
+	var base := _vertices.size()
+	for corner in [a, b, c]:
+		_vertices.append(corner)
+		_normals.append(normal)
+		_colors.append(color)
+	_indices.append_array([base, base + 1, base + 2])
+
+
 ## A box. `basis` turns it around its own centre (for example Basis(Vector3.UP, yaw)).
 func add_box(center: Vector3, size: Vector3, color: Color, basis := Basis.IDENTITY) -> void:
 	var h := size / 2.0
@@ -60,6 +71,7 @@ func add_box(center: Vector3, size: Vector3, color: Color, basis := Basis.IDENTI
 		[Vector3(0, 1, 0), Vector3(-h.x, h.y, h.z), Vector3(h.x, h.y, h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z)],
 		[Vector3(0, -1, 0), Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, -h.y, h.z), Vector3(-h.x, -h.y, h.z)],
 	]
+	var mirrored := basis.determinant() < 0.0   # a mirror image turns the winding inside out
 	for face in faces:
 		var normal: Vector3 = basis * face[0]
 		var base := _vertices.size()
@@ -67,7 +79,10 @@ func add_box(center: Vector3, size: Vector3, color: Color, basis := Basis.IDENTI
 			_vertices.append(center + basis * face[i])
 			_normals.append(normal)
 			_colors.append(color)
-		_indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+		if mirrored:
+			_indices.append_array([base, base + 2, base + 1, base, base + 3, base + 2])
+		else:
+			_indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
 
 
 ## A cylinder (or cone, or tapered column) standing along its local Y axis.

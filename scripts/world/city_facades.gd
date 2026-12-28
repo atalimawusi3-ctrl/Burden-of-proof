@@ -25,6 +25,8 @@ const CORNICE := Color("#b8ac92")
 const CORNICE_SHADOW := Color("#6e6552")
 const GLASS_DARK := Color("#1f2a33")
 const GLASS_LIT := Color("#e8b865")
+const GLASS_SHOP := Color("#66808f")   # daytime shop glass: reflects the sky instead of reading black
+const GLASS_SHOP_LOW := Color("#3f5560")
 const WALL_TRIM := Color("#a89d86")
 const IRON := Color("#18181b")
 const DOOR_COLORS := [Color("#4a2e1a"), Color("#1f3a2e"), Color("#4e1f1b"), Color("#222a45")]
@@ -114,7 +116,7 @@ static func _cornice(lit: ColorBatch, wall, height: float) -> void:
 	wall.box(lit, Vector3(0, height + 0.18, 0.12), Vector3(WIDTH, 0.36, 0.24), CORNICE.darkened(0.12))
 
 
-static func _window(lit: ColorBatch, glow: ColorBatch, f, u: float, y0: float, w: float, h: float, frame_color: Color, is_lit: bool) -> void:
+static func _window(lit: ColorBatch, glow: ColorBatch, f, u: float, y0: float, w: float, h: float, frame_color: Color, is_lit: bool, shop_rng: RandomNumberGenerator = null) -> void:
 	var bar := 0.16
 	# Four bars frame the glass; the glass sits 6 cm in front of the wall, behind the bars.
 	f.box(lit, Vector3(u, y0 + h + bar / 2.0, 0.08), Vector3(w + 2.0 * bar, bar, 0.16), frame_color)
@@ -122,11 +124,28 @@ static func _window(lit: ColorBatch, glow: ColorBatch, f, u: float, y0: float, w
 	f.box(lit, Vector3(u - w / 2.0 - bar / 2.0, y0 + h / 2.0, 0.08), Vector3(bar, h, 0.16), frame_color)
 	f.box(lit, Vector3(u + w / 2.0 + bar / 2.0, y0 + h / 2.0, 0.08), Vector3(bar, h, 0.16), frame_color)
 	var target: ColorBatch = glow if is_lit else lit
-	f.quad(target, Vector3(u, y0 + h / 2.0, 0.06), w / 2.0, h / 2.0, GLASS_LIT if is_lit else GLASS_DARK)
+	f.quad(target, Vector3(u, y0 + h / 2.0, 0.06), w / 2.0, h / 2.0, GLASS_LIT if is_lit else (GLASS_SHOP if shop_rng != null else GLASS_DARK))
+	if shop_rng != null:
+		_shop_interior(lit, glow, f, u, y0, w, h, is_lit, shop_rng)
 	# A mullion down the middle and a transom bar across the top make it read as a shop window.
 	f.box(lit, Vector3(u, y0 + h / 2.0, 0.11), Vector3(0.08, h, 0.06), frame_color)
 	# The bulkhead under the window and a stone sill.
 	f.box(lit, Vector3(u, (y0 - bar) / 2.0, 0.1), Vector3(w + 2.0 * bar, y0 - bar, 0.2), frame_color.lightened(0.05))
+
+
+static func _shop_interior(lit: ColorBatch, glow: ColorBatch, f, u: float, y0: float, w: float, h: float, is_lit: bool, rng: RandomNumberGenerator) -> void:
+	# Cheap cues behind the glass: a darker lower half (the room), a counter, and a few goods on display.
+	if not is_lit:
+		f.quad(lit, Vector3(u, y0 + h * 0.28, 0.065), w / 2.0, h * 0.28, GLASS_SHOP_LOW)
+	f.box(lit, Vector3(u, y0 + 0.5, 0.09), Vector3(w - 0.2, 0.08, 0.08), Color("#3a2c22"))   # counter edge
+	var palette := [Color("#8c3b32"), Color("#2f5d6b"), Color("#b08d3c"), Color("#5b4a7a"), Color("#6b7a3a")]
+	var count := maxi(2, int(w / 0.9))
+	for i in count:
+		var x := u - w / 2.0 + (i + 0.5) * w / count + rng.randf_range(-0.12, 0.12)
+		var bh := rng.randf_range(0.25, 0.7)
+		f.box(lit, Vector3(x, y0 + 0.54 + bh / 2.0, 0.085), Vector3(rng.randf_range(0.25, 0.5), bh, 0.07), palette[rng.randi_range(0, palette.size() - 1)])
+	if not is_lit and rng.randf() < 0.5:
+		f.quad(glow, Vector3(u + rng.randf_range(-w * 0.3, w * 0.3), y0 + h - 0.35, 0.07), 0.22, 0.1, Color("#d9a85a"))   # a dim hanging lamp
 
 
 static func _door(lit: ColorBatch, glow: ColorBatch, f, u: float, y0: float, frame_color: Color, door_color: Color) -> void:
@@ -160,13 +179,13 @@ static func _shop(lit: ColorBatch, glow: ColorBatch, f, rng: RandomNumberGenerat
 	_door(lit, glow, f, 3.6 * side, 0.0, frame_color, door_color)
 	var lit_chance := 0.65
 	if windows == 2:
-		_window(lit, glow, f, -2.9 * side, 0.55, 2.6, 1.9, frame_color, rng.randf() < lit_chance)
-		_window(lit, glow, f, 0.2 * side, 0.55, 2.6, 1.9, frame_color, rng.randf() < lit_chance)
+		_window(lit, glow, f, -2.9 * side, 0.55, 2.6, 1.9, frame_color, rng.randf() < lit_chance, rng)
+		_window(lit, glow, f, 0.2 * side, 0.55, 2.6, 1.9, frame_color, rng.randf() < lit_chance, rng)
 		_sign(lit, f, -1.35 * side, 6.4, sign_color, rng)
 		if rng.randf() < 0.5:
 			_awning(lit, f, -1.35 * side, 6.4, AWNINGS[rng.randi_range(0, AWNINGS.size() - 1)])
 	else:
-		_window(lit, glow, f, -1.4 * side, 0.55, 5.2, 1.9, frame_color, rng.randf() < lit_chance)
+		_window(lit, glow, f, -1.4 * side, 0.55, 5.2, 1.9, frame_color, rng.randf() < lit_chance, rng)
 		_sign(lit, f, -1.4 * side, 5.8, sign_color, rng)
 
 
@@ -208,9 +227,13 @@ class _Frame:
 	var t: Vector3
 	var n: Vector3
 	var basis: Basis
+	## +1, or -1 on the walls whose frame is a mirror image (tangent x up is not the normal). A one-sided
+	## panel built the normal way would face into the wall there and vanish, so its width flips instead.
+	var _hand := 1.0
 
 	func _init(o: Vector3, tangent: Vector3, normal: Vector3) -> void:
 		origin = o
+		_hand = -1.0 if tangent.cross(Vector3.UP).dot(normal) < 0.0 else 1.0
 		t = tangent
 		n = normal
 		basis = Basis(tangent, Vector3.UP, normal)
@@ -224,13 +247,13 @@ class _Frame:
 		b.add_box(world(local), size, color, basis)
 
 	func quad(b: ColorBatch, local: Vector3, half_w: float, half_h: float, color: Color) -> void:
-		b.add_quad(world(local), basis * Vector3(half_w, 0, 0), basis * Vector3(0, half_h, 0), color)
+		b.add_quad(world(local), basis * Vector3(half_w * _hand, 0, 0), basis * Vector3(0, half_h, 0), color)
 
 	## A strip of awning: starts at `local` (high, against the wall) and slopes out and down.
 	func slanted(b: ColorBatch, local: Vector3, half_w: float, run: float, drop: float, color: Color) -> void:
 		var slope := Vector3(0, -drop, run)
 		var mid := local + slope / 2.0
-		b.add_quad(world(mid), basis * Vector3(half_w, 0, 0), basis * (-slope / 2.0), color)
+		b.add_quad(world(mid), basis * Vector3(half_w * _hand, 0, 0), basis * (-slope / 2.0), color)
 
 	## A thin box tilted so it climbs along the wall (a fire-escape stair).
 	func stair(b: ColorBatch, local: Vector3, rise: float, color: Color) -> void:

@@ -5,6 +5,7 @@ extends Node3D
 signal site_entered(site_id: String)
 signal site_exited(site_id: String)
 
+const ColorBatch := preload("res://scripts/world/color_batch.gd")
 const FacadesScript := preload("res://scripts/world/city_facades.gd")
 const VehiclesScript := preload("res://scripts/world/city_vehicles.gd")
 const MarkingsScript := preload("res://scripts/world/city_markings.gd")
@@ -62,6 +63,8 @@ func _ready() -> void:
 		return
 	_model = (load(CITY_PATH) as PackedScene).instantiate()
 	add_child(_model)
+	_lighten_black_glass()
+	_split_unlit_glass()
 	_remove_old_cars()   # before the collision is built, so the old cars are not solid either
 	_add_environment_collision()
 	_fix_ground()
@@ -159,6 +162,9 @@ func set_night_amount(amount: float) -> void:
 		(shop_glow.material_override as BaseMaterial3D).albedo_color = Color(shop, shop, shop * 1.05, 1.0)
 	for material in _glow_materials:
 		material.albedo_color = Color(glow, glow, glow, 1.0)
+	if _daylight_glass_material != null:
+		var pane := lerpf(1.0, 0.16, amount)
+		_daylight_glass_material.albedo_color = Color(pane, pane, pane, 1.0)
 
 
 func get_site_position(site_id: String) -> Vector3:
@@ -340,6 +346,86 @@ func _remove_old_cars() -> void:
 		var node := _model.find_child(mesh_name, true, false) as MeshInstance3D
 		if node != null and node.mesh != null:
 			node.mesh = _without_triangles(node.mesh, node.global_transform, _is_old_car_triangle)
+
+
+## The city model paints shop glass pure black. In daylight glass reflects the sky, so those vertices
+## become a blue-grey that is a little darker toward the floor (the room behind), which also reads as depth.
+const SHOP_GLASS_TOP := Color("#7a95a3")
+const SHOP_GLASS_BOTTOM := Color("#3f5560")
+
+
+func _lighten_black_glass() -> void:
+	var node := _model.find_child("Street_detail", true, false) as MeshInstance3D
+	if node == null or node.mesh == null:
+		return
+	var source := node.mesh
+	var out := ArrayMesh.new()
+	for s in source.get_surface_count():
+		var arrays := source.surface_get_arrays(s)
+		var colors = arrays[Mesh.ARRAY_COLOR]
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if colors != null and colors.size() == verts.size():
+			var fixed: PackedColorArray = colors
+			var world := node.global_transform
+			for i in verts.size():
+				var y := (world * verts[i]).y
+				if fixed[i].get_luminance() < 0.004 and y > 0.3:
+					fixed[i] = SHOP_GLASS_BOTTOM.lerp(SHOP_GLASS_TOP, clampf((y - 0.5) / 2.5, 0.0, 1.0))
+			arrays[Mesh.ARRAY_COLOR] = fixed
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		out.surface_set_material(out.get_surface_count() - 1, source.surface_get_material(s))
+	node.mesh = out
+
+
+## The model's lit windows live in the "*_glow" meshes, and its unlit ones are painted near-black there, which
+## those meshes dim even further by day. Those panes move into a mesh of their own: sky-coloured by day,
+## dark at night (set_night_amount).
+var _daylight_glass: MeshInstance3D
+var _daylight_glass_material: StandardMaterial3D
+
+
+func _split_unlit_glass() -> void:
+	var batch := ColorBatch.new()
+	for node in _model.find_children("*_glow", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var to_world := mi.global_transform
+		var out := ArrayMesh.new()
+		for surface in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(surface)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var colors = arrays[Mesh.ARRAY_COLOR]
+			var index = arrays[Mesh.ARRAY_INDEX]
+			if colors == null or colors.size() != verts.size() or index == null:
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+				out.surface_set_material(out.get_surface_count() - 1, mi.mesh.surface_get_material(surface))
+				continue
+			var kept := PackedInt32Array()
+			for t in index.size() / 3:
+				var tri := [index[t * 3], index[t * 3 + 1], index[t * 3 + 2]]
+				var dark := true
+				for i in tri:
+					var c: Color = colors[i]
+					dark = dark and c.get_luminance() < 0.02 and c.b >= c.r
+				if dark:
+					var w: Array = []
+					for i in tri:
+						w.append(to_world * verts[i])
+					batch.add_triangle(w[0], w[1], w[2], SHOP_GLASS_BOTTOM.lerp(SHOP_GLASS_TOP, clampf((((w[0] as Vector3).y + (w[1] as Vector3).y + (w[2] as Vector3).y) / 3.0 - 0.5) / 2.5, 0.0, 1.0)))
+				else:
+					kept.append_array(PackedInt32Array(tri))
+			arrays[Mesh.ARRAY_INDEX] = kept
+			if kept.size() > 0:
+				out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+				out.surface_set_material(out.get_surface_count() - 1, mi.mesh.surface_get_material(surface))
+		mi.mesh = out
+	if batch.is_empty():
+		return
+	_daylight_glass = batch.build_node("WindowGlass", true)
+	_daylight_glass_material = ColorBatch.glow_material().duplicate()
+	_daylight_glass.material_override = _daylight_glass_material
+	add_child(_daylight_glass)
 
 
 func _is_old_car_triangle(a: Vector3, b: Vector3, c: Vector3) -> bool:

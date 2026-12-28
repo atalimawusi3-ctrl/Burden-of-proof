@@ -315,3 +315,54 @@ func test_bushes_are_muted_olive() -> void:
 		if material != null:
 			var c := material.albedo_color
 			check(c.g - c.r < 0.35 and c.g < 0.7, "bush colour is muted olive, not lime: %s" % str(c))
+
+
+func test_shop_glass_is_not_black() -> void:
+	var city := _make_city()
+	var node := city.find_child("Street_detail", true, false) as MeshInstance3D
+	var black := 0
+	for s in node.mesh.get_surface_count():
+		var arrays := node.mesh.surface_get_arrays(s)
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in verts.size():
+			if colors[i].get_luminance() < 0.004 and (node.global_transform * verts[i]).y > 0.3:
+				black += 1
+	city.queue_free()
+	check(black == 0, "no pure-black vertices above street level, found %d" % black)
+
+
+## Every one-sided panel and box face must wind counter-clockwise seen from outside, on mirrored walls too.
+func test_facade_faces_point_outward_on_every_wall() -> void:
+	var facade_script := load("res://scripts/world/city_facades.gd")
+	var bad := 0
+	for sign_x in [-1.0, 1.0]:
+		for sign_z in [-1.0, 1.0]:
+			for face in 2:
+				var normal := Vector3(sign_x, 0, 0) if face == 0 else Vector3(0, 0, sign_z)
+				var along := Vector3(0, 0, sign_z) if face == 0 else Vector3(sign_x, 0, 0)
+				var frame = facade_script._Frame.new(Vector3.ZERO, along, normal)
+				var batch = load("res://scripts/world/color_batch.gd").new()
+				frame.quad(batch, Vector3(0, 2, 0.06), 1.0, 1.0, Color.WHITE)
+				frame.box(batch, Vector3(0, 2, 0.5), Vector3(1, 1, 1), Color.WHITE)
+				var arrays: Array = batch.build().surface_get_arrays(0)
+				var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+				var nrm: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+				for t in range(0, idx.size(), 3):
+					var geometric := (v[idx[t + 1]] - v[idx[t]]).cross(v[idx[t + 2]] - v[idx[t]])
+					if geometric.dot(nrm[idx[t]]) <= 0.0:
+						bad += 1
+	check(bad == 0, "%d triangles wind against their normal" % bad)
+
+
+func test_unlit_window_panes_get_their_own_daylight_mesh() -> void:
+	var city := _make_city()
+	var glass := city.find_child("WindowGlass", true, false) as MeshInstance3D
+	check(glass != null, "the model's black window panes are split into a WindowGlass mesh")
+	city.set_night_amount(0.0)
+	var day := (glass.material_override as BaseMaterial3D).albedo_color.get_luminance()
+	city.set_night_amount(1.0)
+	var night := (glass.material_override as BaseMaterial3D).albedo_color.get_luminance()
+	check(day > night * 3.0, "window glass is bright by day and dark at night")
+	city.queue_free()
