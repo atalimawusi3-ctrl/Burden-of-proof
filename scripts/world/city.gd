@@ -165,6 +165,10 @@ func set_night_amount(amount: float) -> void:
 	if _daylight_glass_material != null:
 		var pane := lerpf(1.0, 0.16, amount)
 		_daylight_glass_material.albedo_color = Color(pane, pane, pane, 1.0)
+	if _parked_lamps != null:
+		_parked_lamps.visible = amount > 0.35
+	if is_inside_tree():
+		get_tree().call_group("night_lights", "set_night_amount", amount)   # the moving traffic
 
 
 func get_site_position(site_id: String) -> Vector3:
@@ -441,12 +445,18 @@ var _vehicle_pictures: Node3D
 var _vehicle_boxes: StaticBody3D
 
 
+var _parked_lamps: MeshInstance3D
+
+
 func _add_vehicles() -> void:
 	vehicle_layout = VehiclesScript.layout()
 	_vehicle_pictures = VehiclesScript.build(vehicle_layout)
 	_vehicle_boxes = VehiclesScript.build_collision(vehicle_layout)
 	add_child(_vehicle_pictures)
 	add_child(_vehicle_boxes)
+	_parked_lamps = VehiclesScript.build_parked_lamps(vehicle_layout)
+	_parked_lamps.visible = false   # on after dusk (set_night_amount)
+	add_child(_parked_lamps)
 
 
 ## A parked vehicle becomes a drivable car: its picture and solid box go away.

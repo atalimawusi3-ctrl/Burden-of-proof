@@ -18,6 +18,7 @@ const CourtroomScript := preload("res://scripts/world/courtroom.gd")
 const StoryDirectorScript := preload("res://scripts/story/story_director.gd")
 const StoryMissionsScript := preload("res://scripts/story/story_missions.gd")
 const DrivingScript := preload("res://scripts/world/driving.gd")
+const TrafficScript := preload("res://scripts/world/traffic.gd")
 
 const START_SITE := "Office"
 ## Start on the street in front of the law office, facing it.
@@ -115,6 +116,11 @@ func _ready() -> void:
 	driving.configure(player, city, cases.input)
 	cases.vehicles = driving
 	add_child(driving)
+	var traffic := TrafficScript.new()
+	traffic.name = "Traffic"
+	traffic.player = player
+	traffic.enabled = DisplayServer.get_name() != "headless"  # like the opening, off in tests
+	add_child(traffic)
 	add_child(cases)
 	# The story is walked, not driven: each mission points the map at a place and plays its scenes there.
 	var missions := StoryMissionsScript.new()

@@ -24,6 +24,7 @@ const OLD_CARS := [
 	Vector2(23.0, 50.6), Vector2(23.0, 68.6), Vector2(63.0, -34.4), Vector2(63.0, -52.4),
 ]
 const OLD_HALF_WIDTH := 1.4
+const ColorBatchScript := preload("res://scripts/world/color_batch.gd")
 const OLD_BEHIND := 2.4   ## the old cars' tail lights stand about 2.2 m behind the lower body
 const OLD_AHEAD := 3.6
 ## The lawyer's own car, the only one that can be driven. It waits at the kerb right outside the law
@@ -104,3 +105,21 @@ static func hide_slot(root: Node3D, collision: StaticBody3D, vehicles: Array, sl
 		node.multimesh.set_instance_transform(instance, Transform3D(Basis().scaled(Vector3.ZERO), Vector3(0.0, -50.0, 0.0)))
 	if collision != null and slot < collision.get_child_count():
 		(collision.get_child(slot) as CollisionShape3D).disabled = true
+
+
+## Dim tail-light glow on every third parked car (not the lawyer's own), shown after dusk: a few cars
+## look left with their lights on. One mesh, a few boxes each.
+static func build_parked_lamps(vehicles: Array) -> MeshInstance3D:
+	var batch := ColorBatchScript.new()
+	for i in vehicles.size():
+		var v: Dictionary = vehicles[i]
+		if i % 3 != 0 or bool(v.get("owned", false)):
+			continue
+		var info: Dictionary = MODELS[v["kind"]]
+		var basis := Basis(Vector3.UP, float(v["yaw"]))
+		var half_width := float(info["width"]) / 2.0
+		var half_length := float(info["length"]) / 2.0
+		for side in [-1.0, 1.0]:
+			var local := Vector3(side * half_width * 0.62, 0.78, -half_length + 0.06)
+			batch.add_box((v["position"] as Vector3) + basis * local, Vector3(0.26, 0.14, 0.1), Color("#8f1d14"), basis)
+	return batch.build_node("ParkedLamps", true)
