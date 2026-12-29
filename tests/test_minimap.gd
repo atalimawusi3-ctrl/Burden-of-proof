@@ -91,4 +91,4 @@ func test_the_big_map_keeps_the_real_shape_and_north_is_up() -> void:
 
 
 func test_the_map_streets_are_the_citys_streets() -> void:
-	check(MinimapScript.ROADS == load("res://scripts/world/city_markings.gd").ROADS, "the map draws the same street grid the city's markings use")
+	check(MinimapScript.ROADS_X == load("res://scripts/world/city_markings.gd").ROADS_X and MinimapScript.ROADS_Z == load("res://scripts/world/city_markings.gd").ROADS_Z, "the map draws the same street grid the city's markings use")

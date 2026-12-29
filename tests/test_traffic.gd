@@ -1,4 +1,6 @@
 extends "res://tests/test_case.gd"
+
+const WorldLayout := preload("res://scripts/world/world_layout.gd")
 ## The slow traffic: right-hand lanes, junction choices that stay on the roads, stopping for the player,
 ## distance culling, night lamps and the car cap.
 
@@ -45,7 +47,9 @@ func test_the_next_road_and_the_ends_of_the_grid() -> void:
 	check(TrafficScript.next_road(-50.0, 1.0) == -20.0, "from between roads, the next one up")
 	check(TrafficScript.next_road(-50.0, -1.0) == -60.0, "and the next one down")
 	check(is_nan(TrafficScript.next_road(100.0, 1.0)), "nothing beyond the last road")
-	check(is_nan(TrafficScript.next_road(-100.0, -1.0)), "nothing before the first road")
+	check(is_nan(TrafficScript.next_road(-220.0, -1.0)), "nothing before the first road")
+	check(TrafficScript.next_road(-100.0, -1.0) == -140.0, "the south district's roads continue below -100")
+	check(is_nan(TrafficScript.next_road(-100.0, -1.0, WorldLayout.ROADS_X)), "but the north-south roads do not")
 
 
 func test_a_car_never_chooses_to_leave_the_grid() -> void:
@@ -80,14 +84,14 @@ func test_cars_drive_round_the_grid_and_stay_on_it() -> void:
 		traffic.step(0.1)
 		for c in traffic.cars:
 			var pos: Vector2 = c["pos"]
-			worst = maxf(worst, maxf(absf(pos.x), absf(pos.y)))
+			worst = maxf(worst, maxf(absf(pos.x) - 100.0, maxf(pos.y - 100.0, -220.0 - pos.y)))   # how far outside the road grid
 			if is_nan(pos.x) or is_nan(pos.y):
 				check(false, "a car's position went NaN")
 				_free(env)
 				return
 	for i in traffic.cars.size():
 		moved += (traffic.cars[i]["pos"] as Vector2).distance_to(start[i])
-	check(worst < 106.0, "no car left the street grid (furthest %.1f m)" % worst)
+	check(worst < 6.0, "no car left the street grid (%.1f m outside the outer roads)" % worst)
 	check(moved > 100.0, "the cars really moved (%.0f m in total)" % moved)
 	_free(env)
 

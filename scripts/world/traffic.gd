@@ -68,9 +68,19 @@ static func lane_point(f: Vector2, road: float, along: float) -> Vector2:
 	return Vector2(along, road + right_of(f).y * LANE)
 
 
-## The next road coordinate beyond `coord` when moving in `direction` (+1 or -1), or NAN when there is none.
-static func next_road(coord: float, direction: float) -> float:
-	var roads: Array = WorldLayout.ROADS
+## The roads a car heading f drives along: the lines it can be on (north-south roads for a car heading
+## along z, east-west roads for one heading along x), and the lines it crosses (the other list).
+static func roads_on(f: Vector2) -> Array:
+	return WorldLayout.ROADS_X if absf(f.y) > 0.5 else WorldLayout.ROADS_Z
+
+
+static func roads_crossed(f: Vector2) -> Array:
+	return WorldLayout.ROADS_Z if absf(f.y) > 0.5 else WorldLayout.ROADS_X
+
+
+## The next road coordinate beyond `coord` when moving in `direction` (+1 or -1) across `roads`
+## (the lines crossed, see roads_crossed), or NAN when there is none.
+static func next_road(coord: float, direction: float, roads: Array = WorldLayout.ROADS_Z) -> float:
 	if direction > 0.0:
 		for r in roads:
 			if r > coord + 0.01:
@@ -93,8 +103,9 @@ static func _direction(f: Vector2) -> float:
 ## The road a car is on (the nearest road line across its heading).
 static func road_of(p: Vector2, f: Vector2) -> float:
 	var lateral := p.x if absf(f.y) > 0.5 else p.y
-	var best: float = WorldLayout.ROADS[0]
-	for r in WorldLayout.ROADS:
+	var lines := roads_on(f)
+	var best: float = lines[0]
+	for r in lines:
 		if absf(r - lateral) < absf(best - lateral):
 			best = r
 	return best
@@ -104,7 +115,7 @@ static func road_of(p: Vector2, f: Vector2) -> float:
 static func junction_ahead(p: Vector2, f: Vector2) -> Dictionary:
 	var direction := _direction(f)
 	var coord := _along(p, f)
-	var nxt := next_road(coord, direction)
+	var nxt := next_road(coord, direction, roads_crossed(f))
 	if is_nan(nxt):
 		return {}
 	var road := road_of(p, f)
@@ -117,7 +128,7 @@ static func junction_ahead(p: Vector2, f: Vector2) -> Dictionary:
 static func options_at(centre: Vector2, f: Vector2) -> Array:
 	var out: Array = []
 	for heading in [f, right_of(f), -right_of(f)]:
-		if not is_nan(next_road(_along(centre, heading), _direction(heading))):
+		if not is_nan(next_road(_along(centre, heading), _direction(heading), roads_crossed(heading))):
 			out.append(heading)
 	return out
 
@@ -140,14 +151,15 @@ static func _bezier_tangent(a: Vector2, k: Vector2, b: Vector2, u: float) -> Vec
 # ---- the cars -------------------------------------------------------------------------------------------
 
 func _spawn_cars() -> void:
-	var roads: Array = WorldLayout.ROADS
 	var tries := 0
 	while cars.size() < max_cars and tries < 200:
 		tries += 1
 		var f: Vector2 = [Vector2(0, 1), Vector2(0, -1), Vector2(1, 0), Vector2(-1, 0)][_rng.randi_range(0, 3)]
-		var road: float = roads[_rng.randi_range(0, roads.size() - 1)]
-		var segment := _rng.randi_range(0, roads.size() - 2)
-		var along := _rng.randf_range(float(roads[segment]) + 12.0, float(roads[segment + 1]) - 12.0)
+		var lines := roads_on(f)
+		var crossed := roads_crossed(f)
+		var road: float = lines[_rng.randi_range(0, lines.size() - 1)]
+		var segment := _rng.randi_range(0, crossed.size() - 2)
+		var along := _rng.randf_range(float(crossed[segment]) + 12.0, float(crossed[segment + 1]) - 12.0)
 		var pos := lane_point(f, road, along)
 		if _too_close(pos, 14.0):
 			continue

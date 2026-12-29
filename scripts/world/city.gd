@@ -11,6 +11,7 @@ const ChunksScript := preload("res://scripts/world/world_chunks.gd")
 const FacadesScript := preload("res://scripts/world/city_facades.gd")
 const VehiclesScript := preload("res://scripts/world/city_vehicles.gd")
 const MarkingsScript := preload("res://scripts/world/city_markings.gd")
+const SouthScript := preload("res://scripts/world/south_district.gd")
 const PropsScript := preload("res://scripts/world/city_props.gd")
 const TexturesScript := preload("res://scripts/world/city_textures.gd")
 const BUILDING_TINT_SEED := 1947
@@ -36,8 +37,8 @@ const BOUNDS_MAX := WorldLayout.BOUNDS_MAX
 const WALL_HEIGHT := 30.0
 
 ## The lamps follow the district layout: columns every 40 m, a lamp every 20 m along them.
-const LAMP_COLUMNS := WorldLayout.ROADS
-const LAMP_ROWS := [-80.0, -60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0, 80.0]
+const LAMP_COLUMNS := WorldLayout.ROADS_X
+const LAMP_ROWS := [-200.0, -160.0, -120.0, -80.0, -60.0, -40.0, -20.0, 0.0, 20.0, 40.0, 60.0, 80.0]
 const LAMP_OFFSET := 7.0
 ## The model also stands lamps on the middle of the cross streets. Those rows are removed.
 const ROAD_LAMP_ROWS := [-60.0, -20.0, 20.0, 60.0]
@@ -56,6 +57,8 @@ var facades: Node3D
 ## Switches chunks on and off by distance from the camera.
 var chunks: Node
 var shop_glow: MeshInstance3D
+## The south district (tenements, harbor, quay and water), built from boxes.
+var south: Node3D
 var _pool_material: StandardMaterial3D
 var _pools: MultiMeshInstance3D
 var _glow_materials: Array[BaseMaterial3D] = []
@@ -80,6 +83,7 @@ func _ready() -> void:
 	_texture_street()
 	_add_props()
 	_add_markings()
+	_add_south_district()
 	_add_vehicles()
 	_add_facades()
 	_collect_glow_materials()
@@ -343,10 +347,17 @@ func _chunk_world() -> void:
 			var middle: Vector3 = ((node as MeshInstance3D).global_transform if node.is_inside_tree() else (node as MeshInstance3D).transform) * box.get_center()
 			chunks.register(WorldLayout.cell_of(Vector2(middle.x, middle.z)), node)
 	chunks.adopt(facades)
+	if south != null:
+		chunks.adopt(south)
 	chunks.adopt(_vehicle_pictures)
 	for child in get_children():
 		if child.name == "PropModels":
 			chunks.adopt(child)
+
+
+func _add_south_district() -> void:
+	south = SouthScript.build(_textures)
+	add_child(south)
 
 
 func _add_markings() -> void:

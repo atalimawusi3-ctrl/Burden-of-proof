@@ -27,6 +27,26 @@ const STYLES := {
 		"awnings": [[Color("#2f4a3c"), Color("#cfc4a4")], [Color("#6b2a24"), Color("#cfc4a4")]],
 		"lit_share": 0.3,
 	},
+	"tenement": {
+		"texture": "brick", "tile": 3.0, "tint": Color(0.8, 0.6, 0.5),
+		"tints": [Color(0.82, 0.58, 0.48), Color(0.72, 0.6, 0.5), Color(0.62, 0.5, 0.45), Color(0.74, 0.68, 0.56)],
+		"trim": Color("#a89c86"), "trim_shadow": Color("#5f574a"), "band": Color("#7d725e"),
+		"glass": Color("#1d2630"), "glass_lit": Color("#e6b560"), "frame": Color("#2a2219"),
+		"roof": Color("#2f3133"), "door": Color("#4a2e1c"), "brass": Color("#a07f38"),
+		"sign_board": Color("#16181a"), "sign_text": Color("#e8d28a"), "blade": Color("#5a1f1c"),
+		"awnings": [[Color("#44583c"), Color("#cfc4a4")], [Color("#7a3a2c"), Color("#cfc4a4")], [Color("#2f4660"), Color("#cfc4a4")]],
+		"lit_share": 0.28,
+	},
+	"harbor": {
+		"texture": "brick", "tile": 3.4, "tint": Color(0.56, 0.44, 0.38),
+		"tints": [Color(0.56, 0.42, 0.36), Color(0.5, 0.46, 0.42), Color(0.6, 0.5, 0.4)],
+		"trim": Color("#756d60"), "trim_shadow": Color("#3d3a34"), "band": Color("#5a544a"),
+		"glass": Color("#1a2228"), "glass_lit": Color("#d8b25a"), "frame": Color("#23201b"),
+		"roof": Color("#2a2c2e"), "door": Color("#3c4741"), "brass": Color("#8a7236"),
+		"sign_board": Color("#16181a"), "sign_text": Color("#d8c690"), "blade": Color("#3a3a3a"),
+		"awnings": [[Color("#3a3a3a"), Color("#8a8576")]],
+		"lit_share": 0.14,
+	},
 }
 
 const FACES := [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]
@@ -51,6 +71,8 @@ static func build(spec: Dictionary) -> Node3D:
 	body.name = "Collision"
 	root.add_child(body)
 	var tiers: Array = spec["tiers"]
+	var entrance := String(spec.get("entrance", "hotel"))   ## "hotel", "door", "loading" or "none"
+	var lite := bool(spec.get("lite", false))                ## fewer details per window and awning: for blocks of many buildings
 	var base_y := 0.0
 	var windows := 0
 	var labels: Array[Label3D] = []
@@ -82,15 +104,28 @@ static func build(spec: Dictionary) -> Node3D:
 			var half_depth := (size.x if absf(n.x) > 0.5 else size.y) / 2.0
 			var length := size.y if absf(n.x) > 0.5 else size.x
 			var is_front := i == 0 and n.is_equal_approx(front)
-			windows += _windows(trim, glow, style, rng, n, t, half_depth, length, bases, 1 if i == 0 else 0)
+			windows += _windows(trim, glow, style, rng, n, t, half_depth, length, bases, 1 if i == 0 else 0, lite)
 			if i == 0:
 				_belt(trim, style, n, t, half_depth, length, ground_h)
-			_cornice(trim, style, n, t, half_depth, length, top, is_top)
+			_cornice(trim, style, n, t, half_depth, length, top, is_top, lite)
 			if is_front:
-				_entrance(trim, glow, style, labels, n, t, half_depth, ground_h, String(spec.get("name", "Hotel")))
-				_ground_windows(trim, glow, style, n, t, half_depth, length, 4.9)
+				match entrance:
+					"door":
+						_door(trim, glow, style, n, t, half_depth)
+						_ground_windows(trim, glow, style, n, t, half_depth, length, 2.6, lite)
+					"loading":
+						_loading_doors(trim, style, n, t, half_depth, length)
+					"none":
+						_ground_windows(trim, glow, style, n, t, half_depth, length, 0.0, lite)
+					_:
+						_entrance(trim, glow, style, labels, n, t, half_depth, ground_h, String(spec.get("name", "Hotel")))
+						_ground_windows(trim, glow, style, n, t, half_depth, length, 4.9, lite)
 			elif i == 0:
-				_ground_windows(trim, glow, style, n, t, half_depth, length, 0.0)
+				if entrance == "loading":
+					if n.is_equal_approx(-front):
+						_loading_doors(trim, style, n, t, half_depth, length)
+				else:
+					_ground_windows(trim, glow, style, n, t, half_depth, length, 0.0, lite)
 			if is_top and String(spec.get("sign_text", "")) != "":
 				_crown_sign(trim, style, labels, n, t, half_depth, length, top, String(spec["sign_text"]))
 		if not is_top:
@@ -100,9 +135,11 @@ static func build(spec: Dictionary) -> Node3D:
 		if i == 1 and String(spec.get("blade_text", "")) != "":
 			_blade_sign(trim, style, labels, front, base_y, height, size, String(spec["blade_text"]))
 		base_y = top
+	if bool(spec.get("rooftop", false)):
+		_rooftop(trim, style, base_y, tiers[tiers.size() - 1]["size"], rng)
 	root.height = base_y
 	root.window_count = windows
-	var wall_material := _wall_material(style)
+	var wall_material := _wall_material(style, spec.get("tint", style["tint"]))
 	var wall_mesh := MeshInstance3D.new()
 	wall_mesh.name = "Walls"
 	wall_mesh.mesh = walls.build()
@@ -121,9 +158,14 @@ static func build(spec: Dictionary) -> Node3D:
 	return root
 
 
-static func _wall_material(style: Dictionary) -> BaseMaterial3D:
-	var texture: Texture2D = TexturesScript.concrete() if String(style["texture"]) == "concrete" else TexturesScript.brick()
-	return TexturesScript.apply(ColorBatch.material(), texture, float(style["tile"]), style["tint"])
+static var _textures := {}
+
+
+static func _wall_material(style: Dictionary, tint: Color) -> BaseMaterial3D:
+	var key := String(style["texture"])
+	if not _textures.has(key):
+		_textures[key] = TexturesScript.concrete() if key == "concrete" else TexturesScript.brick()
+	return TexturesScript.apply(ColorBatch.material(), _textures[key], float(style["tile"]), tint)
 
 
 # ---- helpers -----------------------------------------------------------------------------
@@ -140,7 +182,7 @@ static func _fquad(batch: ColorBatch, n: Vector3, t: Vector3, half_depth: float,
 	batch.add_quad(n * (half_depth + w) + t * u + Vector3.UP * y, -t * (width / 2.0), Vector3.UP * (height / 2.0), color)
 
 
-static func _windows(trim: ColorBatch, glow: ColorBatch, style: Dictionary, rng: RandomNumberGenerator, n: Vector3, t: Vector3, half_depth: float, length: float, bases: Array[float], first_floor: int) -> int:
+static func _windows(trim: ColorBatch, glow: ColorBatch, style: Dictionary, rng: RandomNumberGenerator, n: Vector3, t: Vector3, half_depth: float, length: float, bases: Array[float], first_floor: int, lite := false) -> int:
 	var count := int((length - 2.0 * MARGIN) / BAY)
 	if count < 1:
 		return 0
@@ -154,9 +196,10 @@ static func _windows(trim: ColorBatch, glow: ColorBatch, style: Dictionary, rng:
 				_fquad(glow, n, t, half_depth, u, 0.04, y, WINDOW_W, WINDOW_H, style["glass_lit"])
 			else:
 				_fquad(trim, n, t, half_depth, u, 0.04, y, WINDOW_W, WINDOW_H, style["glass"])
-			_fbox(trim, n, t, half_depth, u, 0.07, y, 0.07, WINDOW_H, 0.05, style["frame"])
 			_fbox(trim, n, t, half_depth, u, 0.13, bases[f] + 0.79, WINDOW_W + 0.35, 0.12, 0.26, style["trim"])
-			_fbox(trim, n, t, half_depth, u, 0.1, bases[f] + 2.95, WINDOW_W + 0.3, 0.16, 0.2, style["trim"])
+			if not lite:
+				_fbox(trim, n, t, half_depth, u, 0.07, y, 0.07, WINDOW_H, 0.05, style["frame"])
+				_fbox(trim, n, t, half_depth, u, 0.1, bases[f] + 2.95, WINDOW_W + 0.3, 0.16, 0.2, style["trim"])
 			made += 1
 	return made
 
@@ -166,16 +209,18 @@ static func _belt(trim: ColorBatch, style: Dictionary, n: Vector3, t: Vector3, h
 
 
 ## The roofline: a stepped cornice that projects, with a dark shadow strip under it.
-static func _cornice(trim: ColorBatch, style: Dictionary, n: Vector3, t: Vector3, half_depth: float, length: float, top: float, heavy: bool) -> void:
+static func _cornice(trim: ColorBatch, style: Dictionary, n: Vector3, t: Vector3, half_depth: float, length: float, top: float, heavy: bool, lite := false) -> void:
 	var projection := 0.9 if heavy else 0.55
 	_fbox(trim, n, t, half_depth, 0.0, projection / 2.0, top - 0.25, length + 2.0 * projection, 0.5, projection, style["trim"])
+	if lite:
+		return
 	_fbox(trim, n, t, half_depth, 0.0, projection / 4.0 + 0.05, top - 0.7, length + projection, 0.4, projection / 2.0, style["trim_shadow"])
 	if heavy:
 		_fbox(trim, n, t, half_depth, 0.0, 0.1, top - 1.15, length + 0.6, 0.5, 0.2, style["band"])
 
 
 ## Big ground-floor windows and a striped awning over each, either side of the entrance.
-static func _ground_windows(trim: ColorBatch, glow: ColorBatch, style: Dictionary, n: Vector3, t: Vector3, half_depth: float, length: float, keep_clear: float) -> void:
+static func _ground_windows(trim: ColorBatch, glow: ColorBatch, style: Dictionary, n: Vector3, t: Vector3, half_depth: float, length: float, keep_clear: float, lite := false) -> void:
 	var count := int((length - 2.0 * MARGIN) / (BAY * 1.35))
 	if count < 1:
 		return
@@ -187,15 +232,15 @@ static func _ground_windows(trim: ColorBatch, glow: ColorBatch, style: Dictionar
 		if absf(u) < keep_clear:
 			continue
 		_fquad(glow, n, t, half_depth, u, 0.04, 2.15, 2.3, 3.0, style["glass_lit"].darkened(0.25))
-		_fbox(trim, n, t, half_depth, u, 0.06, 2.15, 0.08, 3.0, 0.05, style["frame"])
+		if not lite:
+			_fbox(trim, n, t, half_depth, u, 0.06, 2.15, 0.08, 3.0, 0.05, style["frame"])
+			_fbox(trim, n, t, half_depth, u, 0.1, 3.75, 2.6, 0.22, 0.22, style["trim"])
 		_fbox(trim, n, t, half_depth, u, 0.14, 0.58, 2.7, 0.18, 0.3, style["trim"])
-		_fbox(trim, n, t, half_depth, u, 0.1, 3.75, 2.6, 0.22, 0.22, style["trim"])
-		_awning(trim, n, t, half_depth, u, 2.5, 3.7, 0.55, 1.15, awnings[k % awnings.size()])
+		_awning(trim, n, t, half_depth, u, 2.5, 3.7, 0.55, 1.15, awnings[k % awnings.size()], 4 if lite else 6)
 
 
 ## A slanted striped awning: stripes alternate across its width, with a short valance at the front edge.
-static func _awning(trim: ColorBatch, n: Vector3, t: Vector3, half_depth: float, u: float, width: float, y_top: float, drop: float, projection: float, colors: Array) -> void:
-	var stripes := 6
+static func _awning(trim: ColorBatch, n: Vector3, t: Vector3, half_depth: float, u: float, width: float, y_top: float, drop: float, projection: float, colors: Array, stripes := 6) -> void:
 	for s in stripes:
 		var u_a := u - width / 2.0 + width * s / float(stripes)
 		var u_b := u - width / 2.0 + width * (s + 1) / float(stripes)
@@ -294,3 +339,39 @@ static func _blade_sign(trim: ColorBatch, style: Dictionary, labels: Array[Label
 		label.position = n * (half_depth + 1.0) + t * (u + side * 0.2) + Vector3.UP * y
 		label.rotation.y = atan2(t.x * side, t.z * side)
 		labels.append(label)
+
+
+## A plain street door: a step, a dark frame, a leaf with a lit pane, a transom and a stone lintel.
+static func _door(trim: ColorBatch, glow: ColorBatch, style: Dictionary, n: Vector3, t: Vector3, half_depth: float) -> void:
+	_fbox(trim, n, t, half_depth, 0.0, 0.5, 0.09, 2.6, 0.18, 1.0, style["trim"])
+	_fbox(trim, n, t, half_depth, 0.0, 0.1, 1.65, 1.9, 3.1, 0.2, style["frame"])
+	_fbox(trim, n, t, half_depth, 0.0, 0.17, 1.5, 1.5, 2.8, 0.08, style["door"])
+	_fquad(glow, n, t, half_depth, 0.0, 0.22, 2.0, 0.8, 1.2, style["glass_lit"])
+	_fbox(trim, n, t, half_depth, 0.0, 0.14, 3.35, 2.4, 0.3, 0.28, style["trim"])
+
+
+## Roller doors along a warehouse wall: a dark door in a stone frame for every ~7 m, with a few ribs.
+static func _loading_doors(trim: ColorBatch, style: Dictionary, n: Vector3, t: Vector3, half_depth: float, length: float) -> void:
+	var count := maxi(1, int(length / 7.0))
+	var step := length / count
+	var u0 := -length / 2.0 + step / 2.0
+	for k in count:
+		var u := u0 + k * step
+		_fbox(trim, n, t, half_depth, u, 0.08, 2.35, 4.6, 4.7, 0.16, style["trim"])
+		_fbox(trim, n, t, half_depth, u, 0.16, 2.2, 4.0, 4.4, 0.1, style["door"])
+		for rib in 3:
+			_fbox(trim, n, t, half_depth, u, 0.23, 1.0 + rib * 1.3, 3.9, 0.1, 0.05, style["frame"])
+
+
+## Roof clutter that breaks the skyline: a stair housing, a chimney, sometimes a water tank on legs.
+static func _rooftop(trim: ColorBatch, style: Dictionary, top: float, size: Vector2, rng: RandomNumberGenerator) -> void:
+	var sx := (rng.randf() - 0.5) * (size.x - 5.0)
+	var sz := (rng.randf() - 0.5) * (size.y - 5.0)
+	trim.add_box(Vector3(sx, top + 0.24 + 1.2, sz), Vector3(2.6, 2.4, 2.6), style["trim_shadow"])
+	trim.add_box(Vector3(-sx * 0.6, top + 0.24 + 1.6, -sz * 0.6), Vector3(0.9, 3.2, 0.9), style["band"])
+	if rng.randf() < 0.5:
+		var at := Vector3(-sx, top + 0.24, sz * 0.7)
+		for lx in [-0.7, 0.7]:
+			for lz in [-0.7, 0.7]:
+				trim.add_box(at + Vector3(lx, 0.9, lz), Vector3(0.12, 1.8, 0.12), style["frame"])
+		trim.add_cylinder(at + Vector3(0, 2.9, 0), 1.0, 1.0, 2.2, style["door"], 8)

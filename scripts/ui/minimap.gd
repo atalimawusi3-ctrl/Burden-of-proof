@@ -12,7 +12,8 @@ const WORLD_MIN := WorldLayout.BOUNDS_MIN
 const WORLD_MAX := WorldLayout.BOUNDS_MAX
 const MINI_CENTER := Vector2(112.0, 112.0)
 const MINI_RADIUS := 94.0
-const ROADS := WorldLayout.ROADS
+const ROADS_X := WorldLayout.ROADS_X
+const ROADS_Z := WorldLayout.ROADS_Z
 const ROAD_WIDTH := WorldLayout.ROAD_WIDTH
 const VIEW_RADIUS_M := 80.0   ## how far the compact map sees around the player
 const MINI_SCALE := 0.68  ## the compact map is drawn this much smaller so it stays out of the way
@@ -125,8 +126,9 @@ func _draw_map_contents(map_rect: Rect2, circular: bool) -> void:
 	# The streets are the city's real grid, drawn at their real width. The compact map is centred on the
 	# player and turns with the camera, so "up" on it is always "ahead". The big map is north-up (north is +Z).
 	var width_px := ROAD_WIDTH * _pixels_per_metre(map_rect, circular)
-	for r in ROADS:
+	for r in ROADS_X:
 		_draw_map_line(_to_map(Vector2(r, WORLD_MIN.y), map_rect, circular), _to_map(Vector2(r, WORLD_MAX.y), map_rect, circular), map_rect, circular, Color("#8b9695"), width_px)
+	for r in ROADS_Z:
 		_draw_map_line(_to_map(Vector2(WORLD_MIN.x, r), map_rect, circular), _to_map(Vector2(WORLD_MAX.x, r), map_rect, circular), map_rect, circular, Color("#8b9695"), width_px)
 	if circular:
 		_draw_north_marker(map_rect)

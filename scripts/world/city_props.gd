@@ -52,6 +52,21 @@ static func layout(lamps: Array, sites: Array, seed_value := 1940) -> Array:
 					if _near(p, lamps, KEEP_CLEAR_OF_LAMPS) or _near(p, sites, KEEP_CLEAR_OF_SITES):
 						continue
 					out.append({"kind": kind, "position": Vector3(p.x, 0.0, p.y), "yaw": atan2(normal.x, normal.y)})
+	# The south district's blocks come after the original ones, so the original layout does not move.
+	for block in WorldLayout.south_blocks():
+		var centre: Vector2 = block["center"]
+		for edge in 4:
+			var normal := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)][edge] as Vector2
+			var along := Vector2(-normal.y, normal.x)
+			for slot in SLOTS:
+				var roll := rng.randf()
+				var kind: String = KINDS[rng.randi_range(0, KINDS.size() - 1)]
+				if roll > FILL_CHANCE:
+					continue
+				var p: Vector2 = centre + normal * STRIP_OFFSET + along * slot
+				if _near(p, lamps, KEEP_CLEAR_OF_LAMPS) or _near(p, sites, KEEP_CLEAR_OF_SITES):
+					continue
+				out.append({"kind": kind, "position": Vector3(p.x, 0.0, p.y), "yaw": atan2(normal.x, normal.y)})
 	# Manhole covers sit in the roads (the roads run at block centre +/- 20).
 	for road in [-60.0, -20.0, 20.0, 60.0]:
 		for cross in BLOCK_CENTRES:

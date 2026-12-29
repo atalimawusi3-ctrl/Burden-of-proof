@@ -8,7 +8,8 @@ const ColorBatch := preload("res://scripts/world/color_batch.gd")
 const TexturesScript := preload("res://scripts/world/city_textures.gd")
 
 const BLOCK_CENTRES := [-80.0, -40.0, 0.0, 40.0, 80.0]
-const ROADS := WorldLayout.ROADS
+const ROADS_X := WorldLayout.ROADS_X
+const ROADS_Z := WorldLayout.ROADS_Z
 const BLOCK_HALF := 14.0          ## the pavement top spans the block's 28 m footprint
 const PAVEMENT_TOP := 0.15
 const ROAD_TOP := -0.1
@@ -17,7 +18,7 @@ const STRIPE_START := 6.8         ## from the junction centre, just outside the 
 const STRIPE_LENGTH := 3.0
 const STRIPE_WIDTH := 0.55
 const STRIPE_PITCH := 1.1
-const LIMIT := 121.0
+const LIMIT := 1.0           ## a crossing must lie this far inside the world bounds
 const PAINT := Color("#cfc7b0")
 
 
@@ -38,11 +39,11 @@ static func build_pavement(concrete: Texture2D) -> MeshInstance3D:
 ## Zebra stripes across all four arms of every junction.
 static func build_crosswalks() -> MeshInstance3D:
 	var batch := ColorBatch.new()
-	for rx in ROADS:
-		for rz in ROADS:
+	for rx in ROADS_X:
+		for rz in ROADS_Z:
 			for dir in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 				var mid: Vector2 = Vector2(rx, rz) + dir * (STRIPE_START + STRIPE_LENGTH / 2.0)
-				if absf(mid.x) > LIMIT or absf(mid.y) > LIMIT:
+				if mid.x < WorldLayout.BOUNDS_MIN.x + LIMIT or mid.x > WorldLayout.BOUNDS_MAX.x - LIMIT or mid.y < WorldLayout.BOUNDS_MIN.y + LIMIT or mid.y > WorldLayout.BOUNDS_MAX.y - LIMIT:
 					continue
 				var across := Vector2(-dir.y, dir.x)
 				var offset := -4.95

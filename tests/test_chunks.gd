@@ -10,9 +10,9 @@ const MarkingsScript := preload("res://scripts/world/city_markings.gd")
 
 
 func test_everything_reads_the_same_street_grid() -> void:
-	check(MinimapScript.ROADS == WorldLayout.ROADS, "the minimap uses the layout's roads")
-	check(MarkingsScript.ROADS == WorldLayout.ROADS, "the markings use the layout's roads")
-	check(CityScript.LAMP_COLUMNS == WorldLayout.ROADS, "the lamps use the layout's roads")
+	check(MinimapScript.ROADS_X == WorldLayout.ROADS_X and MinimapScript.ROADS_Z == WorldLayout.ROADS_Z, "the minimap uses the layout's roads")
+	check(MarkingsScript.ROADS_X == WorldLayout.ROADS_X and MarkingsScript.ROADS_Z == WorldLayout.ROADS_Z, "the markings use the layout's roads")
+	check(CityScript.LAMP_COLUMNS == WorldLayout.ROADS_X, "the lamps use the layout's roads")
 	check(CityScript.BOUNDS_MIN == WorldLayout.BOUNDS_MIN and CityScript.BOUNDS_MAX == WorldLayout.BOUNDS_MAX, "the city uses the layout's bounds")
 	check(MinimapScript.WORLD_MIN == WorldLayout.BOUNDS_MIN and MinimapScript.WORLD_MAX == WorldLayout.BOUNDS_MAX, "the minimap uses the layout's bounds")
 
@@ -20,7 +20,8 @@ func test_everything_reads_the_same_street_grid() -> void:
 func test_chunk_cells_have_their_edges_on_roads() -> void:
 	for x in [-2, -1, 0, 1, 2]:
 		var rect: Rect2 = WorldLayout.cell_rect(Vector2i(x, x))
-		check(WorldLayout.ROADS.has(rect.position.x) or rect.position.x < -100.0 or rect.position.x > 100.0, "cell %d's west edge is a road line or outside the grid (%s)" % [x, rect.position.x])
+		check(WorldLayout.ROADS_X.has(rect.position.x) or rect.position.x < -100.0 or rect.position.x > 100.0, "cell %d's west edge is a road line or outside the grid (%s)" % [x, rect.position.x])
+		check(WorldLayout.ROADS_Z.has(rect.position.y) or rect.position.y < -220.0 or rect.position.y > 100.0, "cell %d's south edge is a road line or outside the grid (%s)" % [x, rect.position.y])
 	check(WorldLayout.cell_of(Vector2(-60.0, -60.0)) == Vector2i(0, 0), "the cell edge at -60 starts cell 0")
 	check(WorldLayout.cell_of(Vector2(19.9, 19.9)) == Vector2i(0, 0), "just short of 20 is still cell 0")
 	check(WorldLayout.cell_of(Vector2(20.0, 20.0)) == Vector2i(1, 1), "20 starts cell 1")
@@ -148,6 +149,7 @@ func test_every_big_batch_sits_in_a_chunk() -> void:
 		expected += 1
 	for node in city.find_children("Courthouse_*", "MeshInstance3D", true, false):
 		expected += 1
+	expected += city.SouthScript.blocks_in(city.south).size()
 	check(registered == expected, "every facade, vehicle, prop and block batch is registered (%d of %d)" % [registered, expected])
 	city.free()
 
