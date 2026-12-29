@@ -7,7 +7,7 @@ const GameInputScript := preload("res://scripts/input/game_input.gd")
 const FacadesScript := preload("res://scripts/world/city_facades.gd")
 const PropsScript := preload("res://scripts/world/city_props.gd")
 
-const EXPECTED_SITES := ["Office", "Courthouse", "CrimeScene", "SyndicateFront", "WitnessHome", "Diner", "Records", "PawnShop"]
+const EXPECTED_SITES := ["Office", "Courthouse", "CrimeScene", "SyndicateFront", "WitnessHome", "Diner", "Records", "PawnShop", "Detention", "ArgentHotel"]
 const OFFICE_START := Vector3(0.0, 0.5, -6.0)
 
 

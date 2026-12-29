@@ -5,8 +5,8 @@ extends Node
 ## data: delete story_progress.json and the chapter starts over.
 ##
 ## The first mission unlocks once the opening is over and the case file on the desk has been read.
-## The city has no detention office or hotel yet, so the Hall of Records stands in for the detention
-## office and Rooms to Let for the Argent Hotel. To move a mission, change its "site" below.
+## The missions go to the Detention Office and the Argent Hotel in the east district (the sites
+## "Detention" and "ArgentHotel", see WorldLayout.NEW_SITES). To move a mission, change its "site" below.
 ##
 ## The last mission waits for the first real verdict (the trial you play), then plays scene 8.
 
@@ -17,10 +17,10 @@ const OPENING_DONE_SCENE := "scene02"
 const READ_CASE_FILE_TEXT := "Read the case file on your desk"
 
 const STEPS := [
-	{"id": "client", "site": "Records", "scenes": ["scene03"],
-		"text": "Meet your client at the detention office (Hall of Records)"},
-	{"id": "hotel", "site": "WitnessHome", "scenes": ["scene04", "scene05"],
-		"text": "Investigate the Argent Hotel (Rooms to Let)"},
+	{"id": "client", "site": "Detention", "scenes": ["scene03"],
+		"text": "Meet your client at the County Detention Office"},
+	{"id": "hotel", "site": "ArgentHotel", "scenes": ["scene04", "scene05"],
+		"text": "Investigate the Argent Hotel"},
 	{"id": "trial", "site": "Courthouse", "scenes": ["scene06", "scene07"],
 		"text": "Go to the County Courthouse"},
 	{"id": "verdict", "site": "Office", "scenes": ["scene08"], "after_verdict": true,

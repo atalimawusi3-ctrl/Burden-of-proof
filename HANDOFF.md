@@ -190,3 +190,11 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - `south_district.gd` now builds everything new (the name stayed): ground for the south strip and the east block, pavements, plaza, paint for the new roads, quay, water, collision, all block nodes. Props, lamps, traffic, minimap, markings and chunk culling follow the layout automatically.
 - Not done (step 5): the missions still point at the old stand-ins (Hall of Records and Rooms to Let in the old district). Next: change `site` in `story_missions.gd` STEPS to the new places (detention office at about (160, -66), Argent Hotel entrance at about (108, 0), hall of records at about (108, 80)), add them to the minimap markers and the mission-site logic, and update the mission text.
 - Tests: `tests/test_east_district.gd`. Stills: `tools/capture_east.gd` (/tmp/east_*.png).
+
+## Missions point at the real places (city expansion, step 5)
+
+- `WorldLayout.NEW_SITES` holds story sites that are not in the city model: `Detention` (160, 0.15, -67.5) at the Detention Office's north entrance and `ArgentHotel` (107.5, 0.15, 0) at the Argent Hotel's west entrance. `city.gd` adds them to `sites` with a trigger (radius 4 m) like the model's own, and gives them display names. The minimap legend lists both (10 sites now).
+- `story_missions.gd`: the "client" mission goes to `Detention` ("Meet your client at the County Detention Office") and the "hotel" mission to `ArgentHotel` ("Investigate the Argent Hotel"). The scenes still play on their own sets, as before.
+- The old stand-in sites `Records` (Hall of Records) and `WitnessHome` (Rooms to Let) are still in the model and on the map, with no mission. The east district also has a real Hall of Records building but no site for it yet. Decision for the user: keep, rename, or remove the old stand-ins, and whether the new Hall of Records gets a site.
+- The roads of the east district are drawn on the minimap up to the top edge, past z = 100 where only the plaza lies. Cosmetic.
+- Tests: `test_missions.gd`, `test_city.gd` (site list), `test_minimap.gd`, and the site tests at the end of `tests/test_east_district.gd`.

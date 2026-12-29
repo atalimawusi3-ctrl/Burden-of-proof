@@ -3,10 +3,10 @@ extends "res://tests/test_case.gd"
 const MinimapScript := preload("res://scripts/ui/minimap.gd")
 const CityScript := preload("res://scripts/world/city.gd")
 
-func test_minimap_has_all_eight_story_sites_in_legend() -> void:
-	check(MinimapScript.SITE_ORDER.size() == 8, "legend lists all eight story locations")
-	check(MinimapScript.SITE_LABELS.size() == 8, "every map marker has a readable legend label")
-	check(MinimapScript.SITE_COLORS.size() == 8, "every location has its own marker colour")
+func test_minimap_has_every_story_site_in_legend() -> void:
+	check(MinimapScript.SITE_ORDER.size() == 10, "legend lists all ten story locations")
+	check(MinimapScript.SITE_LABELS.size() == MinimapScript.SITE_ORDER.size(), "every map marker has a readable legend label")
+	check(MinimapScript.SITE_COLORS.size() == MinimapScript.SITE_ORDER.size(), "every location has its own marker colour")
 
 func test_minimap_tracks_player_and_city() -> void:
 	var city := CityScript.new()

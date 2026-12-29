@@ -49,7 +49,7 @@ func test_nothing_until_the_opening_is_over() -> void:
 	var missions: Node = env["missions"]
 	check(missions.current_step() == -1, "no mission before scene 2 is seen")
 	check(env["map"].target_site == "" and env["map"].objective_text == "", "nothing on the map during the opening")
-	env["cases"].active_site = "Records"
+	env["cases"].active_site = "Detention"
 	check(not missions.try_trigger(), "nothing triggers during the opening")
 	_free(env)
 
@@ -60,12 +60,12 @@ func test_the_first_mission_waits_for_the_case_file() -> void:
 	check(missions.current_step() == -1, "no mission until the case file is read")
 	check(env["map"].objective_text == MissionsScript.READ_CASE_FILE_TEXT, "the map says to read the case file")
 	check(env["map"].target_site == "", "no place is highlighted yet")
-	env["cases"].active_site = "Records"
-	check(not missions.try_trigger(), "walking to the Records first does nothing")
+	env["cases"].active_site = "Detention"
+	check(not missions.try_trigger(), "walking to the Detention Office first does nothing")
 	missions.case_file_read = true
 	missions.refresh()
 	check(missions.current_step() == 0, "reading the case file starts the first mission")
-	check(env["map"].target_site == "Records", "the Hall of Records is highlighted")
+	check(env["map"].target_site == "Detention", "the Detention Office is highlighted")
 	_free(env)
 
 
@@ -91,11 +91,11 @@ func test_the_minimap_points_at_the_current_place() -> void:
 	var env := _make(OPENING)
 	var missions: Node = env["missions"]
 	var map: Control = env["map"]
-	check(map.target_site == "Records", "the first highlight is the Hall of Records")
+	check(map.target_site == "Detention", "the first highlight is the Detention Office")
 	check(map.objective_text.contains("client"), "the mission line names the client")
 	missions.seen = OPENING + ["scene03"]
 	missions.refresh()
-	check(map.target_site == "WitnessHome", "then Rooms to Let")
+	check(map.target_site == "ArgentHotel", "then the Argent Hotel")
 	missions.seen = OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07", "scene08"]
 	missions.refresh()
 	check(map.target_site == "" and map.objective_text == "", "the map is clear when the chapter is done")
@@ -110,7 +110,7 @@ func test_a_scene_starts_only_at_its_place() -> void:
 	check(not missions.try_trigger(), "the wrong place starts nothing")
 	cases.active_site = ""
 	check(not missions.try_trigger(), "the open street starts nothing")
-	cases.active_site = "Records"
+	cases.active_site = "Detention"
 	cases.can_play = false
 	check(not missions.try_trigger(), "nothing starts while a screen is open")
 	cases.can_play = true
@@ -122,7 +122,7 @@ func test_a_scene_starts_only_at_its_place() -> void:
 func test_only_the_unseen_scenes_of_a_mission_play() -> void:
 	var env := _make(OPENING + ["scene03", "scene04"])
 	var cases: FakeCases = env["cases"]
-	cases.active_site = "WitnessHome"
+	cases.active_site = "ArgentHotel"
 	check(env["missions"].try_trigger(), "the hotel mission starts")
 	check(cases.played == [["scene05"]], "only scene 5 is left to play")
 	_free(env)

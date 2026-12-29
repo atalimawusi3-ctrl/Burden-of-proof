@@ -29,6 +29,8 @@ const SITE_NAMES := {
 	"Diner": "All-Nite Diner",
 	"Records": "Hall of Records",
 	"PawnShop": "Pawn and Loan",
+	"Detention": "County Detention Office",
+	"ArgentHotel": "Argent Hotel",
 }
 
 ## Playable area, slightly inside the model's ground so nobody walks off the edge.
@@ -193,6 +195,10 @@ func _collect_sites() -> void:
 	for node in _model.find_children(SITE_PREFIX + "*", "Node3D", true, false):
 		var site_id := String(node.name).trim_prefix(SITE_PREFIX)
 		sites[site_id] = (node as Node3D).global_position
+		_add_site_trigger(site_id, sites[site_id])
+	# Sites of the districts built from boxes: they are not in the model.
+	for site_id in WorldLayout.NEW_SITES:
+		sites[site_id] = WorldLayout.NEW_SITES[site_id]
 		_add_site_trigger(site_id, sites[site_id])
 
 

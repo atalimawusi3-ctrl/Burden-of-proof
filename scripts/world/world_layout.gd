@@ -34,6 +34,11 @@ const EAST_ROWS := {-200.0: "harbor", -160.0: "tenement", -120.0: "tenement", -8
 const LANDMARKS := {Vector2(120.0, 0.0): "argent_hotel", Vector2(160.0, -80.0): "detention_office", Vector2(120.0, 80.0): "hall_of_records", Vector2(160.0, 0.0): "civic_square"}
 ## The plaza north of the east district's last road (x, z), paved and open.
 const PLAZA := Rect2(122.0, 106.0, 120.0, 56.0)
+## Story sites that are not in the city model, by site id: where you stand to go in (on the entrance steps).
+const NEW_SITES := {
+	"Detention": Vector3(160.0, 0.15, -67.5),    ## the Detention Office, entrance on its north side
+	"ArgentHotel": Vector3(107.5, 0.15, 0.0),   ## the Argent Hotel, entrance on its west side
+}
 ## The water begins past the quay at the south edge.
 const QUAY_EDGE := -226.0
 

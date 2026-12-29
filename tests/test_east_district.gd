@@ -125,3 +125,25 @@ func test_the_city_lights_the_new_columns_and_culls_the_east() -> void:
 	city.chunks.show_all()
 	city.free()
 	focus.free()
+
+
+func test_the_story_sites_stand_at_the_real_entrances() -> void:
+	var city := CityScript.new()
+	tree.root.add_child(city)
+	for id in ["Detention", "ArgentHotel"]:
+		check(city.sites.has(id) and city.get_node_or_null("Site" + id) is Area3D, "%s is a site with a trigger" % id)
+	# The trigger lies right at the building's entrance: within 4 m of the face of the building it belongs to.
+	var detention: Vector3 = city.get_site_position("Detention")
+	check(absf(detention.x - 160.0) < 1.0 and absf(detention.z - (-80.0 + 11.0)) < 4.0, "the detention trigger is at the north entrance (%s)" % [detention])
+	var hotel: Vector3 = city.get_site_position("ArgentHotel")
+	check(absf(hotel.z) < 1.0 and absf(hotel.x - (120.0 - 11.5)) < 4.0, "the hotel trigger is at the west entrance (%s)" % [hotel])
+	check(city.get_site_name("Detention") == "County Detention Office" and city.get_site_name("ArgentHotel") == "Argent Hotel", "the sites have display names")
+	# No wall in the way: nothing solid between the trigger and the street.
+	var inside_building := false
+	for id in ["Detention", "ArgentHotel"]:
+		var spot: Vector3 = city.sites[id]
+		var block_at := Vector2(160, -80) if id == "Detention" else Vector2(120, 0)
+		var half := 11.0 if id == "Detention" else 11.5
+		inside_building = inside_building or (absf(spot.x - block_at.x) < half and absf(spot.z - block_at.y) < half)
+	check(not inside_building, "neither trigger is inside its building")
+	city.free()
