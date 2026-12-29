@@ -27,7 +27,7 @@ const SITE_NAMES := {
 	"SyndicateFront": "Harbor Import Co.",
 	"WitnessHome": "Rooms to Let",
 	"Diner": "All-Nite Diner",
-	"Records": "Hall of Records",
+	"Records": "City Clerk's Annex",
 	"PawnShop": "Pawn and Loan",
 	"Detention": "County Detention Office",
 	"ArgentHotel": "Argent Hotel",
