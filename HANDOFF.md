@@ -135,3 +135,29 @@ Decision by the user: this is not GTA, the lawyer follows the rules, so only ONE
 - Draw calls rise slightly at today's size; the gain comes once the world grows.
 - Tunable: fog clears at 330 m but cells drop at 220 m, so expect pop-in at the edge once the city is bigger. Pull `FOG_END_CLEAR` in or raise `VIEW_RANGE` then.
 - Tests: `tests/test_chunks.gd`.
+
+## City expansion: plan, status, next steps (written Dec 28 by the second Claude after Rudolf hit his limit)
+This section is the missing handoff. The plan comes from the user's chat with Rudolf; the status comes from the repo.
+
+**The plan (agreed with the user)**
+- Three districts in total. The current one stays in the middle (law office, courthouse). New: **Harbor and Tenement** to the south (warehouses, docks, Harbor Import Co. on the water side; working-class apartments and corner shops inland; the sidequest/errand area) and **Uptown and Government** to the east (Argent Hotel, jail/detention office, Hall of Records, civic square; the real story places).
+- New blocks are generated, plus a few hand-placed landmarks built from boxes ("the middle route": the structure and street-level detail are generated; the user may later supply small ornament models such as a statue, hotel sign, clock or lantern, which get placed on top). The courthouse stays as it is in `city.glb`; only the square around it is new. Water is a flat surface, not an animated harbor.
+- Order of work, each step tested before the next: 1 one street-grid source (DONE), 2 chunk culling (DONE), 3 the building generator with a style per district (IN PROGRESS), 4 the Harbor and Tenement district, then Uptown and Government, each with its landmarks, 5 replace the mission stand-ins (Hall of Records = detention office, Rooms to Let = hotel) with the real detention office and Argent Hotel (change `site` in `story_missions.gd` STEPS and add the new site ids to `world_layout.gd`/`city.gd`).
+- Known risk from Rudolf: the fog clears at 330 m but chunk cells drop at 220 m, so buildings may pop in at the edge once the city is bigger; pull the fog in or raise the cull range if so. Not checked on the tablet yet.
+
+**Done**
+- `world_layout.gd`: the one source for the street grid, bounds and chunk cells (steps 1 and 2, by Rudolf; chunk culling in `world_chunks.gd`).
+- Step 3 so far: `building_generator.gd` (builds a building from tiers of boxes in a style: textured walls, trim, window rows, cornices, corner piers, ground-floor windows with awnings, a columned entrance with canopy, crown sign, blade sign, one box collider per tier), `generated_building.gd` (its root: lit windows dim by day and follow `set_night_amount` through the `night_lights` group), `landmark_specs.gd` (`argent_hotel(center, front)`), `tests/test_building_generator.gd` (7 tests), `tools/capture_hotel.gd` (stills to /tmp/hotel_*.png).
+- The test hotel is 3 tiers, 37 m, about 8.7k triangles, 160 windows. It is NOT placed in the game yet. The capture tool puts it at (120, 0, 0), the first block east of the current district, facing the avenue at x=100.
+
+**Things learned (save the next person an hour)**
+- `ColorBatch.add_quad` panels are culled from the wrong side if built the "obvious" way. In `building_generator.gd` the right edge is `-t` (see `_fquad`). Boxes are unaffected.
+- Stone/concrete texture plus a tint above about 1.0 blows out to white in this lighting. Walls use a tint around (0.86, 0.79, 0.67); the brick texture of the city model wants the opposite (about 1.22).
+- Existing blocks: 28 m by 28 m footprints, 14 to 30 m tall, on a 40 m grid with 12 m roads; building faces sit at 10.5 m from a block's centre, leaving a 3.5 m sidewalk. The hotel (23 m base) is deliberately a bit taller (37 m) as a landmark.
+- A generated building at night looks brighter than the dark city-model brick next to it; lower the style's `tint` if that bothers anyone.
+
+**Next**
+1. User judges the test hotel (render stills or run `tools/capture_hotel.gd`); adjust the style.
+2. Second style ("harbor": warehouses, brick, loading doors; "tenement": fire-escape-free walk-ups, corner shops) and a block generator that fills a 28 m block with several buildings, plus sidewalks and ground for new blocks.
+3. Extend `world_layout.gd` with the new districts (bounds, roads, sites, chunk cells), then update the things that still hard-code the old size: `LAMP_ROWS` and `ROAD_LAMP_ROWS` in `city.gd`, the city's outer walls, the scene 1 flyover camera path, the minimap range, traffic routes.
+4. Place the hotel, detention office and the other landmarks; replace the mission stand-ins (step 5).
