@@ -64,6 +64,8 @@ static func build(spec: Dictionary) -> Node3D:
 	var walls := ColorBatch.new()
 	var trim := ColorBatch.new()
 	var glow := ColorBatch.new()
+	for batch in [walls, trim, glow]:
+		batch.outward_boxes = true   # a building is seen from outside
 	var root: Node3D = GeneratedBuildingScript.new()
 	root.name = String(spec.get("name", "Building"))
 	root.position = spec.get("center", Vector3.ZERO)

@@ -15,6 +15,7 @@ const PAVEMENT_TOP := 0.15
 const NORTH_EDGE := -122.0      ## the south district starts where the original ground ends
 const WATER_LEVEL := -0.9
 const WATER_REACH := 260.0      ## how far the water runs past the quay
+const RAIL_INSET := 0.6        ## the railing stands this far inside the world edge
 const DASH := 2.6
 const DASH_GAP := 3.4
 const LINE_PAINT := Color("#c9a63a")
@@ -52,6 +53,7 @@ static func blocks_in(root: Node) -> Array:
 
 static func _ground(textures: Dictionary) -> MeshInstance3D:
 	var batch := ColorBatch.new()
+	batch.outward_boxes = true
 	var south := WorldLayout.BOUNDS_MIN.y
 	var x0 := WorldLayout.BOUNDS_MIN.x
 	var x1 := WorldLayout.BOUNDS_MAX.x
@@ -70,6 +72,7 @@ static func _ground(textures: Dictionary) -> MeshInstance3D:
 
 static func _pavements(blocks: Array, textures: Dictionary) -> MeshInstance3D:
 	var batch := ColorBatch.new()
+	batch.outward_boxes = true
 	var half := WorldLayout.BLOCK_SIZE / 2.0
 	for block in blocks:
 		var c: Vector2 = block["center"]
@@ -85,6 +88,7 @@ static func _pavements(blocks: Array, textures: Dictionary) -> MeshInstance3D:
 ## Dashed yellow lane lines down the middle of every new road stretch, outside the junctions.
 static func _paint() -> MeshInstance3D:
 	var batch := ColorBatch.new()
+	batch.outward_boxes = true
 	var y := ROAD_SURFACE + 0.03
 	var south := WorldLayout.BOUNDS_MIN.y
 	# North-south roads, through the new rows: from the last original junction (z = -100) to the south road.
@@ -132,6 +136,7 @@ static func _quay(textures: Dictionary) -> Node3D:
 	var z_edge := WorldLayout.BOUNDS_MIN.y
 	var z_start := WorldLayout.QUAY_EDGE
 	var deck := ColorBatch.new()
+	deck.outward_boxes = true
 	deck.add_box(Vector3((x0 + x1) / 2.0, (ROAD_COLLISION_TOP + PAVEMENT_TOP) / 2.0, (z_start + z_edge) / 2.0), Vector3(x1 - x0, PAVEMENT_TOP - ROAD_COLLISION_TOP, z_start - z_edge), Color.WHITE)
 	var deck_node := deck.build_node("Deck")
 	var base := StandardMaterial3D.new()
@@ -140,8 +145,9 @@ static func _quay(textures: Dictionary) -> Node3D:
 	deck_node.material_override = TexturesScript.apply(base, planks, 3.0, Color(0.42, 0.38, 0.33))
 	root.add_child(deck_node)
 	var rail := ColorBatch.new()
+	rail.outward_boxes = true
 	var iron := Color("#2b2e30")
-	var z_rail := z_edge + 0.6
+	var z_rail := z_edge + RAIL_INSET
 	rail.add_box(Vector3((x0 + x1) / 2.0, PAVEMENT_TOP + 0.95, z_rail), Vector3(x1 - x0, 0.08, 0.08), iron)
 	rail.add_box(Vector3((x0 + x1) / 2.0, PAVEMENT_TOP + 0.5, z_rail), Vector3(x1 - x0, 0.06, 0.06), iron)
 	var x := x0 + 2.0
@@ -159,6 +165,7 @@ static func _quay(textures: Dictionary) -> Node3D:
 
 static func _water() -> MeshInstance3D:
 	var batch := ColorBatch.new()
+	batch.outward_boxes = true
 	var z_edge := WorldLayout.BOUNDS_MIN.y
 	var wide := 400.0
 	batch.add_quad(Vector3(0, WATER_LEVEL, z_edge - WATER_REACH / 2.0), Vector3(wide, 0, 0), Vector3(0, 0, -WATER_REACH / 2.0), Color.WHITE)
@@ -202,4 +209,11 @@ static func _collision(blocks: Array) -> StaticBody3D:
 	(quay.shape as BoxShape3D).size = Vector3(x1 - x0, PAVEMENT_TOP - ROAD_COLLISION_TOP, WorldLayout.QUAY_EDGE - south)
 	quay.position = Vector3((x0 + x1) / 2.0, (ROAD_COLLISION_TOP + PAVEMENT_TOP) / 2.0, (WorldLayout.QUAY_EDGE + south) / 2.0)
 	body.add_child(quay)
+	# The railing is solid: without this the player walked past it to the invisible wall at the edge.
+	var railing := CollisionShape3D.new()
+	railing.name = "Railing"
+	railing.shape = BoxShape3D.new()
+	(railing.shape as BoxShape3D).size = Vector3(x1 - x0, 1.4, 0.3)
+	railing.position = Vector3((x0 + x1) / 2.0, PAVEMENT_TOP + 0.7, south + RAIL_INSET)
+	body.add_child(railing)
 	return body

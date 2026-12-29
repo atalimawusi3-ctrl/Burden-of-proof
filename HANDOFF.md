@@ -171,3 +171,11 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Cost: a tenement block is about 4k triangles, a harbor block less; three draw calls per building (walls, detail, lit windows) while its chunk is drawn. If the tablet struggles, merge a block's buildings into shared meshes or lower `VIEW_RANGE`.
 - Not done yet: the harbor and tenement landmarks, props and clutter specific to the harbor (crates, cranes, boats), the minimap's big-map layout for the taller world, the intro flyover path, story sites in the south, and the Uptown and Government district.
 - Tests: `tests/test_south_district.gd`. Stills: `tools/capture_south.gd` (/tmp/south_*.png).
+
+## ColorBatch boxes are inside-out by default (found on the tablet, Dec 29)
+
+- The user saw the new tenements as frames with "no walls". Cause: `ColorBatch.add_box` winds its faces so a box shows its INSIDE (Godot draws clockwise faces; the box is counter-clockwise from outside). That suits rooms you stand in (law office, court), but a solid building seen from the street lost its near walls and showed the inner faces of the far walls. Desktop stills hid it because the two look alike from far away.
+- Fix: `ColorBatch.outward_boxes` (default false, so the rooms are untouched). `building_generator.gd` and `south_district.gd` set it on every batch. This also corrects the Argent Hotel test building.
+- Still inside-out (same cause, smaller effect, not changed): boxes in props, parked vehicles, shopfront facades and the original district's extras. If any look hollow up close, set `outward_boxes = true` on that batch and check it from outside.
+- The quay railing now has its own solid collision box (it used to be only drawn; the player stopped at the world edge wall past it).
+- Tests: winding (`_faces_outward`) and railing tests in `tests/test_south_district.gd`. Stills: `tools/capture_south_corners.gd`.

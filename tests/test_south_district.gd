@@ -81,7 +81,7 @@ func test_the_district_holds_fifteen_blocks_with_collision() -> void:
 		check(block.has_meta("cell") and block.get_meta("cell") is Vector2i, "each block carries its chunk cell")
 		check(block.get_child_count() >= 1, "and holds buildings")
 	var body := district.get_node("Collision") as StaticBody3D
-	check(body != null and body.get_child_count() == 1 + 15 + 1, "one ground box, a slab per block and the quay (%d)" % body.get_child_count())
+	check(body != null and body.get_child_count() == 1 + 15 + 1 + 1, "one ground box, a slab per block, the quay and its railing (%d)" % body.get_child_count())
 	var ground := body.get_node("Ground") as CollisionShape3D
 	var top := ground.position.y + (ground.shape as BoxShape3D).size.y / 2.0
 	check(is_equal_approx(top, -0.1), "the ground's walkable top matches the original streets (%.2f)" % top)
@@ -134,3 +134,53 @@ func test_the_district_does_not_leak_into_the_old_one() -> void:
 	check(box.position.z < -220.0 and box.end.z > 100.0, "crosswalks run from the harbor road to the north (%.0f to %.0f)" % [box.position.z, box.end.z])
 	crosswalks.free()
 
+
+
+## Godot draws the clockwise side of a triangle. A face is outward when (c-a) x (b-a) points away from the middle.
+func _faces_outward(mesh: ArrayMesh) -> Vector2i:
+	var outward := 0
+	var inward := 0
+	var arrays := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var middle := mesh.get_aabb().get_center()
+	for t in range(0, index.size(), 3):
+		var a := v[index[t]]
+		var normal := (v[index[t + 2]] - a).cross(v[index[t + 1]] - a)
+		if normal.dot(a - middle) > 0.0:
+			outward += 1
+		else:
+			inward += 1
+	return Vector2i(outward, inward)
+
+
+func test_walls_of_generated_buildings_show_their_outer_faces() -> void:
+	for style in ["tenement", "harbor"]:
+		var block := BlockGenerator.build_block(Vector2(0, -120), style, 3)
+		for building in block.get_children():
+			var count := _faces_outward((building.get_node("Walls") as MeshInstance3D).mesh)
+			check(count.y == 0 and count.x > 0, "a %s wall box is drawn from outside (%d outward, %d inward)" % [style, count.x, count.y])
+		block.free()
+
+
+func test_a_plain_batch_box_still_shows_its_inside_for_rooms() -> void:
+	var batch := preload("res://scripts/world/color_batch.gd").new()
+	batch.add_box(Vector3.ZERO, Vector3(2, 2, 2), Color.WHITE)
+	var count := _faces_outward(batch.build())
+	check(count.x == 0 and count.y == 12, "the default keeps the interiors of the office and court as they were")
+	var solid := preload("res://scripts/world/color_batch.gd").new()
+	solid.outward_boxes = true
+	solid.add_box(Vector3.ZERO, Vector3(2, 2, 2), Color.WHITE)
+	solid.add_box(Vector3.ZERO, Vector3(2, 2, 2), Color.WHITE, Basis.IDENTITY.scaled(Vector3(-1, 1, 1)))
+	count = _faces_outward(solid.build())
+	check(count.x == 24 and count.y == 0, "outward boxes face out, mirrored or not")
+
+
+func test_the_quay_railing_stops_the_player_before_the_edge() -> void:
+	var district := _south()
+	var railing := district.get_node("Collision/Railing") as CollisionShape3D
+	var wall_z := WorldLayout.BOUNDS_MIN.y
+	check(railing.position.z > wall_z and railing.position.z < WorldLayout.QUAY_EDGE, "the solid railing stands inside the world edge (z=%.1f)" % railing.position.z)
+	var drawn := district.get_node("Quay/Railing") as MeshInstance3D
+	check(drawn.get_aabb().position.z + drawn.global_position.z < railing.position.z and drawn.get_aabb().end.z + drawn.global_position.z > railing.position.z, "and it is where the drawn railing is")
+	district.free()

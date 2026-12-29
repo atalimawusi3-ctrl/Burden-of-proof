@@ -8,6 +8,11 @@ var _normals := PackedVector3Array()
 var _colors := PackedColorArray()
 var _indices := PackedInt32Array()
 
+## Boxes are wound so that they show their INSIDE faces: right for rooms (the law office, the court)
+## that you stand in, wrong for a building you walk around. Set this on a batch that builds solid
+## outside objects and its boxes show their outer faces instead. (Godot draws clockwise faces.)
+var outward_boxes := false
+
 static var _material: StandardMaterial3D
 static var _glow_material: StandardMaterial3D
 
@@ -71,7 +76,7 @@ func add_box(center: Vector3, size: Vector3, color: Color, basis := Basis.IDENTI
 		[Vector3(0, 1, 0), Vector3(-h.x, h.y, h.z), Vector3(h.x, h.y, h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z)],
 		[Vector3(0, -1, 0), Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, -h.y, h.z), Vector3(-h.x, -h.y, h.z)],
 	]
-	var mirrored := basis.determinant() < 0.0   # a mirror image turns the winding inside out
+	var mirrored := (basis.determinant() < 0.0) != outward_boxes   # a mirror image turns the winding inside out
 	for face in faces:
 		var normal: Vector3 = basis * face[0]
 		var base := _vertices.size()
