@@ -52,8 +52,8 @@ static func layout(lamps: Array, sites: Array, seed_value := 1940) -> Array:
 					if _near(p, lamps, KEEP_CLEAR_OF_LAMPS) or _near(p, sites, KEEP_CLEAR_OF_SITES):
 						continue
 					out.append({"kind": kind, "position": Vector3(p.x, 0.0, p.y), "yaw": atan2(normal.x, normal.y)})
-	# The south district's blocks come after the original ones, so the original layout does not move.
-	for block in WorldLayout.south_blocks():
+	# The new districts' blocks come after the original ones, so the original layout does not move.
+	for block in WorldLayout.new_blocks():
 		var centre: Vector2 = block["center"]
 		for edge in 4:
 			var normal := [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)][edge] as Vector2

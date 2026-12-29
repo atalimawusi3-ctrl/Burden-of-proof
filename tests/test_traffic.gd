@@ -53,7 +53,7 @@ func test_the_next_road_and_the_ends_of_the_grid() -> void:
 
 
 func test_a_car_never_chooses_to_leave_the_grid() -> void:
-	var corner := Vector2(100, 100)
+	var corner := Vector2(220, 100)   # the far north-east junction
 	var options: Array = TrafficScript.options_at(corner, Vector2(0, 1))
 	check(options == [Vector2(-1, 0)], "at the corner heading +Z the only way is the right turn (%s)" % [options])
 	var middle: Array = TrafficScript.options_at(Vector2(20, 20), Vector2(0, 1))
@@ -84,7 +84,7 @@ func test_cars_drive_round_the_grid_and_stay_on_it() -> void:
 		traffic.step(0.1)
 		for c in traffic.cars:
 			var pos: Vector2 = c["pos"]
-			worst = maxf(worst, maxf(absf(pos.x) - 100.0, maxf(pos.y - 100.0, -220.0 - pos.y)))   # how far outside the road grid
+			worst = maxf(worst, maxf(maxf(-100.0 - pos.x, pos.x - 220.0), maxf(pos.y - 100.0, -220.0 - pos.y)))   # how far outside the road grid
 			if is_nan(pos.x) or is_nan(pos.y):
 				check(false, "a car's position went NaN")
 				_free(env)

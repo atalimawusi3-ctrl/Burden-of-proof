@@ -180,7 +180,7 @@ func test_pavements_have_slabs_and_junctions_have_crosswalks() -> void:
 			if n.y > 0.9:
 				up += 1
 		check(up == normals.size(), "every crosswalk stripe faces up")
-		check((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 < 6000, "crosswalks stay cheap")
+		check((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 < 16000, "crosswalks stay cheap (%d triangles)" % ((arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3))
 	city.free()
 
 

@@ -13,6 +13,7 @@ const ROAD_SURFACE := 0.0       ## the drawn road, the same as the original stre
 const ROAD_COLLISION_TOP := -0.1
 const PAVEMENT_TOP := 0.15
 const NORTH_EDGE := -122.0      ## the south district starts where the original ground ends
+const OLD_EAST_EDGE := 122.0    ## and the east district where the original ground ends in the east
 const WATER_LEVEL := -0.9
 const WATER_REACH := 260.0      ## how far the water runs past the quay
 const RAIL_INSET := 0.6        ## the railing stands this far inside the world edge
@@ -27,7 +28,7 @@ const ROAD_TINT := Color(0.31, 0.33, 0.37)
 static func build(textures: Dictionary = {}) -> Node3D:
 	var root := Node3D.new()
 	root.name = "SouthDistrict"
-	var blocks := WorldLayout.south_blocks()
+	var blocks := WorldLayout.new_blocks()
 	root.add_child(_ground(textures))
 	root.add_child(_pavements(blocks, textures))
 	root.add_child(_paint())
@@ -37,8 +38,10 @@ static func build(textures: Dictionary = {}) -> Node3D:
 	for i in blocks.size():
 		var block: Dictionary = blocks[i]
 		var center: Vector2 = block["center"]
-		var node := BlockGenerator.build_block(center, String(block["style"]), 1947 + i * 31)
+		var node := BlockGenerator.build_block(center, String(block["style"]), 1947 + i * 31, String(block.get("landmark", "")))
 		node.set_meta("cell", WorldLayout.cell_of(center))
+		if block.get("landmark", "") == "civic_square":
+			node.add_child(_civic_square(center))
 		root.add_child(node)
 	return root
 
@@ -59,6 +62,10 @@ static func _ground(textures: Dictionary) -> MeshInstance3D:
 	var x1 := WorldLayout.BOUNDS_MAX.x
 	var depth := NORTH_EDGE - south
 	batch.add_quad(Vector3((x0 + x1) / 2.0, ROAD_SURFACE, (NORTH_EDGE + south) / 2.0), Vector3((x1 - x0) / 2.0, 0, 0), Vector3(0, 0, -depth / 2.0), Color.WHITE)
+	# The east district's ground: east of the original district, from the south ground up to the north edge.
+	var ex0 := OLD_EAST_EDGE
+	var ez1 := WorldLayout.BOUNDS_MAX.y
+	batch.add_quad(Vector3((ex0 + x1) / 2.0, ROAD_SURFACE, (NORTH_EDGE + ez1) / 2.0), Vector3((x1 - ex0) / 2.0, 0, 0), Vector3(0, 0, -(ez1 - NORTH_EDGE) / 2.0), Color.WHITE)
 	var node := batch.build_node("Ground")
 	var base := StandardMaterial3D.new()
 	base.roughness = 1.0
@@ -77,6 +84,8 @@ static func _pavements(blocks: Array, textures: Dictionary) -> MeshInstance3D:
 	for block in blocks:
 		var c: Vector2 = block["center"]
 		batch.add_box(Vector3(c.x, (ROAD_COLLISION_TOP + PAVEMENT_TOP) / 2.0, c.y), Vector3(2.0 * half, PAVEMENT_TOP - ROAD_COLLISION_TOP, 2.0 * half), Color.WHITE)
+	var plaza := WorldLayout.PLAZA
+	batch.add_box(Vector3(plaza.get_center().x, (ROAD_COLLISION_TOP + PAVEMENT_TOP) / 2.0, plaza.get_center().y), Vector3(plaza.size.x, PAVEMENT_TOP - ROAD_COLLISION_TOP, plaza.size.y), Color.WHITE)
 	var node := batch.build_node("Pavements")
 	var base := StandardMaterial3D.new()
 	base.roughness = 1.0
@@ -94,13 +103,22 @@ static func _paint() -> MeshInstance3D:
 	# North-south roads, through the new rows: from the last original junction (z = -100) to the south road.
 	for x in WorldLayout.ROADS_X:
 		_dashes(batch, Vector2(x, -100.0), Vector2(x, -220.0), y)
-	# East-west roads in the new rows.
+	# East-west roads: all the way across in the new rows, east of the original district elsewhere.
 	var columns: Array = WorldLayout.ROADS_X
 	for z in WorldLayout.ROADS_Z:
-		if z >= -100.0:
-			continue
 		for i in columns.size() - 1:
+			if z >= -100.0 and columns[i] < 100.0:
+				continue
 			_dashes(batch, Vector2(columns[i], z), Vector2(columns[i + 1], z), y)
+	# North-south roads of the east district, from the harbor road up to the last east-west road.
+	var rows: Array = WorldLayout.ROADS_Z
+	for x in WorldLayout.ROADS_X:
+		if x <= 100.0:
+			continue
+		for i in rows.size() - 1:
+			if rows[i] < -100.0:
+				continue   # the stretch below -100 is drawn by the loop above
+			_dashes(batch, Vector2(x, rows[i]), Vector2(x, rows[i + 1]), y)
 	var node := batch.build_node("Paint")
 	var paint := StandardMaterial3D.new()
 	paint.vertex_color_use_as_albedo = true
@@ -194,6 +212,19 @@ static func _collision(blocks: Array) -> StaticBody3D:
 	(ground.shape as BoxShape3D).size = Vector3(x1 - x0, 2.0, NORTH_EDGE - south)
 	ground.position = Vector3((x0 + x1) / 2.0, ROAD_COLLISION_TOP - 1.0, (NORTH_EDGE + south) / 2.0)
 	body.add_child(ground)
+	var east := CollisionShape3D.new()
+	east.name = "EastGround"
+	east.shape = BoxShape3D.new()
+	(east.shape as BoxShape3D).size = Vector3(x1 - OLD_EAST_EDGE, 2.0, WorldLayout.BOUNDS_MAX.y - NORTH_EDGE)
+	east.position = Vector3((OLD_EAST_EDGE + x1) / 2.0, ROAD_COLLISION_TOP - 1.0, (NORTH_EDGE + WorldLayout.BOUNDS_MAX.y) / 2.0)
+	body.add_child(east)
+	var plaza := WorldLayout.PLAZA
+	var plaza_slab := CollisionShape3D.new()
+	plaza_slab.name = "Plaza"
+	plaza_slab.shape = BoxShape3D.new()
+	(plaza_slab.shape as BoxShape3D).size = Vector3(plaza.size.x, PAVEMENT_TOP - ROAD_COLLISION_TOP, plaza.size.y)
+	plaza_slab.position = Vector3(plaza.get_center().x, (ROAD_COLLISION_TOP + PAVEMENT_TOP) / 2.0, plaza.get_center().y)
+	body.add_child(plaza_slab)
 	var half := WorldLayout.BLOCK_SIZE / 2.0
 	for block in blocks:
 		var c: Vector2 = block["center"]
@@ -217,3 +248,68 @@ static func _collision(blocks: Array) -> StaticBody3D:
 	railing.position = Vector3((x0 + x1) / 2.0, PAVEMENT_TOP + 0.7, south + RAIL_INSET)
 	body.add_child(railing)
 	return body
+
+
+## The civic square: a fountain with a stone basin, four benches and eight trees, on a block of pavement.
+## The fountain's top is an empty slot (a Marker3D named OrnamentSlot_Fountain) for a statue or a model
+## the user supplies later. Solid parts have collision; the water is drawn but not swum in.
+static func _civic_square(center: Vector2) -> Node3D:
+	var root := Node3D.new()
+	root.name = "CivicSquare"
+	var top := PAVEMENT_TOP
+	var stone := Color("#9a9684")
+	var batch := ColorBatch.new()
+	batch.outward_boxes = true
+	var water := ColorBatch.new()
+	var body := StaticBody3D.new()
+	body.name = "Collision"
+	root.add_child(body)
+	var c := Vector3(center.x, top, center.y)
+	batch.add_cylinder(c + Vector3(0, 0.35, 0), 4.2, 4.4, 0.7, stone, 20)
+	water.add_cylinder(c + Vector3(0, 0.62, 0), 3.7, 3.7, 0.1, Color("#3a5a68"), 20)
+	batch.add_cylinder(c + Vector3(0, 1.4, 0), 0.6, 0.8, 2.1, stone, 10)
+	batch.add_cylinder(c + Vector3(0, 2.5, 0), 1.7, 0.7, 0.4, stone, 12)
+	batch.add_sphere(c + Vector3(0, 3.0, 0), 0.5, Color("#b8b29c"), 8, 5)
+	_solid_cylinder(body, c + Vector3(0, 0.6, 0), 4.4, 1.2)
+	for k in 4:
+		var dir := Vector3(1, 0, 0).rotated(Vector3.UP, k * PI / 2.0)
+		var spot := c + dir * 8.0
+		var basis := Basis(Vector3.UP, k * PI / 2.0)
+		batch.add_box(spot + Vector3(0, 0.5, 0), Vector3(0.7, 0.1, 2.4), Color("#6a4a2c"), basis)
+		batch.add_box(spot + dir * 0.35 + Vector3(0, 0.9, 0), Vector3(0.1, 0.7, 2.4), Color("#6a4a2c"), basis)
+		for side in [-1.0, 1.0]:
+			batch.add_box(spot + dir.cross(Vector3.UP) * side * 1.0 + Vector3(0, 0.25, 0), Vector3(0.6, 0.5, 0.1), Color("#2b2e30"), basis)
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		(shape.shape as BoxShape3D).size = Vector3(1.1, 1.2, 2.4) if k % 2 == 0 else Vector3(2.4, 1.2, 1.1)
+		shape.position = spot + Vector3(0, 0.6, 0)
+		body.add_child(shape)
+	var spots: Array = [Vector2(-10, -10), Vector2(10, -10), Vector2(-10, 10), Vector2(10, 10), Vector2(0, -11), Vector2(0, 11), Vector2(-11, 0), Vector2(11, 0)]
+	for spot: Vector2 in spots:
+		var p := Vector3(center.x + spot.x, top, center.y + spot.y)
+		batch.add_cylinder(p + Vector3(0, 1.4, 0), 0.22, 0.3, 2.8, Color("#3e2e20"), 6)
+		batch.add_sphere(p + Vector3(0, 4.0, 0), 2.1, Color("#3f5a34"), 8, 5)
+		batch.add_sphere(p + Vector3(0.8, 3.2, 0.4), 1.5, Color("#486439"), 8, 5)
+		_solid_cylinder(body, p + Vector3(0, 1.5, 0), 0.35, 3.0)
+	root.add_child(batch.build_node("Furniture"))
+	var water_node := water.build_node("Water")
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color("#3a5a68")
+	glass.roughness = 0.15
+	glass.metallic = 0.2
+	water_node.material_override = glass
+	root.add_child(water_node)
+	var slot := Marker3D.new()
+	slot.name = "OrnamentSlot_Fountain"
+	slot.position = c + Vector3(0, 3.5, 0)
+	root.add_child(slot)
+	return root
+
+
+static func _solid_cylinder(body: StaticBody3D, at: Vector3, radius: float, height: float) -> void:
+	var shape := CollisionShape3D.new()
+	shape.shape = CylinderShape3D.new()
+	(shape.shape as CylinderShape3D).radius = radius
+	(shape.shape as CylinderShape3D).height = height
+	shape.position = at
+	body.add_child(shape)

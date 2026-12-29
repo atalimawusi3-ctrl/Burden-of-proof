@@ -26,6 +26,17 @@ const STYLES := {
 		"sign_board": Color("#16181a"), "sign_text": Color("#e8d28a"), "blade": Color("#5a1f1c"),
 		"awnings": [[Color("#2f4a3c"), Color("#cfc4a4")], [Color("#6b2a24"), Color("#cfc4a4")]],
 		"lit_share": 0.3,
+		"tints": [Color(0.86, 0.79, 0.67), Color(0.8, 0.78, 0.72), Color(0.74, 0.72, 0.66), Color(0.7, 0.66, 0.6)],
+	},
+	"civic": {
+		"texture": "concrete", "tile": 2.8, "tint": Color(0.8, 0.78, 0.72),
+		"trim": Color("#c4baa4"), "trim_shadow": Color("#6a6354"), "band": Color("#9a9078"),
+		"glass": Color("#1b2630"), "glass_lit": Color("#e2b96a"), "frame": Color("#2a2a2a"),
+		"roof": Color("#3a3c3f"), "door": Color("#2a2018"), "brass": Color("#a88a40"),
+		"sign_board": Color("#1a1c1e"), "sign_text": Color("#d8caa0"), "blade": Color("#2a3a4a"),
+		"awnings": [[Color("#2d3d33"), Color("#bfb69c")]],
+		"lit_share": 0.22,
+		"tints": [Color(0.8, 0.78, 0.72), Color(0.74, 0.74, 0.7), Color(0.84, 0.8, 0.7)],
 	},
 	"tenement": {
 		"texture": "brick", "tile": 3.0, "tint": Color(0.8, 0.6, 0.5),
@@ -126,7 +137,7 @@ static func build(spec: Dictionary) -> Node3D:
 				if entrance == "loading":
 					if n.is_equal_approx(-front):
 						_loading_doors(trim, style, n, t, half_depth, length)
-				else:
+				elif bool(spec.get("ground_windows", true)):
 					_ground_windows(trim, glow, style, n, t, half_depth, length, 0.0, lite)
 			if is_top and String(spec.get("sign_text", "")) != "":
 				_crown_sign(trim, style, labels, n, t, half_depth, length, top, String(spec["sign_text"]))

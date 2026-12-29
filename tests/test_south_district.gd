@@ -76,12 +76,12 @@ func test_a_built_block_is_cheap_enough() -> void:
 func test_the_district_holds_fifteen_blocks_with_collision() -> void:
 	var district := _south()
 	var blocks := SouthScript.blocks_in(district)
-	check(blocks.size() == 15, "fifteen block nodes (%d)" % blocks.size())
+	check(blocks.size() == WorldLayout.new_blocks().size(), "one node per block (%d)" % blocks.size())
 	for block in blocks:
 		check(block.has_meta("cell") and block.get_meta("cell") is Vector2i, "each block carries its chunk cell")
 		check(block.get_child_count() >= 1, "and holds buildings")
 	var body := district.get_node("Collision") as StaticBody3D
-	check(body != null and body.get_child_count() == 1 + 15 + 1 + 1, "one ground box, a slab per block, the quay and its railing (%d)" % body.get_child_count())
+	check(body != null and body.get_child_count() == 3 + blocks.size() + 2, "ground boxes, plaza, a slab per block, the quay and its railing (%d)" % body.get_child_count())
 	var ground := body.get_node("Ground") as CollisionShape3D
 	var top := ground.position.y + (ground.shape as BoxShape3D).size.y / 2.0
 	check(is_equal_approx(top, -0.1), "the ground's walkable top matches the original streets (%.2f)" % top)
@@ -105,7 +105,7 @@ func test_the_whole_district_stays_inside_the_world() -> void:
 func test_the_city_builds_the_district_and_moves_its_edge() -> void:
 	var city := CityScript.new()
 	tree.root.add_child(city)
-	check(city.south != null and SouthScript.blocks_in(city.south).size() == 15, "the city owns the south district")
+	check(city.south != null and SouthScript.blocks_in(city.south).size() == WorldLayout.new_blocks().size(), "the city owns the new districts")
 	var wall := city.get_node("BoundarySouth") as StaticBody3D
 	check(wall != null and wall.position.z < WorldLayout.BOUNDS_MIN.y, "the south wall stands at the new edge (z=%.0f)" % wall.position.z)
 	var lamp_rows := {}
