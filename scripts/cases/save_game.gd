@@ -97,6 +97,15 @@ static func validate(d: Dictionary) -> String:
 		for id in records:
 			if not (id is String):
 				return "bad records entry"
+	var errands = d.get("errands_done")
+	if errands != null:
+		if not (errands is Array) or errands.size() > MAX_RECORDS:
+			return "bad errand list"
+		for id in errands:
+			if not (id is String):
+				return "bad errand entry"
+	if d.get("errand") != null and not (d.get("errand") is String):
+		return "bad errand"
 	var owned = d.get("outfits_owned")
 	if owned != null:
 		if not (owned is Array) or owned.size() > MAX_OUTFITS:

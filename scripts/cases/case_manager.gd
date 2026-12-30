@@ -26,6 +26,8 @@ const StoryDataScript := preload("res://scripts/story/story_data.gd")
 const GameDataScript := preload("res://scripts/cases/game_data.gd")
 const RecordsJobsScript := preload("res://scripts/cases/records_jobs.gd")
 const RecordsScreenScript := preload("res://scripts/ui/records_screen.gd")
+const ErrandsScript := preload("res://scripts/cases/errands.gd")
+const ErrandScreenScript := preload("res://scripts/ui/errand_screen.gd")
 const HomeScreenScript := preload("res://scripts/ui/home_screen.gd")
 const OutfitsScript := preload("res://scripts/cases/outfits.gd")
 
@@ -77,6 +79,8 @@ var active_hotspot := ""
 var inside_office := false
 var inside_home := false
 var records_done: Array = []       ## ids of the records jobs finished
+var errand: String = ""            ## id of the errand being carried, or ""
+var errands_done: Array = []       ## ids of the errands delivered
 var outfit := "charcoal"           ## the suit being worn
 var outfits_owned: Array = []      ## bought suits (the first one is always owned)
 var last_toast := ""
@@ -169,6 +173,9 @@ func prompt_info() -> Dictionary:
 		return _info("Enter the law office")
 	if active_site == HOME_SITE and home != null:
 		return _info("Enter your room")
+	var errand_prompt := _errand_prompt()
+	if not errand_prompt.is_empty():
+		return errand_prompt
 	if RecordsJobsScript.is_records_site(active_site):
 		var site_info := RecordsJobsScript.site_info(active_site)
 		var why := records_closed_reason(active_site)
@@ -353,6 +360,71 @@ func choose_outfit(outfit_id: String) -> bool:
 func _apply_outfit() -> void:
 	if player != null and player.has_method("set_outfit_tint"):
 		player.set_outfit_tint(OutfitsScript.tint_for(outfit))
+
+
+# ---- city errands ---------------------------------------------------------
+
+## Prompt for the errand at this place (delivery first, then a pickup), or {} when there is none.
+func _errand_prompt() -> Dictionary:
+	var carried := ErrandsScript.job_by_id(errand)
+	if not carried.is_empty() and active_site == carried["to"]:
+		var why := errand_closed_reason(active_site)
+		if why != "":
+			return _info(ErrandsScript.site_name(active_site), why, false)
+		return _info("Deliver the package", String(carried["title"]))
+	if carried.is_empty() and not ErrandsScript.next_job(active_site, errands_done).is_empty():
+		var why := errand_closed_reason(active_site)
+		if why != "":
+			return _info(ErrandsScript.site_name(active_site), why, false)
+		return _info("Take an errand", String(ErrandsScript.next_job(active_site, errands_done)["title"]))
+	return {}
+
+
+func errand_closed_reason(site_id: String) -> String:
+	if clock != null and not ErrandsScript.is_open(site_id, clock.hour):
+		return ErrandsScript.closed_text(site_id)
+	return ""
+
+
+## One line for the player about the errand being carried, or "".
+func errand_summary() -> String:
+	var job := ErrandsScript.job_by_id(errand)
+	if job.is_empty():
+		return ""
+	return "Deliver %s to %s" % [job["item"], ErrandsScript.site_name(String(job["to"]))]
+
+
+func open_errand(site_id: String) -> void:
+	var carried := ErrandsScript.job_by_id(errand)
+	var delivering: bool = not carried.is_empty() and site_id == carried["to"]
+	var job: Dictionary = carried if delivering else ErrandsScript.next_job(site_id, errands_done)
+	if job.is_empty() or (not delivering and not carried.is_empty()):
+		return
+	var why := errand_closed_reason(site_id)
+	if why != "":
+		show_toast(why)
+		return
+	var screen: Control = ErrandScreenScript.new()
+	screen.configure(job, delivering)
+	screen.finished.connect(_on_errand_finished.bind(job, delivering))
+	_open_overlay(screen, false)
+
+
+func _on_errand_finished(accepted: bool, job: Dictionary, delivering: bool) -> void:
+	close_overlay()
+	if delivering:
+		money += int(job["reward"]["money"])
+		reputation += int(job["reward"]["reputation"])
+		errand = ""
+		if not errands_done.has(job["id"]):
+			errands_done.append(String(job["id"]))
+		show_toast("Errand done: $%d." % int(job["reward"]["money"]))
+	elif accepted:
+		errand = String(job["id"])
+		show_toast(errand_summary() + ".")
+	else:
+		return
+	case_changed.emit()
 
 
 # ---- records research ----------------------------------------------------
@@ -813,6 +885,8 @@ func make_snapshot() -> Dictionary:
 		"records_done": records_done.duplicate(),
 		"outfit": outfit,
 		"outfits_owned": outfits_owned.duplicate(),
+		"errand": errand,
+		"errands_done": errands_done.duplicate(),
 	}
 	if has_case():
 		snap["case"] = {
@@ -879,6 +953,12 @@ func _apply_snapshot(data: Dictionary) -> String:
 	records_done = []
 	for id in data.get("records_done", []):
 		records_done.append(String(id))
+	errands_done = []
+	for id in data.get("errands_done", []):
+		errands_done.append(String(id))
+	errand = String(data.get("errand", ""))
+	if ErrandsScript.job_by_id(errand).is_empty() or errands_done.has(errand):
+		errand = ""
 	outfits_owned = []
 	for id in data.get("outfits_owned", []):
 		if OutfitsScript.is_known(String(id)):
@@ -962,10 +1042,16 @@ func _on_interact() -> void:
 		enter_office()
 	elif active_site == HOME_SITE and home != null:
 		enter_home()
+	elif _is_errand_stop():
+		open_errand(active_site)
 	elif RecordsJobsScript.is_records_site(active_site):
 		open_records(active_site)
 	elif active_site == COURT_SITE:
 		enter_court()
+
+
+func _is_errand_stop() -> bool:
+	return not _errand_prompt().is_empty()
 
 
 func _on_site_entered(site_id: String) -> void:

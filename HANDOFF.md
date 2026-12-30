@@ -215,3 +215,10 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - **New site** `HallRecords` at (106.5, 0.15, 80); minimap legend now has 11 rows.
 - **Saves**: optional `records_done`, `outfit`, `outfits_owned`, validated in `save_game.gd`.
 - Tests: `tests/test_records.gd`, `tests/test_home.gd`. Stills: `tools/capture_home.gd`.
+
+## City errands
+
+- `data/sidequests/errands.json` (8 jobs) + `scripts/cases/errands.gd` + `scripts/ui/errand_screen.gd`. Pick up at one of the Diner, Pawn and Loan, Detention Office or Argent Hotel, walk it to another, get paid ($10-15, some +1 reputation). Text only, one errand carried at a time, both ends keep opening hours (Diner and Hotel 24 h).
+- Case manager: `errand`, `errands_done`, `_errand_prompt()`, `open_errand()`, `errand_summary()`. Saved as `errand` and `errands_done`; an unknown errand id in a save is dropped.
+- Known gap: the carried errand only shows in the pickup toast; no HUD line or minimap marker yet (`errand_summary()` is ready for one).
+- Tests: `tests/test_errands.gd`. The old "diner has no case features" test now uses the crime scene.

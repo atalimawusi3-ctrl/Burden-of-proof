@@ -108,9 +108,9 @@ func test_interacting_inside_the_office_away_from_everything_does_nothing() -> v
 
 func test_interact_at_other_sites_does_nothing() -> void:
 	var env := _make_env()
-	env["city"].site_entered.emit("Diner")
+	env["city"].site_entered.emit("CrimeScene")
 	env["input"].request_interact()
-	check(not env["manager"].inside_office and not env["manager"].has_overlay(), "diner has no case features")
+	check(not env["manager"].inside_office and not env["manager"].has_overlay(), "the crime scene has no case features")
 	_free_env(env)
 
 
