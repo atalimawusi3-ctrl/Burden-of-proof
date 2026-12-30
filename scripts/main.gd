@@ -132,6 +132,7 @@ func _ready() -> void:
 	traffic.enabled = DisplayServer.get_name() != "headless"  # like the opening, off in tests
 	add_child(traffic)
 	add_child(cases)
+	cases.errand_changed.connect(minimap.set_errand)
 	# The story is walked, not driven: each mission points the map at a place and plays its scenes there.
 	var missions := StoryMissionsScript.new()
 	missions.name = "StoryMissions"

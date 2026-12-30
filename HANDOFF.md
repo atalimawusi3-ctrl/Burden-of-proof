@@ -230,3 +230,7 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - A seated figure (the judge) is lowered 0.42 m to chair height; the bench hides the legs.
 - Unused clips: `Walk`, `Read_documents` (judge), `Offer_keys` (receptionist). Whitaker's `Speak` is used for gestures.
 - Stills: `tools/capture_new_cast.gd`, `tools/capture_sets.gd`, `tools/capture_courtroom.gd`.
+
+## Errand marker
+
+- `case_manager.errand_changed(site, text)` fires on taking or delivering an errand and after loading a save; `main.gd` connects it to `minimap.set_errand`. The minimap draws a white ring on the destination (on the rim when it is off the compact map), the errand line under the mission line, and "ERRAND: ..." on the full map. Still: `tools/capture_errand.gd`.

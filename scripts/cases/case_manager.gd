@@ -5,6 +5,7 @@ extends Node
 ##   Courthouse               : interact opens the courtroom for the active case.
 ## While a book or screen is open, GameInput is locked so the player stands still.
 
+signal errand_changed(site_id: String, text: String)
 signal case_changed
 signal overlay_opened
 signal overlay_closed
@@ -386,6 +387,15 @@ func errand_closed_reason(site_id: String) -> String:
 	return ""
 
 
+## Place the carried errand is going to, or "".
+func errand_site() -> String:
+	return String(ErrandsScript.job_by_id(errand).get("to", ""))
+
+
+func _announce_errand() -> void:
+	errand_changed.emit(errand_site(), errand_summary())
+
+
 ## One line for the player about the errand being carried, or "".
 func errand_summary() -> String:
 	var job := ErrandsScript.job_by_id(errand)
@@ -424,6 +434,7 @@ func _on_errand_finished(accepted: bool, job: Dictionary, delivering: bool) -> v
 		show_toast(errand_summary() + ".")
 	else:
 		return
+	_announce_errand()
 	case_changed.emit()
 
 
@@ -997,6 +1008,7 @@ func _apply_snapshot(data: Dictionary) -> String:
 		if near_home or inside_home:
 			_set_home_interior(near_home)
 	case_changed.emit()
+	_announce_errand()
 	return note
 
 

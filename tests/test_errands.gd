@@ -118,3 +118,27 @@ func test_errands_are_saved_and_restored() -> void:
 	snap["errands_done"] = "oops"
 	check(SaveGameScript.validate(snap) != "", "a bad errand list is refused")
 	_free_env(env)
+
+
+func test_the_map_is_told_about_the_errand() -> void:
+	const MinimapScript := preload("res://scripts/ui/minimap.gd")
+	var env := _make_env(12.0)
+	var m: Node = env["manager"]
+	var minimap := MinimapScript.new()
+	tree.root.add_child(minimap)
+	m.errand_changed.connect(minimap.set_errand)
+	var first: Dictionary = Errands.next_job("PawnShop", [])
+	env["city"].site_entered.emit("PawnShop")
+	m.open_errand("PawnShop")
+	m._screen.finish(true)
+	check(minimap.errand_site == first["to"] and minimap.errand_text.contains(String(first["item"])), "taking an errand marks its destination")
+	m.open_errand(String(first["to"]))
+	m._screen.finish(true)
+	check(minimap.errand_site == "" and minimap.errand_text == "", "delivering clears the marker")
+	m.errand = "errand_note_01"
+	var snap: Dictionary = m.make_snapshot()
+	m.errand = ""
+	m._apply_snapshot(snap)
+	check(minimap.errand_site == "Detention", "loading a save with an errand marks it again")
+	minimap.free()
+	_free_env(env)

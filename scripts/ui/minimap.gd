@@ -22,6 +22,8 @@ var city: Node
 var player: Node3D
 var target_site := ""
 var objective_text := ""  ## the current mission line, drawn under the compact map and on the full map
+var errand_site := ""      ## where the carried errand goes (marked in white), and the line that says so
+var errand_text := ""
 var expanded := false
 var _font: Font
 
@@ -46,6 +48,13 @@ func set_objective(site_id: String, text: String) -> void:
 	target_site = site_id
 	objective_text = text
 	queue_redraw()
+
+## The errand being carried: a second marker and a line under the mission line. Empty strings clear it.
+func set_errand(site_id: String, text: String) -> void:
+	errand_site = site_id
+	errand_text = text
+	queue_redraw()
+
 
 func _process(_delta: float) -> void:
 	queue_redraw()
@@ -79,11 +88,14 @@ func _draw_minimap() -> void:
 
 ## The mission line sits under the compact map, wrapped to a readable width.
 func _draw_objective_line() -> void:
-	if objective_text.is_empty():
-		return
 	var origin := Vector2(8.0, 6.0 + (MINI_CENTER.y + MINI_RADIUS + 7.0) * MINI_SCALE + 40.0)
-	draw_multiline_string_outline(_font, origin, objective_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 17, -1, 6, Color(0.035, 0.045, 0.05, 0.95))
-	draw_multiline_string(_font, origin, objective_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 17, -1, Color("#ffd23f"))
+	if not objective_text.is_empty():
+		draw_multiline_string_outline(_font, origin, objective_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 17, -1, 6, Color(0.035, 0.045, 0.05, 0.95))
+		draw_multiline_string(_font, origin, objective_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 17, -1, Color("#ffd23f"))
+		origin.y += _font.get_multiline_string_size(objective_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 17).y + 6.0
+	if not errand_text.is_empty():
+		draw_multiline_string_outline(_font, origin, errand_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 16, -1, 6, Color(0.035, 0.045, 0.05, 0.95))
+		draw_multiline_string(_font, origin, errand_text, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 16, -1, Color("#f3f1ea"))
 
 
 func _draw_minimap_shapes() -> void:
@@ -108,6 +120,8 @@ func _draw_expanded() -> void:
 		draw_string(_font, Vector2(legend_x + 26, y), SITE_LABELS[i], HORIZONTAL_ALIGNMENT_LEFT, 230, 15, Color("#eee8da"))
 	if not objective_text.is_empty():
 		draw_string(_font, Vector2(34, viewport.y - 82), objective_text, HORIZONTAL_ALIGNMENT_LEFT, 420, 16, Color("#ffd23f"))
+	if not errand_text.is_empty():
+		draw_string(_font, Vector2(34, viewport.y - 106), "ERRAND: " + errand_text, HORIZONTAL_ALIGNMENT_LEFT, 600, 14, Color("#f3f1ea"))
 	if not target_site.is_empty():
 		var idx := SITE_ORDER.find(target_site)
 		if idx >= 0:
@@ -219,7 +233,7 @@ func _draw_sites(map_rect: Rect2, circular: bool) -> void:
 		var center := map_rect.get_center()
 		var on_rim := false
 		if circular and marker.distance_to(center) > MINI_RADIUS - 9.0:
-			if id != target_site:
+			if id != target_site and id != errand_site:
 				continue
 			# The current objective stays on the rim, pointing the way to it.
 			marker = center + (marker - center).normalized() * (MINI_RADIUS - 9.0)
@@ -227,6 +241,9 @@ func _draw_sites(map_rect: Rect2, circular: bool) -> void:
 		var color: Color = SITE_COLORS[i]
 		if id == target_site:
 			draw_circle(marker, 11.0 if not circular else 6.0, Color(color, 0.24))
+		if id == errand_site:
+			# A white ring, so the errand reads apart from the story objective's yellow rim.
+			draw_arc(marker, 10.0 if not circular else 7.0, 0.0, TAU, 24, Color("#f3f1ea"), 2.0)
 		draw_circle(marker, 6.0 if not circular else 3.5, color)
 		draw_arc(marker, 7.0 if not circular else 4.5, 0.0, TAU, 24, Color("#172027") if not on_rim else Color("#ffd23f"), 1.5)
 
