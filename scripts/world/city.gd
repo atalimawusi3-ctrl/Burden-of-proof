@@ -12,6 +12,7 @@ const FacadesScript := preload("res://scripts/world/city_facades.gd")
 const VehiclesScript := preload("res://scripts/world/city_vehicles.gd")
 const MarkingsScript := preload("res://scripts/world/city_markings.gd")
 const SouthScript := preload("res://scripts/world/south_district.gd")
+const PlacedPropsScript := preload("res://scripts/world/placed_props.gd")
 const PropsScript := preload("res://scripts/world/city_props.gd")
 const TexturesScript := preload("res://scripts/world/city_textures.gd")
 const BUILDING_TINT_SEED := 1947
@@ -61,6 +62,9 @@ var chunks: Node
 var shop_glow: MeshInstance3D
 ## The south district (tenements, harbor, quay and water), built from boxes.
 var south: Node3D
+
+## The user's hand-placed models (marquee, statue, crane, boats, cargo, plaza furniture), one group per chunk cell.
+var placed_props: Node3D
 var _pool_material: StandardMaterial3D
 var _pools: MultiMeshInstance3D
 var _glow_materials: Array[BaseMaterial3D] = []
@@ -86,6 +90,7 @@ func _ready() -> void:
 	_add_props()
 	_add_markings()
 	_add_south_district()
+	_add_placed_props()
 	_add_vehicles()
 	_add_facades()
 	_collect_glow_materials()
@@ -355,6 +360,8 @@ func _chunk_world() -> void:
 	chunks.adopt(facades)
 	if south != null:
 		chunks.adopt(south)
+	if placed_props != null:
+		chunks.adopt(placed_props)
 	chunks.adopt(_vehicle_pictures)
 	for child in get_children():
 		if child.name == "PropModels":
@@ -364,6 +371,11 @@ func _chunk_world() -> void:
 func _add_south_district() -> void:
 	south = SouthScript.build(_textures)
 	add_child(south)
+
+
+func _add_placed_props() -> void:
+	placed_props = PlacedPropsScript.build()
+	add_child(placed_props)
 
 
 func _add_markings() -> void:

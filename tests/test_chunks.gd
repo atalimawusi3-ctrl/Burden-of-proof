@@ -150,6 +150,7 @@ func test_every_big_batch_sits_in_a_chunk() -> void:
 	for node in city.find_children("Courthouse_*", "MeshInstance3D", true, false):
 		expected += 1
 	expected += city.SouthScript.blocks_in(city.south).size()
+	expected += city.placed_props.get_child_count()
 	check(registered == expected, "every facade, vehicle, prop and block batch is registered (%d of %d)" % [registered, expected])
 	city.free()
 

@@ -14,6 +14,7 @@
     {"t": "gap", "n": 2},
     {"t": "heading", "text": "Props"},
     {"t": "credit", "what": "Judge's gavel", "title": "Judge's Gavel", "by": "Sviatoslav Semenov (svyasem)", "licence": "CC BY 4.0", "where": "sketchfab.com"},
+    {"t": "text", "text": "Hotel marquee and statue, entrance lanterns, records clock, harbor crane, boats and cargo, plaza furniture: generated for the game with three.js"},
     {"t": "gap", "n": 2},
     {"t": "heading", "text": "The Law"},
     {"t": "text", "text": "The Law Book is based on New York law as it stood in the 1940s."},
