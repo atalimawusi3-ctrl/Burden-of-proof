@@ -142,3 +142,23 @@ func test_the_map_is_told_about_the_errand() -> void:
 	check(minimap.errand_site == "Detention", "loading a save with an errand marks it again")
 	minimap.free()
 	_free_env(env)
+
+
+func test_the_minimap_routes_to_a_site_only_on_the_street_map() -> void:
+	const MinimapScript := preload("res://scripts/ui/minimap.gd")
+	const CityScript := preload("res://scripts/world/city.gd")
+	var city := CityScript.new()
+	var player := Node3D.new()
+	var minimap := MinimapScript.new()
+	for n in [city, player, minimap]:
+		tree.root.add_child(n)
+	minimap.connect_to(city, player)
+	check(minimap.route_to("").is_empty(), "no target, no route")
+	check(minimap.route_to("Nowhere").is_empty(), "an unknown site, no route")
+	player.global_position = Vector3(0, 0, 0)
+	if city.sites.has("Diner"):
+		check(minimap.route_to("Diner").size() >= 2, "a route to a known site")
+	player.global_position = Vector3(400, 0, 400)
+	check(minimap.route_to("Diner").is_empty(), "inside an interior there is no street route")
+	for n in [minimap, player, city]:
+		n.free()

@@ -8,6 +8,7 @@ const SITE_COLORS := [
 ]
 const SITE_LABELS := ["Law Office", "Courthouse", "Crime Scene", "Harbor Import Co.", "Rooms to Let", "All-Nite Diner", "City Clerk's Annex", "Pawn & Loan", "Detention Office", "Argent Hotel", "Hall of Records"]
 const WorldLayout := preload("res://scripts/world/world_layout.gd")
+const RoutePlanner := preload("res://scripts/world/route_planner.gd")
 const WORLD_MIN := WorldLayout.BOUNDS_MIN
 const WORLD_MAX := WorldLayout.BOUNDS_MAX
 const MINI_CENTER := Vector2(112.0, 112.0)
@@ -58,6 +59,24 @@ func set_errand(site_id: String, text: String) -> void:
 
 func _process(_delta: float) -> void:
 	queue_redraw()
+
+
+## The street route from the player to a site, as world (x, z) points; empty when there is nothing to
+## route to or the player is not on the street map (inside an interior).
+func route_to(site_id: String) -> PackedVector2Array:
+	if city == null or player == null or site_id.is_empty() or not city.sites.has(site_id):
+		return PackedVector2Array()
+	var here := Vector2(player.global_position.x, player.global_position.z)
+	if here.x < WORLD_MIN.x - 20.0 or here.x > WORLD_MAX.x + 20.0 or here.y < WORLD_MIN.y - 20.0 or here.y > WORLD_MAX.y + 20.0:
+		return PackedVector2Array()
+	var site: Vector3 = city.get_site_position(site_id)
+	return RoutePlanner.route(here, Vector2(site.x, site.z))
+
+
+func _draw_route(points: PackedVector2Array, map_rect: Rect2, circular: bool, color: Color) -> void:
+	var width := (4.0 if circular else 5.0)
+	for i in range(1, points.size()):
+		_draw_map_line(_to_map(points[i - 1], map_rect, circular), _to_map(points[i], map_rect, circular), map_rect, circular, color, width)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
@@ -144,6 +163,9 @@ func _draw_map_contents(map_rect: Rect2, circular: bool) -> void:
 		_draw_map_line(_to_map(Vector2(r, WORLD_MIN.y), map_rect, circular), _to_map(Vector2(r, WORLD_MAX.y), map_rect, circular), map_rect, circular, Color("#8b9695"), width_px)
 	for r in ROADS_Z:
 		_draw_map_line(_to_map(Vector2(WORLD_MIN.x, r), map_rect, circular), _to_map(Vector2(WORLD_MAX.x, r), map_rect, circular), map_rect, circular, Color("#8b9695"), width_px)
+	# Routes sit on the streets: the errand's in white, the story objective's in yellow on top of it.
+	_draw_route(route_to(errand_site), map_rect, circular, Color("#f3f1ea"))
+	_draw_route(route_to(target_site), map_rect, circular, Color("#ffd23f"))
 	if circular:
 		_draw_north_marker(map_rect)
 	_draw_sites(map_rect, circular)

@@ -234,3 +234,8 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 ## Errand marker
 
 - `case_manager.errand_changed(site, text)` fires on taking or delivering an errand and after loading a save; `main.gd` connects it to `minimap.set_errand`. The minimap draws a white ring on the destination (on the rim when it is off the compact map), the errand line under the mission line, and "ERRAND: ..." on the full map. Still: `tools/capture_errand.gd`.
+
+## Map routes
+
+- `scripts/world/route_planner.gd`: street-grid route (Dijkstra over the 9x9 intersections) from a point to a point; streets only, buildings ignored. `minimap.route_to(site)` plus `_draw_route`: white line to the errand destination, yellow line to the story objective (drawn on top), on both the compact and the full map. No route while the player is inside an interior. Tests: `tests/test_route_planner.gd`.
+- Where both routes share a street the yellow one hides the white one. Not done: waypoints set by tapping the map, and a 3D arrow in the world view.
