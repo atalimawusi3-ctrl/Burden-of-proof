@@ -10,7 +10,7 @@ func _init() -> void:
 	await process_frame
 	var m: Node = main.get_node("Cases")
 	m.transitions_enabled = false
-	for scene in ["scene04", "scene03", "scene05"]:
+	for scene in ["scene04", "scene05"]:
 		m.play_scene(scene)
 		for i in 60: await process_frame
 		root.get_texture().get_image().save_png("/tmp/set_%s_a.png" % scene)

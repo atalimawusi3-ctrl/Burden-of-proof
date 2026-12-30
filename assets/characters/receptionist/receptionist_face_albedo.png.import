@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfl0jrgjsujwn"
-path="res://.godot/imported/drex_Wolf3D_Skin_albedo.png-02230c6bacc4eb1f4c3f9c46dcf1b00c.ctex"
+uid="uid://bhvakxpjlicgb"
+path="res://.godot/imported/receptionist_face_albedo.png-93d6df524909dcca453998dd044fa16c.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "8d7085c56dc58f31acf0c4e0a29f7d94"
+"md5": "8c1bf0ce5d68711804380e081ec27fe2"
 }
 
 [deps]
 
-source_file="res://assets/characters/drex/drex_Wolf3D_Skin_albedo.png"
-dest_files=["res://.godot/imported/drex_Wolf3D_Skin_albedo.png-02230c6bacc4eb1f4c3f9c46dcf1b00c.ctex"]
+source_file="res://assets/characters/receptionist/receptionist_face_albedo.png"
+dest_files=["res://.godot/imported/receptionist_face_albedo.png-93d6df524909dcca453998dd044fa16c.ctex"]
 
 [params]
 

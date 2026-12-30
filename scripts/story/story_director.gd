@@ -217,16 +217,16 @@ func _enter_set(kind: String) -> void:
 		var arthur: Node3D = PlayerModelScript.new()
 		_place(arthur, "arthur", true)
 	elif kind == "hotel_corridor":
-		var detective: Node3D = CharacterLibrary.new_figure("officer")
+		var detective: Node3D = CharacterLibrary.new_figure("mercer")
 		_place(detective, "detective", false)
 		detective.setup("officer", 1947, false, true)
 		_actor = detective
 		var arthur: Node3D = PlayerModelScript.new()
 		_place(arthur, "arthur", true)
 	else:
-		var clerk: Node3D = CharacterLibrary.new_figure("")
+		var clerk: Node3D = CharacterLibrary.new_figure("receptionist")
 		_place(clerk, "clerk", false)
-		clerk.setup("reporter", 5, false, true)  # placeholder: a code-built woman until a model is found
+		clerk.setup("reporter", 5, false, true)
 		_actor = clerk
 		var arthur: Node3D = PlayerModelScript.new()
 		_place(arthur, "arthur", true)

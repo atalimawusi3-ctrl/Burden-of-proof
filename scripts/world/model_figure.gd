@@ -20,6 +20,9 @@ var _pitch := 0.0
 var _yaw := 0.0
 var _time := 0.0
 var _dirty := true
+var _anim: AnimationPlayer      ## the model's own clips (Idle, Nod, Speak...), when it has them
+var _procedural := false        ## true while code poses the bones instead of a clip
+var _resume := 0                ## bumps on every gesture so an older one does not end a newer one
 
 
 func setup(figure_kind: String, _seed_value: int, is_seated: bool, is_animated := false) -> void:
@@ -42,8 +45,48 @@ func setup(figure_kind: String, _seed_value: int, is_seated: bool, is_animated :
 	_fit_height(float(info["height"]))
 	if skeleton != null:
 		_find_bones()
+	_anim = _find_anim(model)
+	if _anim != null:
+		_play("Idle")
+	elif skeleton != null:
 		_apply_pose()
+	if seated:
+		model.position.y -= SEATED_DROP
 	set_process(animated)
+
+
+const SEATED_DROP := 0.42   ## a seated model is lowered to chair height; the bench hides the legs
+
+
+func _find_anim(node: Node) -> AnimationPlayer:
+	for found in node.find_children("*", "AnimationPlayer", true, false):
+		if (found as AnimationPlayer).has_animation("Idle"):
+			return found as AnimationPlayer
+	return null
+
+
+func has_clip(clip: String) -> bool:
+	return _anim != null and _anim.has_animation(clip)
+
+
+## Plays one of the model's own clips and returns to Idle afterwards (Idle itself loops).
+func play_clip(clip: String) -> void:
+	if not has_clip(clip):
+		return
+	_procedural = false
+	_play(clip)
+	if clip != "Idle":
+		var token := _resume + 1
+		_resume = token
+		var wait := minf(_anim.get_animation(clip).length, 3.0)
+		get_tree().create_timer(wait).timeout.connect(func():
+			if _resume == token and not _procedural:
+				_play("Idle"))
+
+
+func _play(clip: String) -> void:
+	if _anim != null and _anim.has_animation(clip):
+		_anim.play(clip, 0.15)
 
 
 func _find_skeleton(node: Node) -> Skeleton3D:
@@ -71,13 +114,22 @@ func _fit_height(height: float) -> void:
 
 
 func _find_bones() -> void:
+	# Two rigs are in use: Mixamo-style names (RightArm) and short names (upperArmR).
 	_bones = {
-		"head": _bone("Head", ["HeadTop", "Head_End"]),
-		"r_upper": _bone("RightArm", ["Fore", "Shoulder"]),
-		"r_lower": _bone("RightForeArm", []),
-		"l_upper": _bone("LeftArm", ["Fore", "Shoulder"]),
-		"l_lower": _bone("LeftForeArm", []),
+		"head": _first_bone([["Head", ["HeadTop", "Head_End"]], ["head", []]]),
+		"r_upper": _first_bone([["RightArm", ["Fore", "Shoulder"]], ["upperArmR", []]]),
+		"r_lower": _first_bone([["RightForeArm", []], ["forearmR", []]]),
+		"l_upper": _first_bone([["LeftArm", ["Fore", "Shoulder"]], ["upperArmL", []]]),
+		"l_lower": _first_bone([["LeftForeArm", []], ["forearmL", []]]),
 	}
+
+
+func _first_bone(options: Array) -> int:
+	for option: Array in options:
+		var found := _bone(String(option[0]), option[1])
+		if found >= 0:
+			return found
+	return -1
 
 
 func _bone(needle: String, excluded: Array) -> int:
@@ -97,7 +149,7 @@ func _bone(needle: String, excluded: Array) -> int:
 # ---- posing --------------------------------------------------------------
 
 func _apply_pose() -> void:
-	if skeleton == null or not _dirty:
+	if skeleton == null or not _dirty or (_anim != null and not _procedural):
 		return
 	_dirty = false
 	var hang_r := Vector3(0.12, -1.0, 0.0)
@@ -157,6 +209,8 @@ func _turn_head() -> void:
 
 
 func _process(delta: float) -> void:
+	if _anim != null and not _procedural:
+		return
 	_time += delta
 	# A slow, small turn of the head so animated figures are not frozen.
 	var sway := sin(_time * 1.1) * 0.05
@@ -172,33 +226,69 @@ func _busy() -> bool:
 
 # ---- reactions (same names as CourtFigure) -------------------------------
 
+## Hands the bones to the code for a short move; the clip comes back when it ends.
+func _take_over() -> void:
+	if _anim != null and not _procedural:
+		_procedural = true
+		_anim.stop()
+		_resume += 1
+		_dirty = true
+
+
+func _give_back() -> void:
+	if _anim != null and _procedural:
+		_procedural = false
+		_pitch = 0.0
+		_yaw = 0.0
+		_raise = 0.0
+		_play("Idle")
+
+
 func nod() -> void:
+	if has_clip("Nod"):
+		play_clip("Nod")
+		return
+	_take_over()
 	var t := create_tween()
 	t.tween_method(_set_pitch, 0.0, -0.4, 0.15)
 	t.tween_interval(0.25)
 	t.tween_method(_set_pitch, -0.4, 0.0, 0.2)
+	t.tween_callback(_give_back)
 
 
 func shake() -> void:
+	if has_clip("Head_turn"):
+		play_clip("Head_turn")
+		return
+	_take_over()
 	var t := create_tween()
 	t.tween_method(_set_yaw, 0.0, 0.5, 0.12)
 	t.tween_method(_set_yaw, 0.5, -0.5, 0.2)
 	t.tween_method(_set_yaw, -0.5, 0.0, 0.12)
+	t.tween_callback(_give_back)
 
 
 func gesture() -> void:
+	for clip in ["Speak", "Greet"]:
+		if has_clip(clip):
+			play_clip(clip)
+			return
+	_take_over()
 	var t := create_tween()
 	t.tween_method(_set_raise, 0.0, 1.0, 0.25)
 	t.tween_interval(0.5)
 	t.tween_method(_set_raise, 1.0, 0.0, 0.3)
+	t.tween_callback(_give_back)
 
 
 func bang() -> void:
+	_take_over()
 	var t := create_tween()
 	t.tween_method(_set_raise, 0.0, 1.0, 0.2)
 	t.tween_method(_set_raise, 1.0, 0.6, 0.07)
 	t.tween_method(_set_raise, 0.6, 1.0, 0.1)
 	t.tween_method(_set_raise, 1.0, 0.0, 0.3)
+	t.tween_callback(_give_back)
 
 
 func _set_pitch(value: float) -> void:

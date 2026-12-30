@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://114wuya3io1x"
-path="res://.godot/imported/drex.glb-9e71a3d0a29a0021500ac1652d1bcf88.scn"
+uid="uid://d23fkty8gmv8a"
+path="res://.godot/imported/mercer.glb-89219cfd38e5f9d95de61a3c619a9eaf.scn"
 
 [deps]
 
-source_file="res://assets/characters/drex/drex.glb"
-dest_files=["res://.godot/imported/drex.glb-9e71a3d0a29a0021500ac1652d1bcf88.scn"]
+source_file="res://assets/characters/mercer/mercer.glb"
+dest_files=["res://.godot/imported/mercer.glb-89219cfd38e5f9d95de61a3c619a9eaf.scn"]
 
 [params]
 

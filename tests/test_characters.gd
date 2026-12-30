@@ -50,6 +50,7 @@ func test_arms_hang_down_and_can_be_raised() -> void:
 	for role in ["reed", "elias"]:
 		var figure := _stand(role)
 		var skeleton: Skeleton3D = figure.skeleton
+		figure._take_over()   ## models with their own clips pose by code only during a gesture
 		var hand := _bone_y(figure, "RightHand", true)
 		var shoulder := _bone_y(figure, "RightArm", false)
 		check(hand < shoulder - 0.3, "%s right hand hangs below the shoulder" % role)
@@ -74,9 +75,10 @@ func test_reactions_run_without_errors() -> void:
 ## Height (in figure space) of the first bone whose name contains `needle`.
 func _bone_y(figure: Node3D, needle: String, exact_hand: bool) -> float:
 	var skeleton: Skeleton3D = figure.skeleton
+	var short := {"RightHand": "handR", "RightArm": "upperArmR"}
 	for i in skeleton.get_bone_count():
 		var bone_name := skeleton.get_bone_name(i)
-		if needle in bone_name and not ("Fore" in bone_name and needle == "RightArm") and not (exact_hand and ("Thumb" in bone_name or "Index" in bone_name or "Middle" in bone_name or "Ring" in bone_name or "Pinky" in bone_name)):
+		if bone_name == short.get(needle, "-") or (needle in bone_name and not ("Fore" in bone_name and needle == "RightArm") and not (exact_hand and ("Thumb" in bone_name or "Index" in bone_name or "Middle" in bone_name or "Ring" in bone_name or "Pinky" in bone_name))):
 			var global := skeleton.global_transform * skeleton.get_bone_global_pose(i)
 			return (figure.global_transform.affine_inverse() * global).origin.y
 	return 0.0

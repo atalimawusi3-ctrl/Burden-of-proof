@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bm8plienx3lab"
-path="res://.godot/imported/drex_Wolf3D_Outfit_Bottom_normal.png-a0c31ee36662bebae07bd4898540e00d.ctex"
+uid="uid://b20ttctk6oxvk"
+path="res://.godot/imported/receptionist_face.jpg-477528cb806a565626ef31ee10e60d0a.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2cee349f3f171f4fbcb44bed767aa9c1"
+"md5": "8c1bf0ce5d68711804380e081ec27fe2"
 }
 
 [deps]
 
-source_file="res://assets/characters/drex/drex_Wolf3D_Outfit_Bottom_normal.png"
-dest_files=["res://.godot/imported/drex_Wolf3D_Outfit_Bottom_normal.png-a0c31ee36662bebae07bd4898540e00d.ctex"]
+source_file="res://assets/characters/receptionist/receptionist_face.jpg"
+dest_files=["res://.godot/imported/receptionist_face.jpg-477528cb806a565626ef31ee10e60d0a.ctex"]
 
 [params]
 

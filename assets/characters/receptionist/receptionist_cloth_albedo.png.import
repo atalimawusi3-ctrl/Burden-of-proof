@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://woatq13u1rre"
-path="res://.godot/imported/drex_Wolf3D_Outfit_Footwear_normal.png-405953d6d9afa0e9d47da45c981a08e1.ctex"
+uid="uid://dyima4u6llnhv"
+path="res://.godot/imported/receptionist_cloth_albedo.png-be2bb9a01043294ce34686cdaae202e8.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "2f4fb5625a614fe35605b1dcbe81ed5c"
+"md5": "dbb586b06d8711abba37af208b7681b8"
 }
 
 [deps]
 
-source_file="res://assets/characters/drex/drex_Wolf3D_Outfit_Footwear_normal.png"
-dest_files=["res://.godot/imported/drex_Wolf3D_Outfit_Footwear_normal.png-405953d6d9afa0e9d47da45c981a08e1.ctex"]
+source_file="res://assets/characters/receptionist/receptionist_cloth_albedo.png"
+dest_files=["res://.godot/imported/receptionist_cloth_albedo.png-be2bb9a01043294ce34686cdaae202e8.ctex"]
 
 [params]
 

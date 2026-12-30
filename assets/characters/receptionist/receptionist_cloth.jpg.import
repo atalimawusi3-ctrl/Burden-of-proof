@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxdre7svhbu6a"
-path="res://.godot/imported/drex_Wolf3D_Eye_albedo.png-da6ede1e63ff5ba8229bd690836930b2.ctex"
+uid="uid://cobwcxi5q75cs"
+path="res://.godot/imported/receptionist_cloth.jpg-c6d62d284cb049f9047ecc5e446a059a.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "3d487d16d70506a535e44d37486cefe5"
+"md5": "dbb586b06d8711abba37af208b7681b8"
 }
 
 [deps]
 
-source_file="res://assets/characters/drex/drex_Wolf3D_Eye_albedo.png"
-dest_files=["res://.godot/imported/drex_Wolf3D_Eye_albedo.png-da6ede1e63ff5ba8229bd690836930b2.ctex"]
+source_file="res://assets/characters/receptionist/receptionist_cloth.jpg"
+dest_files=["res://.godot/imported/receptionist_cloth.jpg-c6d62d284cb049f9047ecc5e446a059a.ctex"]
 
 [params]
 

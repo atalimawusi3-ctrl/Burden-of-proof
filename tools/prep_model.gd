@@ -72,6 +72,7 @@ func _initialize() -> void:
 		mesh.surface_set_material(0, mat)
 		(mi as MeshInstance3D).mesh = mesh
 	print("triangles ", before, " -> ", after, " (level ", level, ")")
+	_merge_skinned(scene)
 
 	var out_state := GLTFState.new()
 	var out_doc := GLTFDocument.new()
@@ -172,4 +173,71 @@ func _compact(arrays: Array, indices: PackedInt32Array) -> Array:
 				dest[n * stride + k] = source[used[n] * stride + k]
 		out[slot] = dest
 	out[Mesh.ARRAY_INDEX] = new_indices
+	return out
+
+
+## Joins the skinned meshes of a rig into one mesh with a surface per material, so a character costs
+## one node and as many draw calls as it has materials. Only meshes with the same skeleton and skin are joined.
+func _merge_skinned(scene: Node) -> void:
+	var groups := {}
+	for node in scene.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.skin == null or mi.skeleton == NodePath("") or mi.mesh == null:
+			continue
+		var key := str(mi.get_parent().get_path()) + "|" + str(mi.skeleton)
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(mi)
+	for key in groups:
+		var list: Array = groups[key]
+		if list.size() < 2:
+			continue
+		var by_material := {}
+		var order: Array = []
+		for mi: MeshInstance3D in list:
+			for surface in mi.mesh.get_surface_count():
+				var mat := mi.mesh.surface_get_material(surface)
+				if not by_material.has(mat):
+					by_material[mat] = []
+					order.append(mat)
+				by_material[mat].append(mi.mesh.surface_get_arrays(surface))
+		var merged := ArrayMesh.new()
+		for mat in order:
+			var joined := _join_arrays(by_material[mat])
+			merged.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, joined)
+			merged.surface_set_material(merged.get_surface_count() - 1, mat)
+		var first: MeshInstance3D = list[0]
+		first.mesh = merged
+		first.name = "Body"
+		for i in range(1, list.size()):
+			var extra: Node = list[i]
+			extra.get_parent().remove_child(extra)
+			extra.free()
+		print("merged ", list.size(), " meshes into one with ", order.size(), " surfaces")
+
+
+func _join_arrays(parts: Array) -> Array:
+	var out := []
+	out.resize(Mesh.ARRAY_MAX)
+	var offset := 0
+	for arrays: Array in parts:
+		for slot in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_COLOR,
+				Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+			var source = arrays[slot]
+			if source == null or source.size() == 0:
+				continue
+			if out[slot] == null:
+				out[slot] = source.duplicate()
+			else:
+				out[slot].append_array(source)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var shifted := PackedInt32Array()
+		shifted.resize(indices.size())
+		for i in indices.size():
+			shifted[i] = indices[i] + offset
+		if out[Mesh.ARRAY_INDEX] == null:
+			out[Mesh.ARRAY_INDEX] = shifted
+		else:
+			out[Mesh.ARRAY_INDEX].append_array(shifted)
+		offset += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	return out

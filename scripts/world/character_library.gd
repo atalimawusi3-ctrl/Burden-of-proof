@@ -9,7 +9,10 @@ const ModelFigureScript := preload("res://scripts/world/model_figure.gd")
 
 ## role -> file, height in metres, and the courtroom kind it replaces (if any).
 const ROLES := {
-	"reed": {"file": "res://assets/characters/drex/drex.glb", "height": 1.8, "kind": "prosecutor"},
+	"reed": {"file": "res://assets/characters/reed/reed.glb", "height": 1.82, "kind": "prosecutor"},
+	"whitaker": {"file": "res://assets/characters/whitaker/whitaker.glb", "height": 1.88, "kind": "judge"},
+	"mercer": {"file": "res://assets/characters/mercer/mercer.glb", "height": 1.86, "kind": ""},
+	"receptionist": {"file": "res://assets/characters/receptionist/receptionist.glb", "height": 1.65, "kind": ""},
 	"elias": {"file": "res://assets/characters/gordon/gordon.glb", "height": 1.82, "kind": ""},
 	"sloane": {"file": "res://assets/characters/sloane/sloane_rigged.glb", "height": 1.85, "kind": ""},
 	"officer": {"file": "res://assets/characters/officer/officer_rigged.glb", "height": 1.78, "kind": "bailiff"},

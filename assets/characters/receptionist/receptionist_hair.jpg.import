@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfcpet0m010ii"
-path="res://.godot/imported/drex_Wolf3D_Body_normal.png-3157c29d2a8dc46ca699b980f68e5edb.ctex"
+uid="uid://dykegy0ighqp3"
+path="res://.godot/imported/receptionist_hair.jpg-6f84550a6423b0005baa7e30214c9667.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "fb4332411fcf63d094fbcdb82177b2b4"
+"md5": "cea3891aa99a76f7ae22844eb0f5c865"
 }
 
 [deps]
 
-source_file="res://assets/characters/drex/drex_Wolf3D_Body_normal.png"
-dest_files=["res://.godot/imported/drex_Wolf3D_Body_normal.png-3157c29d2a8dc46ca699b980f68e5edb.ctex"]
+source_file="res://assets/characters/receptionist/receptionist_hair.jpg"
+dest_files=["res://.godot/imported/receptionist_hair.jpg-6f84550a6423b0005baa7e30214c9667.ctex"]
 
 [params]
 

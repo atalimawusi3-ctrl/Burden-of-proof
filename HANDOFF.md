@@ -36,7 +36,7 @@ Clip counts differ from the script for Narrator (14 clips / 21 lines), Reed (9/1
 
 
 ## Character models (added 2026-12-25)
-- `scripts/world/character_library.gd`: role -> model file. Roles: reed (Drex, courtroom prosecutor), elias (Gordon, office cutscene), sloane (boss mafia, not placed in a scene yet), officer (police, replaces the courtroom bailiff). Missing files fall back to the code-built CourtFigure. `model_figure.gd` poses bones (arms down, nod, shake, gesture). Credits list is in the library (CREDITS), no credits screen yet.
+- `scripts/world/character_library.gd`: role -> model file. Roles: reed (Thomas Reed, courtroom prosecutor; replaced Drex), whitaker (judge), mercer (hotel corridor scene), receptionist (Argent lobby scene), elias (Gordon, office cutscene), sloane (boss mafia, not placed in a scene yet), officer (police, replaces the courtroom bailiff). Missing files fall back to the code-built CourtFigure. `model_figure.gd` poses bones (arms down, nod, shake, gesture). Credits list is in the library (CREDITS), no credits screen yet.
 - Tools: `tools/prep_model.gd` (decimate + shrink textures), `tools/rig_arms.gd` (gives a T-posed static model a 9-bone skeleton), `tools/capture_cast.gd`, `tools/capture_court_cast.gd`.
 - Real gavel prop on the bench (`assets/props/gavel.glb`), taps on bang.
 - KNOWN BUG: `officer_rigged.glb` stretches badly when the arm is raised or the head nods (neck and sleeve stretch); neutral pose is fine, and Sloane's rig works. Cause not found (bone rests and skin look the same as Sloane's). The bailiff is static so it is not visible in the game yet.
@@ -45,7 +45,7 @@ Clip counts differ from the script for Narrator (14 clips / 21 lines), Reed (9/1
 
 ## Story sets and credits (added 2026-12-26)
 - `scripts/world/story_set.gd`: small built interiors (hotel_lobby for scene04, unknown_office for scene08), hidden until their scene plays; the director builds them on first use (`SET_FOR`, `SET_ORIGINS`) and `cases.enter_stage_set()/leave_stage_set()` hide and restore the street. Sloane (real model) stands in his office; the Second Voice is a code-built placeholder. The hotel receptionist is a code-built placeholder woman (CourtFigure "reporter"). Finch uses the courtroom clerk figure (new "clerk" courtroom shot).
-- Credits: `scripts/ui/credits_screen.gd` + `data/story/credits.json` (edit this file to add names, voice actors, new model credits; a test fails if a model in the character library has no credit). `cases.play_credits()` rolls them; a chapter file can set `"credits_after": "<scene id>"` and the credits roll after that scene ends. No chapter sets it yet (only Chapter One exists). Drex is CC-BY-NC: remove or replace him before any monetisation.
+- Credits: `scripts/ui/credits_screen.gd` + `data/story/credits.json` (edit this file to add names, voice actors, new model credits; a test fails if a model in the character library has no credit). `cases.play_credits()` rolls them; a chapter file can set `"credits_after": "<scene id>"` and the credits roll after that scene ends. No chapter sets it yet (only Chapter One exists). Drex (CC-BY-NC) is gone; Reed, Whitaker, Mercer and the receptionist were generated for the game with three.js, credited by a text line.
 - Tools: `tools/capture_sets.gd`, `tools/capture_credits.gd`. Tests: 162 pass.
 
 ## City visual overhaul (Dec 26)
@@ -222,3 +222,11 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Case manager: `errand`, `errands_done`, `_errand_prompt()`, `open_errand()`, `errand_summary()`. Saved as `errand` and `errands_done`; an unknown errand id in a save is dropped.
 - Known gap: the carried errand only shows in the pickup toast; no HUD line or minimap marker yet (`errand_summary()` is ready for one).
 - Tests: `tests/test_errands.gd`. The old "diner has no case features" test now uses the crime scene.
+
+## Rigged cast: Whitaker, Reed, Mercer, receptionist
+
+- Models in `assets/characters/{whitaker,reed,mercer,receptionist}/`, slimmed with `tools/prep_model.gd` (now also merges each rig into one mesh with a surface per material): 6-11k triangles each, one node. Originals are the uploads (not in the repo).
+- `model_figure.gd` plays the model's own clips (Idle always; Nod, Head_turn, Speak, Greet when present). Models without a clip for a reaction get the old code-posed nod/shake/gesture/bang, which takes the bones over for a moment and then returns to Idle. Rigs with short bone names (`upperArmR`) and Mixamo names are both handled.
+- A seated figure (the judge) is lowered 0.42 m to chair height; the bench hides the legs.
+- Unused clips: `Walk`, `Read_documents` (judge), `Offer_keys` (receptionist). Whitaker's `Speak` is used for gestures.
+- Stills: `tools/capture_new_cast.gd`, `tools/capture_sets.gd`, `tools/capture_courtroom.gd`.

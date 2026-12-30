@@ -16,7 +16,7 @@ func test_every_credit_line_is_complete() -> void:
 
 func test_every_model_in_the_library_is_credited() -> void:
 	var text := JSON.stringify(CreditsScript.load_data())
-	var needles := {"reed": "DREX", "elias": "Gordon", "sloane": "Boss Mafia", "officer": "Police Officer"}
+	var needles := {"reed": "Thomas Reed", "whitaker": "Judge Whitaker", "mercer": "Frank Mercer", "receptionist": "hotel receptionist", "elias": "Gordon", "sloane": "Boss Mafia", "officer": "Police Officer"}
 	for role in Library.ROLES:
 		check(needles.has(role), "%s has a credit check in this test (add one when adding a role)" % role)
 		if needles.has(role):
