@@ -32,6 +32,7 @@ var _has_idle := false
 var _gait := "idle"
 var _jumping := false
 var _jump_started_ms := 0
+var _body_material: StandardMaterial3D  ## the suit and skin material, tinted by the wardrobe
 
 
 func _ready() -> void:
@@ -160,12 +161,19 @@ func _make_once(source: Animation) -> Animation:
 ## applies its own 1024 px copies instead, which are small enough for low-end phones.
 func _apply_materials(model: Node) -> void:
 	var body := _make_material(ALBEDO_FILE, NORMAL_FILE, false)
+	_body_material = body
 	var hair := _make_material(HAIR_FILE, "", true)
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mesh_node := node as MeshInstance3D
 		var is_hair := "Hair" in mesh_node.name or "Eyelash" in mesh_node.name
 		for surface in mesh_node.mesh.get_surface_count():
 			mesh_node.set_surface_override_material(surface, hair if is_hair else body)
+
+
+## The wardrobe tints the suit. White leaves the original look.
+func set_tint(color: Color) -> void:
+	if _body_material != null:
+		_body_material.albedo_color = color
 
 
 func _make_material(albedo_file: String, normal_file: String, cutout: bool) -> StandardMaterial3D:

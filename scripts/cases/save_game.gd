@@ -6,6 +6,8 @@ extends RefCounted
 const VERSION := 1
 const MAX_COORD := 1000.0
 const MAX_LEDGER := 100
+const MAX_RECORDS := 200
+const MAX_OUTFITS := 20
 
 static var base_dir := "user://saves"
 
@@ -88,6 +90,22 @@ static func validate(d: Dictionary) -> String:
 				return "bad ledger entry"
 			if entry["result"] != "won" and entry["result"] != "lost":
 				return "bad ledger result"
+	var records = d.get("records_done")
+	if records != null:
+		if not (records is Array) or records.size() > MAX_RECORDS:
+			return "bad records list"
+		for id in records:
+			if not (id is String):
+				return "bad records entry"
+	var owned = d.get("outfits_owned")
+	if owned != null:
+		if not (owned is Array) or owned.size() > MAX_OUTFITS:
+			return "bad outfit list"
+		for id in owned:
+			if not (id is String):
+				return "bad outfit entry"
+	if d.get("outfit") != null and not (d.get("outfit") is String):
+		return "bad outfit"
 	var p = d.get("player")
 	if p != null:
 		if not (p is Dictionary):

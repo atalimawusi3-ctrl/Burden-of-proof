@@ -1,12 +1,12 @@
 extends Control
 ## GTA-style circular street minimap with an M-key expanded district map.
 
-const SITE_ORDER := ["Office", "Courthouse", "CrimeScene", "SyndicateFront", "WitnessHome", "Diner", "Records", "PawnShop", "Detention", "ArgentHotel"]
+const SITE_ORDER := ["Office", "Courthouse", "CrimeScene", "SyndicateFront", "WitnessHome", "Diner", "Records", "PawnShop", "Detention", "ArgentHotel", "HallRecords"]
 const SITE_COLORS := [
 	Color("#e9c46a"), Color("#f4a261"), Color("#e76f51"), Color("#c77dff"),
-	Color("#90be6d"), Color("#48cae4"), Color("#f28482"), Color("#adb5bd"), Color("#ff9f1c"), Color("#2ec4b6")
+	Color("#90be6d"), Color("#48cae4"), Color("#f28482"), Color("#adb5bd"), Color("#ff9f1c"), Color("#2ec4b6"), Color("#ffd166")
 ]
-const SITE_LABELS := ["Law Office", "Courthouse", "Crime Scene", "Harbor Import Co.", "Rooms to Let", "All-Nite Diner", "City Clerk's Annex", "Pawn & Loan", "Detention Office", "Argent Hotel"]
+const SITE_LABELS := ["Law Office", "Courthouse", "Crime Scene", "Harbor Import Co.", "Rooms to Let", "All-Nite Diner", "City Clerk's Annex", "Pawn & Loan", "Detention Office", "Argent Hotel", "Hall of Records"]
 const WorldLayout := preload("res://scripts/world/world_layout.gd")
 const WORLD_MIN := WorldLayout.BOUNDS_MIN
 const WORLD_MAX := WorldLayout.BOUNDS_MAX

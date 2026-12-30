@@ -1,0 +1,101 @@
+{
+	"sites": {
+		"Records": {"name": "City Clerk's Annex", "opens": 8.5, "closes": 17.0, "minutes_per_pick": 15, "kind": "Quick lookup"},
+		"HallRecords": {"name": "Hall of Records", "opens": 9.0, "closes": 16.0, "minutes_per_pick": 40, "kind": "Research"}
+	},
+	"jobs": [
+		{
+			"id": "annex_deed_01", "site": "Records", "title": "A missing deed",
+			"brief": "Mrs. Dolan swears her late husband sold the house at 14 Mercer Lane in 1938. A buyer is now disputing it. She needs the paper that proves who owned the house that year.",
+			"steps": [
+				{"question": "Which record settles who owned 14 Mercer Lane in 1938?", "options": ["Marriage register, 1931", "Deed book, 1938", "Hack licence register"], "answer": 1,
+				 "found": "The deed shows Ambrose Dolan selling to a Harlan Pike on 9 May 1938, properly witnessed and stamped."}
+			],
+			"reward": {"money": 15, "reputation": 0}
+		},
+		{
+			"id": "annex_licence_01", "site": "Records", "title": "A cabbie's licence",
+			"brief": "A cab company needs proof that its driver, Leo Brandt, held a valid hack licence on 3 March 1947 before an insurer will pay out.",
+			"steps": [
+				{"question": "Where is a driver's licence kept on record?", "options": ["Voter rolls", "Probate docket", "Hack licence register"], "answer": 2,
+				 "found": "Brandt's licence was issued in January 1947 and ran through December. He was covered on the day."}
+			],
+			"reward": {"money": 15, "reputation": 0}
+		},
+		{
+			"id": "annex_marriage_01", "site": "Records", "title": "Proof of marriage",
+			"brief": "A client's sister is applying for a widow's pension and needs her marriage record from June 1942.",
+			"steps": [
+				{"question": "Which register will hold a June 1942 marriage?", "options": ["Marriage register, 1942", "Tax roll, 1946", "Deed book, 1942"], "answer": 0,
+				 "found": "The entry is there, signed by the clerk and both witnesses. A certified copy is yours for a dime."}
+			],
+			"reward": {"money": 18, "reputation": 0}
+		},
+		{
+			"id": "annex_probate_01", "site": "Records", "title": "The Hartley estate",
+			"brief": "Two cousins argue over who was named to settle old Mr. Hartley's estate. Whoever was named executor holds the keys to the house.",
+			"steps": [
+				{"question": "Where is an executor named in the public record?", "options": ["Birth register", "Probate docket", "Hack licence register"], "answer": 1,
+				 "found": "The will names his niece, Edith Hartley-Cole, as executor. The cousins are out of luck."}
+			],
+			"reward": {"money": 20, "reputation": 1}
+		},
+		{
+			"id": "annex_tax_01", "site": "Records", "title": "Foundry taxes",
+			"brief": "A supplier will not extend credit to the Pike Foundry until it knows whether the foundry paid its 1946 city taxes.",
+			"steps": [
+				{"question": "Which record shows whether a business paid its city taxes?", "options": ["Deed book", "Tax roll, 1946", "Marriage register"], "answer": 1,
+				 "found": "Paid in full in October 1946. A small stamp in the margin says so."}
+			],
+			"reward": {"money": 18, "reputation": 0}
+		},
+		{
+			"id": "annex_birth_01", "site": "Records", "title": "A birth certificate",
+			"brief": "A boy cannot start school without a birth certificate, and his mother lost hers in the move. He was born on the East Side in 1941.",
+			"steps": [
+				{"question": "Which register holds a birth from 1941?", "options": ["Voter rolls", "Tax roll, 1946", "Birth register, 1941"], "answer": 2,
+				 "found": "There he is, entered by a midwife and countersigned by the registrar. The clerk stamps a copy."}
+			],
+			"reward": {"money": 15, "reputation": 1}
+		},
+		{
+			"id": "hall_harbor_01", "site": "HallRecords", "title": "Who owns Harbor Import Co.?",
+			"brief": "The firm on the quay ships crates for half the harbor, and nobody will say who is behind it. Trace the owner through three records.",
+			"steps": [
+				{"question": "Which index lists businesses by their registered name?", "options": ["Voter rolls", "Corporation index", "Birth register"], "answer": 1,
+				 "found": "Harbor Import Co. was incorporated in 1944. The incorporator is J. Stroud, a name that appears nowhere else."},
+				{"question": "Which record lists the property a man like J. Stroud has bought?", "options": ["Deed index, by buyer", "Hack licence register", "Marriage register"], "answer": 0,
+				 "found": "Stroud bought one warehouse on Pier 9, paid for through a trust."},
+				{"question": "Who is named as the trustee of the trust that paid for the warehouse?", "options": ["Stroud himself", "A bank clerk with no other filings", "Victor Lang, attorney for the trust"], "answer": 2,
+				 "found": "Victor Lang signs for the trust. That is a lawyer the harbor knows well, and he is not working for himself."}
+			],
+			"reward": {"money": 70, "reputation": 2}
+		},
+		{
+			"id": "hall_fire_01", "site": "HallRecords", "title": "The Calloway fire",
+			"brief": "A tenement burned and the owner is claiming insurance. Check whether the building met the rules before the fire.",
+			"steps": [
+				{"question": "Which record shows what repairs a building was permitted?", "options": ["Building permit file", "Voter rolls", "Probate docket"], "answer": 0,
+				 "found": "No permit was filed for the rear stairs, which the owner claimed he had rebuilt."},
+				{"question": "Which record shows what the fire marshal found on his last inspection?", "options": ["Tax roll", "Inspection log", "Birth register"], "answer": 1,
+				 "found": "The marshal noted a blocked fire escape in May. A reinspection was ordered and never logged."},
+				{"question": "Who stood to gain by the claim, according to the insurance filing on record?", "options": ["The owner's sister, named beneficiary", "The tenants' association", "The city"], "answer": 0,
+				 "found": "The owner's sister is named beneficiary and also holds the building's mortgage. That is a motive."}
+			],
+			"reward": {"money": 80, "reputation": 2}
+		},
+		{
+			"id": "hall_witness_01", "site": "HallRecords", "title": "A witness who moved",
+			"brief": "A witness to a harbor fight has left her address, and the trial date is near. Find where she went.",
+			"steps": [
+				{"question": "Which record lists where a person lived year by year?", "options": ["City directory", "Deed book", "Hack licence register"], "answer": 0,
+				 "found": "Nora Kessler lived on Delancey Street through 1946. The 1947 directory shows her gone."},
+				{"question": "Which record would show a forwarding address or a new registration?", "options": ["Marriage register", "Voter rolls", "Corporation index"], "answer": 1,
+				 "found": "She re-registered to vote in a ward two districts north, at a rooming house."},
+				{"question": "What does the rooming house's licence on file give you?", "options": ["The landlord's name and a street address", "A map of the neighbourhood", "Nothing of use"], "answer": 0,
+				 "found": "The licence names a landlady, Mrs. Ruth Abel, and the street address. You can serve the witness there."}
+			],
+			"reward": {"money": 90, "reputation": 2}
+		}
+	]
+}

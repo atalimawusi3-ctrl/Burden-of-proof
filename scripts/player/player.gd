@@ -148,6 +148,12 @@ func _step_up(delta: float) -> void:
 	global_position.y += STEP_HEIGHT
 
 
+## Changes the suit colour (the wardrobe). A plain capsule (tests) ignores it.
+func set_outfit_tint(color: Color) -> void:
+	if _model != null and _model.has_method("set_tint"):
+		_model.set_tint(color)
+
+
 ## Gets into a car: the character is hidden and no longer collides; the camera swings out behind the car.
 func enter_vehicle(car: Node3D) -> void:
 	vehicle = car

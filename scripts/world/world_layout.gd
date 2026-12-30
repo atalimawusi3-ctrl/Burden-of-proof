@@ -38,6 +38,7 @@ const PLAZA := Rect2(122.0, 106.0, 120.0, 56.0)
 const NEW_SITES := {
 	"Detention": Vector3(160.0, 0.15, -67.5),    ## the Detention Office, entrance on its north side
 	"ArgentHotel": Vector3(107.5, 0.15, 0.0),   ## the Argent Hotel, entrance on its west side
+	"HallRecords": Vector3(106.5, 0.15, 80.0),  ## the Hall of Records, entrance on its west side (records research)
 }
 ## The water begins past the quay at the south edge.
 const QUAY_EDGE := -226.0

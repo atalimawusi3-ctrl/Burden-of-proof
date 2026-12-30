@@ -24,9 +24,16 @@ const DialogueBoxScript := preload("res://scripts/ui/dialogue_box.gd")
 const CreditsScreenScript := preload("res://scripts/ui/credits_screen.gd")
 const StoryDataScript := preload("res://scripts/story/story_data.gd")
 const GameDataScript := preload("res://scripts/cases/game_data.gd")
+const RecordsJobsScript := preload("res://scripts/cases/records_jobs.gd")
+const RecordsScreenScript := preload("res://scripts/ui/records_screen.gd")
+const HomeScreenScript := preload("res://scripts/ui/home_screen.gd")
+const OutfitsScript := preload("res://scripts/cases/outfits.gd")
 
 const OFFICE_SITE := "Office"
 const COURT_SITE := "Courthouse"
+const HOME_SITE := "WitnessHome"   ## shown as "Rooms to Let": the lawyer's own room
+const HOME_NEAR_DISTANCE := 40.0
+const REST_UNTIL_HOUR := 7.0
 const AUTOSAVE_SLOT := "auto"
 const MANUAL_SLOTS := ["slot1", "slot2", "slot3"]
 ## A tap that closes a screen or ends a walk through a door must not immediately trigger again.
@@ -45,6 +52,8 @@ var city: Node   ## needs site_entered / site_exited signals
 var layer: CanvasLayer
 var player: Node3D           ## its position and facing are saved and restored
 var office: Node3D           ## the law office interior (hotspot signals, spawn point)
+var home: Node3D             ## the Rooms to Let interior (optional; same hotspot signals)
+var home_exit := Vector3.ZERO   ## where you stand when you walk out of the room
 var courtroom: Node3D
 var director: Node  ## stages story scenes in the world (null in tests)        ## the 3D courtroom (optional; without it the trial is just the screen)
 var rain: Node               ## switched off indoors (needs an `emitting` property)
@@ -66,6 +75,10 @@ var closed_cases: Array = []   ## the ledger: {seed, crime, result}
 var active_site := ""
 var active_hotspot := ""
 var inside_office := false
+var inside_home := false
+var records_done: Array = []       ## ids of the records jobs finished
+var outfit := "charcoal"           ## the suit being worn
+var outfits_owned: Array = []      ## bought suits (the first one is always owned)
 var last_toast := ""
 var autosave_count := 0
 
@@ -95,6 +108,9 @@ func _ready() -> void:
 	if office != null:
 		office.hotspot_entered.connect(_on_hotspot_entered)
 		office.hotspot_exited.connect(_on_hotspot_exited)
+	if home != null:
+		home.hotspot_entered.connect(_on_hotspot_entered)
+		home.hotspot_exited.connect(_on_hotspot_exited)
 	if layer != null:
 		_prompt = InteractPromptScript.new()
 		layer.add_child(_prompt)
@@ -140,8 +156,25 @@ func prompt_info() -> Dictionary:
 			"shelf":
 				return _info("Read the law book")
 		return {}
+	if inside_home:
+		match active_hotspot:
+			"door":
+				return _info("Leave your room")
+			"bed":
+				return _info("Use the bed", "Rest until morning or save your game")
+			"wardrobe":
+				return _info("Open the wardrobe", "Change your suit")
+		return {}
 	if active_site == OFFICE_SITE:
 		return _info("Enter the law office")
+	if active_site == HOME_SITE and home != null:
+		return _info("Enter your room")
+	if RecordsJobsScript.is_records_site(active_site):
+		var site_info := RecordsJobsScript.site_info(active_site)
+		var why := records_closed_reason(active_site)
+		if why != "":
+			return _info(String(site_info["name"]), why, false)
+		return _info("Take a records request", String(RecordsJobsScript.next_job(active_site, records_done)["title"]))
 	if active_site == COURT_SITE:
 		if not has_case():
 			return _info("Enter court", "No case on the docket. Take one at your office.", false)
@@ -223,6 +256,140 @@ func _set_interior(inside: bool) -> void:
 		else:
 			office_left.emit()
 	_update_hint()
+
+
+# ---- the lawyer's room (Rooms to Let) -----------------------------------
+
+func enter_home() -> void:
+	if home == null or player == null:
+		return
+	_transition(func():
+		_place_player(home.spawn_position(), home.spawn_yaw())
+		_set_home_interior(true))
+
+
+func exit_home() -> void:
+	_transition(func():
+		_place_player(home_exit, 0.0)
+		_set_home_interior(false))
+
+
+func _set_home_interior(inside: bool) -> void:
+	inside_home = inside
+	active_hotspot = ""
+	active_site = ""
+	if rain != null:
+		if "indoors" in rain:
+			rain.indoors = inside
+		rain.emitting = not inside
+	if atmosphere != null:
+		atmosphere.set_interior(inside)
+	_update_hint()
+
+
+func _home_state() -> Dictionary:
+	var rows: Array = []
+	for slot in [AUTOSAVE_SLOT] + MANUAL_SLOTS:
+		var result: Dictionary = SaveGameScript.read_slot(slot)
+		rows.append({
+			"slot": slot, "label": slot_label(slot), "status": result["status"],
+			"summary": SaveGameScript.describe(result["data"]) if result["status"] == "ok" else "",
+			"can_save": slot != AUTOSAVE_SLOT,
+		})
+	return {
+		"money": money, "outfit": outfit, "owned": outfits_owned, "saves": rows,
+		"hour_text": RecordsJobsScript.hour_text(clock.hour) if clock != null else "",
+	}
+
+
+func open_bed() -> void:
+	var screen: Control = HomeScreenScript.new()
+	screen.configure("bed", _home_state())
+	screen.rest_requested.connect(rest_until_morning)
+	screen.save_requested.connect(func(slot: String):
+		save_slot(slot)
+		screen.refresh(_home_state()))
+	screen.closed.connect(close_overlay)
+	_open_overlay(screen, false)
+
+
+func open_wardrobe() -> void:
+	var screen: Control = HomeScreenScript.new()
+	screen.configure("wardrobe", _home_state())
+	screen.outfit_requested.connect(func(outfit_id: String):
+		choose_outfit(outfit_id)
+		screen.refresh(_home_state()))
+	screen.closed.connect(close_overlay)
+	_open_overlay(screen, false)
+
+
+## Sleeps until REST_UNTIL_HOUR. Saves, because the room is the save point.
+func rest_until_morning() -> void:
+	if clock != null:
+		clock.set_hour(REST_UNTIL_HOUR)
+	close_overlay()
+	show_toast("You sleep until %s." % RecordsJobsScript.hour_text(REST_UNTIL_HOUR))
+	case_changed.emit()
+
+
+## Wears an owned suit, or buys it first when there is enough money. Returns true when it is now worn.
+func choose_outfit(outfit_id: String) -> bool:
+	var found: Dictionary = OutfitsScript.find(outfit_id)
+	if found.is_empty():
+		return false
+	var price := int(found["price"])
+	if price > 0 and not outfits_owned.has(outfit_id):
+		if money < price:
+			show_toast("You cannot afford that suit.")
+			return false
+		money -= price
+		outfits_owned.append(outfit_id)
+	outfit = outfit_id
+	_apply_outfit()
+	case_changed.emit()
+	return true
+
+
+func _apply_outfit() -> void:
+	if player != null and player.has_method("set_outfit_tint"):
+		player.set_outfit_tint(OutfitsScript.tint_for(outfit))
+
+
+# ---- records research ----------------------------------------------------
+
+## "" when the office will take the player now, otherwise why not.
+func records_closed_reason(site_id: String) -> String:
+	if clock != null and not RecordsJobsScript.is_open(site_id, clock.hour):
+		return RecordsJobsScript.closed_text(site_id)
+	if RecordsJobsScript.next_job(site_id, records_done).is_empty():
+		return "No requests today."
+	return ""
+
+
+func open_records(site_id: String) -> void:
+	var why := records_closed_reason(site_id)
+	if why != "":
+		show_toast(why)
+		return
+	var screen: Control = RecordsScreenScript.new()
+	screen.configure(site_id, RecordsJobsScript.next_job(site_id, records_done))
+	screen.finished.connect(_on_records_finished)
+	_open_overlay(screen, false)
+
+
+func _on_records_finished(result: Dictionary) -> void:
+	close_overlay()
+	if clock != null and int(result["minutes"]) > 0:
+		clock.set_hour(clock.hour + float(result["minutes"]) / 60.0)
+	if bool(result["completed"]):
+		money += int(result["money"])
+		reputation += int(result["reputation"])
+		if not records_done.has(result["job_id"]):
+			records_done.append(String(result["job_id"]))
+		show_toast("Records job done: $%d" % int(result["money"]) + (" and +%d reputation." % int(result["reputation"]) if int(result["reputation"]) > 0 else "."))
+	else:
+		show_toast("You left the records unfinished.")
+	case_changed.emit()
 
 
 func _place_player(pos: Vector3, yaw: float) -> void:
@@ -643,6 +810,9 @@ func make_snapshot() -> Dictionary:
 		"money": money,
 		"ledger": closed_cases.duplicate(true),
 		"case": null,
+		"records_done": records_done.duplicate(),
+		"outfit": outfit,
+		"outfits_owned": outfits_owned.duplicate(),
 	}
 	if has_case():
 		snap["case"] = {
@@ -706,6 +876,17 @@ func _apply_snapshot(data: Dictionary) -> String:
 		clock.set_state(data["world"])
 	reputation = int(data["reputation"])
 	money = int(data["money"])
+	records_done = []
+	for id in data.get("records_done", []):
+		records_done.append(String(id))
+	outfits_owned = []
+	for id in data.get("outfits_owned", []):
+		if OutfitsScript.is_known(String(id)):
+			outfits_owned.append(String(id))
+	outfit = String(data.get("outfit", OutfitsScript.DEFAULT_ID))
+	if not OutfitsScript.is_known(outfit):
+		outfit = OutfitsScript.DEFAULT_ID
+	_apply_outfit()
 	closed_cases = []
 	for entry in data.get("ledger", []):
 		closed_cases.append({"seed": String(entry["seed"]), "crime": String(entry["crime"]), "result": String(entry["result"])})
@@ -731,6 +912,10 @@ func _apply_snapshot(data: Dictionary) -> String:
 		_place_player(Vector3(float(p["x"]), float(p["y"]), float(p["z"])), float(p["yaw"]))
 	if player != null and office != null:
 		_set_interior(player.position.distance_to(office.position) < OFFICE_NEAR_DISTANCE)
+	if player != null and home != null:
+		var near_home := player.position.distance_to(home.position) < HOME_NEAR_DISTANCE
+		if near_home or inside_home:
+			_set_home_interior(near_home)
 	case_changed.emit()
 	return note
 
@@ -766,8 +951,19 @@ func _on_interact() -> void:
 			open_case_book()
 		elif active_hotspot == "shelf":
 			open_law_book()
+	elif inside_home:
+		if active_hotspot == "door":
+			exit_home()
+		elif active_hotspot == "bed":
+			open_bed()
+		elif active_hotspot == "wardrobe":
+			open_wardrobe()
 	elif active_site == OFFICE_SITE:
 		enter_office()
+	elif active_site == HOME_SITE and home != null:
+		enter_home()
+	elif RecordsJobsScript.is_records_site(active_site):
+		open_records(active_site)
 	elif active_site == COURT_SITE:
 		enter_court()
 

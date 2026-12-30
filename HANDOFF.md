@@ -206,3 +206,12 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Per-cell triangle budget is 60000 (a test checks it). Heaviest: statue 9.8k, stacked barrels 8.3k, bench and planter about 5.5k each.
 - Tools: `tools/view_props.gd` renders a contact sheet of every model (/tmp/props_sheet.png); `tools/capture_props.gd` takes in-game stills (/tmp/props_*.png). Note the capture window is 1280x720 whatever `root.size` says.
 - Not done: the plaza is still sparse; the hotel entrance lanterns were left out (the pavement there is only 2.5 m); the lantern models glow by emissive material only, not by real lights, and are not in the `night_lights` group; the crane's grey-blue colour is close to the sky colour at distance.
+
+## Rooms to Let (home) and records research
+
+- **Home room**: `scripts/world/home_room.gd`, built at `HOME_ORIGIN (-400,0,400)`. Hotspots: door, bed (rest until 07:00 + save to slot1-3), wardrobe (wear or buy suits). Enter from the `WitnessHome` site. Exit spawns at the site position, yaw 0 (untested on foot).
+- **Outfits**: `scripts/cases/outfits.gd` (charcoal $0, brown tweed $40, grey flannel $40, blue serge $60). Caveat: the tint multiplies the whole body albedo, so skin is tinted too. Needs a proper suit material later.
+- **Records research**: `data/sidequests/records.json` + `records_jobs.gd` + `records_screen.gd`. City Clerk's Annex (8:30-17:00, 15 min/pick, $15-20) and the new Hall of Records site (9:00-16:00, 40 min/pick, $70-90, 3 steps). Wrong picks cut pay by 25% each (min 25%); reputation only for a clean run.
+- **New site** `HallRecords` at (106.5, 0.15, 80); minimap legend now has 11 rows.
+- **Saves**: optional `records_done`, `outfit`, `outfits_owned`, validated in `save_game.gd`.
+- Tests: `tests/test_records.gd`, `tests/test_home.gd`. Stills: `tools/capture_home.gd`.

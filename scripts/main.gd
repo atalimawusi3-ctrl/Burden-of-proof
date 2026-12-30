@@ -14,6 +14,7 @@ const SiteHudScript := preload("res://scripts/ui/site_hud.gd")
 const MinimapScript := preload("res://scripts/ui/minimap.gd")
 const CaseManagerScript := preload("res://scripts/cases/case_manager.gd")
 const LawOfficeScript := preload("res://scripts/world/law_office.gd")
+const HomeRoomScript := preload("res://scripts/world/home_room.gd")
 const CourtroomScript := preload("res://scripts/world/courtroom.gd")
 const StoryDirectorScript := preload("res://scripts/story/story_director.gd")
 const StoryMissionsScript := preload("res://scripts/story/story_missions.gd")
@@ -25,6 +26,8 @@ const START_SITE := "Office"
 const START_OFFSET := Vector3(0.0, 0.5, -6.0)
 ## The courtroom is built far from the street and the office, like the office is.
 const COURTROOM_ORIGIN := Vector3(0, 0, 800)
+## Rooms to Let is built far from everything, like the office.
+const HOME_ORIGIN := Vector3(-400.0, 0.0, 400.0)
 
 ## The office interior sits far outside the district so nothing from the street shows in it.
 const OFFICE_ORIGIN := Vector3(400.0, 0.0, 400.0)
@@ -51,6 +54,11 @@ func _ready() -> void:
 	office.name = "LawOffice"
 	office.position = OFFICE_ORIGIN
 	add_child(office)
+
+	var home := HomeRoomScript.new()
+	home.name = "HomeRoom"
+	home.position = HOME_ORIGIN
+	add_child(home)
 
 	var player := PlayerScript.new()
 	player.name = "Player"
@@ -95,6 +103,8 @@ func _ready() -> void:
 	cases.layer = layer
 	cases.player = player
 	cases.office = office
+	cases.home = home
+	cases.home_exit = city.get_site_position("WitnessHome") + Vector3(0.0, 0.5, 0.0)
 	cases.courtroom = courtroom
 	cases.rain = rain
 	cases.atmosphere = atmosphere

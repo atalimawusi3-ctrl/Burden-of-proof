@@ -32,6 +32,7 @@ const SITE_NAMES := {
 	"PawnShop": "Pawn and Loan",
 	"Detention": "County Detention Office",
 	"ArgentHotel": "Argent Hotel",
+	"HallRecords": "Hall of Records",
 }
 
 ## Playable area, slightly inside the model's ground so nobody walks off the edge.
