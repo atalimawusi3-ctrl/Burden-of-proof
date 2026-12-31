@@ -1,5 +1,5 @@
 extends Node3D
-## Sky, sunlight and moonlight, ambient light and fog, driven by the WorldClock.
+## Sky (a gradient with noise-texture clouds), sunlight and moonlight, ambient light and fog, driven by the WorldClock.
 ## Clouds and rain dim and grey the whole scene and pull the fog in.
 ## No real-time shadows, to keep it light enough for low-end phones.
 
@@ -10,6 +10,11 @@ const FOG_END_STORM := 150.0
 const OVERCAST_LIGHT_LOSS := 0.65  ## how much direct light a full cloud cover takes away
 const STORM_DARKENING := 0.25  ## extra dimming of colours in heavy rain
 
+const SKY_SHADER := "res://assets/shaders/sky_clouds.gdshader"
+const NOISE_SIZE := 256     ## one small tiling noise texture makes every cloud
+const CLEAR_COVERAGE := 0.18   ## a few clouds even on a clear day
+const WIND_SPEED := Vector2(0.004, 0.0015)
+
 var clock: Node  ## the WorldClock; without one the scene stays at a fixed midday
 var city: Node  ## gets the night amount so lamps and windows can light up
 
@@ -19,12 +24,14 @@ const INTERIOR_AMBIENT_ENERGY := 0.8
 
 var indoors := false
 var environment: Environment
-var sky_material: ProceduralSkyMaterial
+var sky_material: ShaderMaterial
 var light: DirectionalLight3D
 
 
 func _ready() -> void:
-	sky_material = ProceduralSkyMaterial.new()
+	sky_material = ShaderMaterial.new()
+	sky_material.shader = load(SKY_SHADER)
+	sky_material.set_shader_parameter("noise", _make_noise())
 	var sky := Sky.new()
 	sky.sky_material = sky_material
 	environment = Environment.new()
@@ -35,6 +42,7 @@ func _ready() -> void:
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
 	environment.fog_depth_begin = FOG_BEGIN
 	environment.fog_depth_end = FOG_END_CLEAR
+	environment.fog_sky_affect = 0.0   # fog would paint the whole sky one flat colour, clouds included
 	var world_environment := WorldEnvironment.new()
 	world_environment.environment = environment
 	add_child(world_environment)
@@ -77,10 +85,18 @@ func _apply() -> void:
 	var horizon := _overcast(look.horizon, grey, dim)
 	var fog := _overcast(look.fog, grey, dim)
 
-	sky_material.sky_top_color = top
-	sky_material.sky_horizon_color = horizon
-	sky_material.ground_horizon_color = horizon
-	sky_material.ground_bottom_color = horizon.darkened(0.5)
+	sky_material.set_shader_parameter("top_color", top)
+	sky_material.set_shader_parameter("horizon_color", horizon)
+	sky_material.set_shader_parameter("ground_color", horizon.darkened(0.5))
+	# Clouds catch the sun's colour on top and the sky's colour underneath; both dim with night and storm.
+	var daylight: float = 1.0 - float(look.night) * 0.7
+	sky_material.set_shader_parameter("cloud_lit", _overcast(horizon.lerp(look.light, 0.45).lightened(0.2), grey * 0.5, dim) * daylight)
+	sky_material.set_shader_parameter("cloud_dark", _overcast(top.lerp(horizon, 0.45).darkened(0.25), grey * 0.5, dim))
+	sky_material.set_shader_parameter("sun_color", look.light)
+	sky_material.set_shader_parameter("sun_dir", _light_position(hour, look.moon).normalized())
+	sky_material.set_shader_parameter("sun_glow", 1.0 - rain)
+	sky_material.set_shader_parameter("coverage", lerpf(CLEAR_COVERAGE, 1.0, cloud))
+	sky_material.set_shader_parameter("wind", WIND_SPEED * (1.0 + rain * 2.0))
 	environment.fog_light_color = fog
 	environment.fog_depth_end = lerpf(FOG_END_CLEAR, FOG_END_STORM, maxf(cloud * 0.5, rain))
 	environment.ambient_light_color = _overcast(look.ambient, grey * 0.5, dim)
@@ -93,6 +109,31 @@ func _apply() -> void:
 
 	if city != null:
 		city.set_night_amount(look.night)
+
+
+## A seamless 256x256 greyscale noise, made once at start (a few milliseconds).
+func _make_noise() -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.012
+	noise.fractal_type = FastNoiseLite.FRACTAL_FBM
+	noise.fractal_octaves = 4
+	noise.seed = 1947
+	var image := noise.get_seamless_image(NOISE_SIZE, NOISE_SIZE, false, false, 0.2)
+	image.convert(Image.FORMAT_L8)
+	# Simplex noise sits around the middle grey; stretch it so the clouds have real gaps and real mass.
+	var low := 1.0
+	var high := 0.0
+	for y in NOISE_SIZE:
+		for x in NOISE_SIZE:
+			var v := image.get_pixel(x, y).r
+			low = minf(low, v)
+			high = maxf(high, v)
+	for y in NOISE_SIZE:
+		for x in NOISE_SIZE:
+			var v := (image.get_pixel(x, y).r - low) / maxf(high - low, 0.001)
+			image.set_pixel(x, y, Color(v, v, v))
+	return ImageTexture.create_from_image(image)
 
 
 func _overcast(color: Color, grey_amount: float, dim: float) -> Color:

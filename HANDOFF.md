@@ -239,3 +239,9 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 
 - `scripts/world/route_planner.gd`: street-grid route (Dijkstra over the 9x9 intersections) from a point to a point; streets only, buildings ignored. `minimap.route_to(site)` plus `_draw_route`: white line to the errand destination, yellow line to the story objective (drawn on top), on both the compact and the full map. No route while the player is inside an interior. Tests: `tests/test_route_planner.gd`.
 - Where both routes share a street the yellow one hides the white one. Not done: waypoints set by tapping the map, and a 3D arrow in the world view.
+
+## Sky clouds
+
+- `assets/shaders/sky_clouds.gdshader` replaces the ProceduralSkyMaterial: gradient sky, one 256 px seamless noise texture (made at start in `atmosphere._make_noise`) projected as a drifting cloud layer, a second read toward the sun for lit edges and shadowed middles, and a sun/moon disc. At most 4 texture reads per sky pixel.
+- `atmosphere._apply` feeds it the clock's colours, sun direction, and cloud cover (`CLEAR_COVERAGE` 0.18 on clear days up to 1.0 in rain; wind speeds up in rain; sun disc hidden in rain). `fog_sky_affect = 0` so fog no longer flattens the sky to one colour.
+- Not volumetric in the true sense (a flat layer, no parallax); it looks thick through the two-read shading. Stills: `tools/capture_sky.gd`. Tests: `tests/test_sky.gd`. Not yet tried on a phone GPU.
