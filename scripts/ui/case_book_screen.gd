@@ -9,6 +9,7 @@ extends "res://scripts/ui/book_view.gd"
 
 signal take_case_requested(seed_value: int)
 signal investigate_requested
+signal question_requested(person_id: String)
 signal drop_case_requested
 signal save_requested(slot: String)
 signal load_requested(slot: String)
@@ -74,6 +75,8 @@ func _build_docket() -> Array:
 		lc.add_child(BookKit.body("Open case"))
 		lc.add_child(BookKit.typed(String(case_data["summary"])))
 		lc.add_child(BookKit.typed("Case number %d" % case_data["seed"]))
+		if String(_ctx.get("day_text", "")) != "":
+			lc.add_child(BookKit.typed(String(_ctx["day_text"])))
 
 	var right := BookKit.page_column()
 	var rc: VBoxContainer = right[1]
@@ -121,22 +124,31 @@ func _build_ledger() -> Array:
 		var target: VBoxContainer = left[1] if i < LEDGER_PER_PAGE else right[1]
 		target.add_child(_ledger_row(newest_first[i]))
 	var won := 0
+	var lost := 0
 	for entry in closed:
 		if entry["result"] == "won":
 			won += 1
+		elif entry["result"] == "lost":
+			lost += 1
 	right[1].add_child(BookKit.gap(8))
 	right[1].add_child(BookKit.rule())
-	right[1].add_child(BookKit.typed("Won %d   Lost %d" % [won, closed.size() - won]))
+	right[1].add_child(BookKit.typed("Won %d   Lost %d   Settled %d" % [won, lost, closed.size() - won - lost]))
 	return [left[0], right[0]]
 
 
 func _ledger_row(entry: Dictionary) -> Control:
 	var won: bool = entry["result"] == "won"
+	var settled: bool = entry["result"] == "plea" or entry["result"] == "withdrawn"
 	var row := VBoxContainer.new()
 	row.add_theme_constant_override("separation", 2)
 	row.add_child(BookKit.typed("No. %s  %s" % [entry["seed"], entry["crime"]]))
-	var verdict := BookKit.note("ACQUITTED" if won else "LOST")
-	verdict.add_theme_color_override("font_color", BookKit.INK if won else BookKit.STAMP_RED)
+	var verdict_word := "ACQUITTED" if won else "LOST"
+	if entry["result"] == "plea":
+		verdict_word = "PLEA DEAL"
+	elif entry["result"] == "withdrawn":
+		verdict_word = "WITHDRAWN"
+	var verdict := BookKit.note(verdict_word)
+	verdict.add_theme_color_override("font_color", BookKit.INK if (won or settled) else BookKit.STAMP_RED)
 	row.add_child(verdict)
 	return row
 
@@ -151,13 +163,21 @@ func _build_case_file() -> Array:
 	lc.add_child(BookKit.rule())
 	lc.add_child(BookKit.body(String(c["summary"])))
 	lc.add_child(BookKit.body("Prosecutor: %s" % c["prosecutor"]["name"]))
-	lc.add_child(BookKit.note("Case number %d. Your client says they are innocent. Prove it." % c["seed"]))
+	if bool(_ctx.get("client_known_guilty", false)):
+		lc.add_child(BookKit.note("Case number %d. Your client did it. You have to decide what to do about that." % c["seed"]))
+	else:
+		lc.add_child(BookKit.note("Case number %d. Your client says they are innocent. Find out whether that is true." % c["seed"]))
+	if String(_ctx.get("day_text", "")) != "":
+		lc.add_child(BookKit.typed(String(_ctx["day_text"])))
+	var ask_client := BookKit.ink_button("Question your client")
+	ask_client.pressed.connect(func(): question_requested.emit("client"))
+	lc.add_child(ask_client)
 
 	var right := BookKit.page_column()
 	var rc: VBoxContainer = right[1]
 	rc.add_child(BookKit.heading("Places to search"))
 	for scene in c["scenes"]:
-		rc.add_child(BookKit.body("- " + String(scene["name"])))
+		rc.add_child(BookKit.body("- %s (go there to search)" % String(scene["name"])))
 	rc.add_child(BookKit.gap(6))
 	rc.add_child(BookKit.heading("People to question"))
 	for w in c["witnesses"]:
@@ -173,10 +193,7 @@ func _build_evidence(spread_number: int) -> Array:
 		var ec: VBoxContainer = empty[1]
 		ec.add_child(BookKit.heading("EXHIBITS"))
 		ec.add_child(BookKit.body("Nothing gathered yet."))
-		ec.add_child(BookKit.note("Your investigator can canvass the scenes and talk to the witnesses. Send them out and they will bring back what they find."))
-		var send := BookKit.ink_button("Send the investigator", true)
-		send.pressed.connect(func(): investigate_requested.emit())
-		ec.add_child(send)
+		ec.add_child(BookKit.note("Go to the places listed under Case and search the marked spots. Question the witnesses and your client from here. Mind the trial date."))
 		return [empty[0], BookKit.blank_page()]
 	var pages: Array = []
 	for page_number in range(2):
@@ -217,13 +234,18 @@ func _build_witnesses() -> Array:
 		pc.add_child(BookKit.note("%s. %s" % [_reliability_word(float(w["reliability"])).capitalize(), String(w.get("background", ""))]))
 		pc.add_child(BookKit.rule())
 		# A witness with nothing to tell still gives a statement once the investigator has been.
-		var heard: bool = w["clue_ids"].is_empty() and not _ctx["collected"].is_empty()
+		var heard: bool = _ctx.get("interviewed", []).has(w["id"])
+		var told: PackedStringArray = []
 		for clue in c["clues"]:
 			if clue["found_at"] == w["id"] and _ctx["collected"].has(clue["id"]):
+				told.append(String(clue["quote"]))
 				heard = true
 		if heard:
 			pc.add_child(BookKit.typed("STATEMENT"))
-			pc.add_child(BookKit.body("\"%s\"" % String(w["statement"])))
+			pc.add_child(BookKit.body("\"%s\"" % String(w["first_version"])))
+			if not told.is_empty():
+				pc.add_child(BookKit.typed("THEN THEY ADDED"))
+				pc.add_child(BookKit.body("\"%s\"" % " ".join(told)))
 			var worth: Array = []
 			if String(w.get("bias", "")) != "":
 				worth.append(String(w["bias"]))
@@ -236,6 +258,11 @@ func _build_witnesses() -> Array:
 					pc.add_child(BookKit.body("- " + String(line)))
 		else:
 			pc.add_child(BookKit.body("You have not heard from %s yet." % w["name"]))
+		pc.add_child(BookKit.note("Manner: %s" % String(w["demeanour"])))
+		var ask_witness := BookKit.ink_button("Question %s" % w["name"])
+		var who := String(w["id"])
+		ask_witness.pressed.connect(func(): question_requested.emit(who))
+		pc.add_child(ask_witness)
 		pages.append(page[0])
 	while pages.size() < 2:
 		pages.append(BookKit.blank_page())

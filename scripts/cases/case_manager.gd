@@ -31,11 +31,23 @@ const ErrandsScript := preload("res://scripts/cases/errands.gd")
 const ErrandScreenScript := preload("res://scripts/ui/errand_screen.gd")
 const HomeScreenScript := preload("res://scripts/ui/home_screen.gd")
 const OutfitsScript := preload("res://scripts/cases/outfits.gd")
+const InterviewScript := preload("res://scripts/cases/interview.gd")
+const InterviewScreenScript := preload("res://scripts/ui/interview_screen.gd")
+const SceneSearchScreenScript := preload("res://scripts/ui/scene_search_screen.gd")
+const GuiltyOptionsScreenScript := preload("res://scripts/ui/guilty_options_screen.gd")
 
 const OFFICE_SITE := "Office"
 const COURT_SITE := "Courthouse"
 const HOME_SITE := "WitnessHome"   ## shown as "Rooms to Let": the lawyer's own room
 const HOME_NEAR_DISTANCE := 40.0
+## A trial that starts late finds the evidence stale: the jury starts this much lower for each day, up to the cap.
+const LATE_PENALTY_PER_DAY := 6
+const LATE_PENALTY_CAP := 18
+## A client's secret, sprung by the prosecutor, costs the jury's trust at the start.
+const LIE_PENALTY := 10
+const PLEA_REPUTATION := 3
+const PLEA_MONEY := 70
+const WITHDRAW_REPUTATION := -3
 const REST_UNTIL_HOUR := 7.0
 const AUTOSAVE_SLOT := "auto"
 const MANUAL_SLOTS := ["slot1", "slot2", "slot3"]
@@ -75,6 +87,10 @@ var collected: Array = []
 var reputation := 0  ## placeholder totals until the reputation system exists
 var money := 0
 var closed_cases: Array = []   ## the ledger: {seed, crime, result}
+var integrity := 0                 ## how honest the lawyer has been; the endings will read it
+var interviews: Dictionary = {}    ## who has been questioned: see interview.gd
+var spots_searched: Array = []     ## ids of the scene spots already searched in the open case
+var trial_day := 0                 ## the clock day the trial is set for
 var active_site := ""
 var active_hotspot := ""
 var inside_office := false
@@ -88,6 +104,7 @@ var last_toast := ""
 var autosave_count := 0
 
 var _overlay: Control
+var _pending_trial: Dictionary = {}   ## the trial about to be opened: {case, collected, late}
 var _in_court := false
 var _screen: Control
 var _prompt: PanelContainer
@@ -174,6 +191,9 @@ func prompt_info() -> Dictionary:
 		return _info("Enter the law office")
 	if active_site == HOME_SITE and home != null:
 		return _info("Enter your room")
+	var scene_here := _scene_here()
+	if not scene_here.is_empty():
+		return _info("Search the scene", String(scene_here["name"]))
 	var errand_prompt := _errand_prompt()
 	if not errand_prompt.is_empty():
 		return errand_prompt
@@ -212,9 +232,27 @@ func take_case(seed_value: int) -> bool:
 		show_toast("The clerk could not file that case.")
 		return false
 	case_data = generated
-	collected = []
+	_reset_case_work()
+	trial_day = _day() + int(generated.get("trial_days", 4))
 	case_changed.emit()
 	return true
+
+
+func _reset_case_work() -> void:
+	collected = []
+	interviews = {}
+	spots_searched = []
+	trial_day = 0
+
+
+## Whole days passed in the world (0 without a clock).
+func _day() -> int:
+	return int(clock.day) if clock != null else 0
+
+
+## Days until the trial; negative once it is overdue.
+func days_to_trial() -> int:
+	return trial_day - _day()
 
 
 func collect_all_evidence() -> void:
@@ -226,7 +264,7 @@ func collect_all_evidence() -> void:
 
 func drop_case() -> void:
 	case_data = {}
-	collected = []
+	_reset_case_work()
 	case_changed.emit()
 
 
@@ -334,7 +372,7 @@ func open_wardrobe() -> void:
 ## Sleeps until REST_UNTIL_HOUR. Saves, because the room is the save point.
 func rest_until_morning() -> void:
 	if clock != null:
-		clock.set_hour(REST_UNTIL_HOUR)
+		clock.sleep_until(REST_UNTIL_HOUR)
 	close_overlay()
 	show_toast("You sleep until %s." % RecordsJobsScript.hour_text(REST_UNTIL_HOUR))
 	case_changed.emit()
@@ -463,7 +501,7 @@ func open_records(site_id: String) -> void:
 func _on_records_finished(result: Dictionary) -> void:
 	close_overlay()
 	if clock != null and int(result["minutes"]) > 0:
-		clock.set_hour(clock.hour + float(result["minutes"]) / 60.0)
+		clock.pass_hours(float(result["minutes"]) / 60.0)
 	if bool(result["completed"]):
 		money += int(result["money"])
 		reputation += int(result["reputation"])
@@ -562,6 +600,9 @@ func open_case_book(tab := "") -> void:
 	book.investigate_requested.connect(func():
 		collect_all_evidence()
 		open_case_book("evidence"))
+	book.question_requested.connect(func(person_id: String):
+		close_overlay()
+		open_interview(person_id))
 	book.drop_case_requested.connect(func():
 		drop_case()
 		open_case_book("docket"))
@@ -757,6 +798,44 @@ func enter_court() -> void:
 	if collected.is_empty():
 		show_toast("You have no evidence yet. Gather it first.")
 		return
+	if bool(case_data.get("client_guilty", false)):
+		if not InterviewScript.knows_guilt(case_data, interviews, collected):
+			show_toast("Your client's story does not add up. Question them first.")
+			return
+		open_guilty_options()
+		return
+	start_trial("innocent")
+
+
+## What the trial starts from: the case with the trial mode, the jury's head start and the evidence you may use.
+func trial_setup(mode: String) -> Dictionary:
+	var c: Dictionary = case_data.duplicate(true)
+	var t: Dictionary = c["trial"]
+	t["mode"] = mode
+	var start := float(t["start_jury"])
+	if mode == "facts":
+		start = float(t["facts_start"])
+	elif mode == "tricks":
+		start = float(t["tricks_start"])
+	var late := clampi((_day() - trial_day) * LATE_PENALTY_PER_DAY, 0, LATE_PENALTY_CAP) if trial_day > 0 else 0
+	start -= late
+	if String(case_data.get("client_profile", {}).get("lie", "")) != "" and not InterviewScript.lie_caught(interviews):
+		start -= LIE_PENALTY
+	t["start_jury"] = maxf(0.0, start)
+	var usable: Array = []
+	for id in collected:
+		var keep := true
+		if mode != "innocent":
+			for clue in case_data["clues"]:
+				if clue["id"] == id and clue["role"] == "key" and String(clue["flaw"]) == "":
+					keep = false
+		if keep:
+			usable.append(id)
+	return {"case": c, "collected": usable, "late": late}
+
+
+func start_trial(mode: String) -> void:
+	_pending_trial = trial_setup(mode)
 	if courtroom == null:
 		_open_court_screen()
 		return
@@ -775,8 +854,158 @@ func _open_court_screen() -> void:
 	court.finished.connect(_on_verdict)
 	if courtroom != null:
 		court.staged.connect(courtroom.stage_event)
-	court.setup(case_data, collected)
+	if _pending_trial.is_empty():
+		_pending_trial = trial_setup("innocent")
+	court.setup(_pending_trial["case"], _pending_trial["collected"])
 	_open_overlay(court, courtroom != null, courtroom != null)
+
+
+# ---- a guilty client -----------------------------------------------------
+
+func open_guilty_options() -> void:
+	var screen: Control = GuiltyOptionsScreenScript.new()
+	screen.configure(String(case_data["client"]["name"]))
+	screen.chosen.connect(resolve_guilty)
+	screen.closed.connect(close_overlay)
+	_open_overlay(screen, false)
+
+
+## The four ways out of a case you know you cannot honestly win. The trial ones start a trial.
+func resolve_guilty(kind: String) -> void:
+	match kind:
+		"plead":
+			_close_case_without_trial("plea", PLEA_REPUTATION, PLEA_MONEY, 1,
+					"The deal is struck. %s pleads, takes the lesser charge, and you get a small fee." % case_data["client"]["name"])
+		"withdraw":
+			_close_case_without_trial("withdrawn", WITHDRAW_REPUTATION, 0, 1,
+					"You withdraw. No fee, but you can look yourself in the mirror.")
+		"facts":
+			close_overlay()
+			start_trial("facts")
+		"tricks":
+			close_overlay()
+			start_trial("tricks")
+
+
+func _close_case_without_trial(result: String, rep_delta: int, money_delta: int, integrity_delta: int, text: String) -> void:
+	reputation += rep_delta
+	money += money_delta
+	integrity += integrity_delta
+	var verdict := {"result": result, "text": text, "reputation_delta": rep_delta,
+			"money_delta": money_delta, "integrity_delta": integrity_delta}
+	_record_closed(result)
+	close_overlay()
+	case_changed.emit()
+	case_finished.emit(verdict)
+	show_toast(text)
+
+
+func _record_closed(result: String) -> void:
+	closed_cases.append({"seed": str(case_data["seed"]), "crime": String(case_data["crime"]["label"]), "result": result})
+	while closed_cases.size() > LEDGER_LIMIT:
+		closed_cases.pop_front()
+	case_data = {}
+	_reset_case_work()
+	_pending_trial = {}
+
+
+# ---- questioning ---------------------------------------------------------
+
+func open_interview(person_id: String) -> void:
+	if not has_case():
+		return
+	var p := InterviewScript.person(case_data, person_id)
+	if p.is_empty():
+		return
+	var screen: Control = InterviewScreenScript.new()
+	screen.configure(p, InterviewScript.opening(case_data, person_id),
+			InterviewScript.is_clammed(interviews, person_id, _day()))
+	screen.tone_chosen.connect(func(tone: String):
+		screen.show_reply(tone, ask_person(person_id, tone)))
+	screen.closed.connect(func():
+		close_overlay()
+		open_case_book("witnesses"))
+	_open_overlay(screen, false)
+
+
+## One question to a witness or the client. A new exhibit is added to the case when the story changes.
+func ask_person(person_id: String, tone: String) -> Dictionary:
+	var result := InterviewScript.ask(case_data, person_id, tone, interviews, _day())
+	var clue_id := String(result["clue_id"])
+	if clue_id != "" and not collected.has(clue_id):
+		collected.append(clue_id)
+		result["text"] = String(result["text"]) + "\n(New exhibit added to your case.)"
+	case_changed.emit()
+	return result
+
+
+# ---- searching scenes ----------------------------------------------------
+
+## The scene of the open case at the place you are standing, if it still has spots left to search.
+func _scene_here() -> Dictionary:
+	if not has_case() or active_site == "":
+		return {}
+	for scene in case_data["scenes"]:
+		if String(scene.get("site", "")) == active_site:
+			for spot in scene["spots"]:
+				if not spots_searched.has(spot["id"]):
+					return scene
+	return {}
+
+
+func scene_by_id(scene_id: String) -> Dictionary:
+	for scene in case_data.get("scenes", []):
+		if scene["id"] == scene_id:
+			return scene
+	return {}
+
+
+func open_scene_search(scene_id: String) -> void:
+	var scene := scene_by_id(scene_id)
+	if scene.is_empty():
+		return
+	var screen: Control = SceneSearchScreenScript.new()
+	screen.configure(scene, _spot_results(scene))
+	screen.spot_chosen.connect(func(spot_id: String):
+		var r := search_spot(scene_id, spot_id)
+		screen.show_result(spot_id, String(r["text"])))
+	screen.closed.connect(close_overlay)
+	_open_overlay(screen, false)
+
+
+func _spot_results(scene: Dictionary) -> Dictionary:
+	var out := {}
+	for spot in scene["spots"]:
+		if spots_searched.has(spot["id"]):
+			var clue_id := String(spot["clue_id"])
+			out[spot["id"]] = "You found something. It is in your evidence." if clue_id != "" else String(spot["empty"])
+	return out
+
+
+## Searches one spot. Some cost an hour. Returns {found, text, clue_id}.
+func search_spot(scene_id: String, spot_id: String) -> Dictionary:
+	var scene := scene_by_id(scene_id)
+	for spot in scene.get("spots", []):
+		if spot["id"] != spot_id:
+			continue
+		if spots_searched.has(spot_id):
+			return {"found": false, "text": "You have already searched there.", "clue_id": ""}
+		spots_searched.append(spot_id)
+		if float(spot["cost"]) > 0.0 and clock != null:
+			clock.pass_hours(float(spot["cost"]))
+		var clue_id := String(spot["clue_id"])
+		var result := {"found": false, "text": String(spot["empty"]), "clue_id": ""}
+		if clue_id != "":
+			if not collected.has(clue_id):
+				collected.append(clue_id)
+			var text := ""
+			for clue in case_data["clues"]:
+				if clue["id"] == clue_id:
+					text = String(clue["text"])
+			result = {"found": true, "text": "Found: %s" % text, "clue_id": clue_id}
+		case_changed.emit()
+		return result
+	return {"found": false, "text": "There is nothing there.", "clue_id": ""}
 
 
 ## Switches the view to the 3D courtroom (camera, indoor light, no rain).
@@ -868,7 +1097,23 @@ func _case_book_context() -> Dictionary:
 		scenes.append({"id": scene["id"], "label": "%d. %s" % [scene["number"], scene["title"]]})
 	return {"case": case_data, "collected": collected, "reputation": reputation,
 			"money": money, "closed_cases": closed_cases, "saves": rows,
+			"day_text": trial_text(), "client_known_guilty": InterviewScript.knows_guilt(case_data, interviews, collected) if has_case() else false,
+			"interviewed": interviews.keys(), "integrity": integrity,
 			"scenes": [], "story_title": String(chapter.get("subtitle", ""))}
+
+
+## "Trial in 4 days", "Trial today" or "Trial overdue by 2 days".
+func trial_text() -> String:
+	if not has_case():
+		return ""
+	var d := days_to_trial()
+	if d > 1:
+		return "Trial in %d days" % d
+	if d == 1:
+		return "Trial tomorrow"
+	if d == 0:
+		return "Trial today"
+	return "Trial overdue by %d %s" % [-d, "day" if d == -1 else "days"]
 
 
 func _set_book_on_desk(shown: bool) -> void:
@@ -898,11 +1143,15 @@ func make_snapshot() -> Dictionary:
 		"outfits_owned": outfits_owned.duplicate(),
 		"errand": errand,
 		"errands_done": errands_done.duplicate(),
+		"integrity": integrity,
 	}
 	if has_case():
 		snap["case"] = {
 			"seed": str(case_data["seed"]),
 			"collected": collected.duplicate(),
+			"interviews": interviews.duplicate(true),
+			"spots": spots_searched.duplicate(),
+			"trial_day": trial_day,
 			"fingerprint": SaveGameScript.fingerprint(case_data),
 		}
 	if clock != null:
@@ -978,11 +1227,12 @@ func _apply_snapshot(data: Dictionary) -> String:
 	if not OutfitsScript.is_known(outfit):
 		outfit = OutfitsScript.DEFAULT_ID
 	_apply_outfit()
+	integrity = int(data.get("integrity", 0))
 	closed_cases = []
 	for entry in data.get("ledger", []):
 		closed_cases.append({"seed": String(entry["seed"]), "crime": String(entry["crime"]), "result": String(entry["result"])})
 	case_data = {}
-	collected = []
+	_reset_case_work()
 	var saved_case = data.get("case")
 	if saved_case != null:
 		var rebuilt: Dictionary = CaseGeneratorScript.generate(int(String(saved_case["seed"])))
@@ -996,6 +1246,27 @@ func _apply_snapshot(data: Dictionary) -> String:
 			for id in saved_case["collected"]:
 				if valid_ids.has(id) and not collected.has(id):
 					collected.append(id)
+			trial_day = int(saved_case.get("trial_day", 0))
+			var known_spots := {}
+			for scene in rebuilt["scenes"]:
+				for spot in scene["spots"]:
+					known_spots[spot["id"]] = true
+			for id in saved_case.get("spots", []):
+				if known_spots.has(id) and not spots_searched.has(id):
+					spots_searched.append(id)
+			var saved_log = saved_case.get("interviews", {})
+			if saved_log is Dictionary:
+				for who in saved_log:
+					if InterviewScript.person(rebuilt, String(who)).is_empty():
+						continue
+					var e: Dictionary = InterviewScript.entry(interviews, String(who))
+					var row: Dictionary = saved_log[who]
+					e["clam_day"] = int(row.get("clam_day", -1))
+					e["confessed"] = bool(row.get("confessed", false))
+					e["lie_caught"] = bool(row.get("lie_caught", false))
+					for id in row.get("revealed", []):
+						if valid_ids.has(id):
+							e["revealed"].append(String(id))
 			if SaveGameScript.fingerprint(rebuilt) != String(saved_case["fingerprint"]):
 				note = "The case file was updated since you saved. Evidence was matched up as far as possible."
 	var p = data.get("player")
@@ -1054,6 +1325,8 @@ func _on_interact() -> void:
 		enter_office()
 	elif active_site == HOME_SITE and home != null:
 		enter_home()
+	elif not _scene_here().is_empty():
+		open_scene_search(String(_scene_here()["id"]))
 	elif _is_errand_stop():
 		open_errand(active_site)
 	elif RecordsJobsScript.is_records_site(active_site):
@@ -1103,12 +1376,8 @@ func _close_with_fade(after := Callable()) -> void:
 func _on_verdict(verdict: Dictionary) -> void:
 	reputation += int(verdict["reputation_delta"])
 	money += int(verdict["money_delta"])
-	closed_cases.append({"seed": str(case_data["seed"]), "crime": String(case_data["crime"]["label"]),
-			"result": String(verdict["result"])})
-	while closed_cases.size() > LEDGER_LIMIT:
-		closed_cases.pop_front()
-	case_data = {}
-	collected = []
+	integrity += int(verdict.get("integrity_delta", 0))
+	_record_closed(String(verdict["result"]))
 	case_changed.emit()
 	_close_with_fade(func():
 		case_finished.emit(verdict)

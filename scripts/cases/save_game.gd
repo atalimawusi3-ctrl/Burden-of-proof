@@ -79,6 +79,12 @@ static func validate(d: Dictionary) -> String:
 		for id in c["collected"]:
 			if not (id is String):
 				return "bad evidence id"
+		if c.get("spots") != null and not (c.get("spots") is Array and c["spots"].size() <= MAX_RECORDS):
+			return "bad spot list"
+		if c.get("interviews") != null and not (c.get("interviews") is Dictionary and c["interviews"].size() <= 20):
+			return "bad interview log"
+		if c.get("trial_day") != null and not _is_number(c.get("trial_day")):
+			return "bad trial day"
 	var ledger = d.get("ledger")
 	if ledger != null:
 		if not (ledger is Array) or ledger.size() > MAX_LEDGER:
@@ -88,7 +94,7 @@ static func validate(d: Dictionary) -> String:
 				return "bad ledger entry"
 			if not (entry.get("crime") is String) or not (entry.get("result") is String):
 				return "bad ledger entry"
-			if entry["result"] != "won" and entry["result"] != "lost":
+			if not ["won", "lost", "plea", "withdrawn"].has(entry["result"]):
 				return "bad ledger result"
 	var records = d.get("records_done")
 	if records != null:
@@ -104,6 +110,8 @@ static func validate(d: Dictionary) -> String:
 		for id in errands:
 			if not (id is String):
 				return "bad errand entry"
+	if d.get("integrity") != null and not _is_number(d.get("integrity")):
+		return "bad integrity"
 	if d.get("errand") != null and not (d.get("errand") is String):
 		return "bad errand"
 	var owned = d.get("outfits_owned")

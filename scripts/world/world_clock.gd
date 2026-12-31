@@ -42,6 +42,7 @@ const KEYFRAMES := [
 ]
 
 var hour := START_HOUR
+var day := 0   ## whole days that have passed since the game began (cases and trial dates count them)
 var weather: int = Weather.CLEAR
 var cloud := CLOUD_FOR[Weather.CLEAR]  ## 0..1, fades toward the weather's cloud level
 var rain := 0.0  ## 0..1, fades toward the rain level of this rain spell
@@ -64,7 +65,7 @@ func _process(delta: float) -> void:
 
 ## Moves the clock and the weather forward. Called every frame; tests call it with big steps.
 func advance(delta: float) -> void:
-	hour = fposmod(hour + delta * 24.0 / DAY_LENGTH_SECONDS, 24.0)
+	pass_hours(delta * 24.0 / DAY_LENGTH_SECONDS)
 	_weather_left -= delta
 	if _weather_left <= 0.0:
 		_start_next_weather()
@@ -75,6 +76,21 @@ func advance(delta: float) -> void:
 	if now != _period:
 		_period = now
 		period_changed.emit(now)
+
+
+## Moves the time forward and counts the midnights it passes. This is how time passes in play.
+func pass_hours(amount: float) -> void:
+	var total := hour + maxf(0.0, amount)
+	day += int(floorf(total / 24.0))
+	hour = fposmod(total, 24.0)
+
+
+## Sleeps until the given hour: the same morning if it is still early, otherwise the next day.
+func sleep_until(target_hour: float) -> void:
+	if hour >= target_hour:
+		day += 1
+	hour = fposmod(target_hour, 24.0)
+	_period = period()
 
 
 func set_hour(value: float) -> void:
@@ -146,11 +162,12 @@ func sample() -> Dictionary:
 
 ## What a save file needs to bring the world back as it was.
 func get_state() -> Dictionary:
-	return {hour = hour, weather = weather, cloud = cloud, rain = rain, rain_target = _rain_target, weather_left = _weather_left}
+	return {hour = hour, day = day, weather = weather, cloud = cloud, rain = rain, rain_target = _rain_target, weather_left = _weather_left}
 
 
 func set_state(state: Dictionary) -> void:
 	hour = float(state.get("hour", START_HOUR))
+	day = maxi(0, int(state.get("day", 0)))
 	weather = int(state.get("weather", Weather.CLEAR))
 	cloud = float(state.get("cloud", CLOUD_FOR[weather]))
 	rain = float(state.get("rain", 0.0))

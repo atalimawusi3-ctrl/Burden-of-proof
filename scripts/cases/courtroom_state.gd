@@ -6,6 +6,8 @@ extends RefCounted
 ## Judge patience at zero "limits your options": remaining turns drop to 3 at most.
 
 const GameData = preload("res://scripts/cases/game_data.gd")
+const TRICK_EXPOSED_CHANCE := 0.35
+const TRICK_DOUBT_MULTIPLIER := 3.0
 
 var case_data: Dictionary
 var jury: float = 35.0
@@ -18,6 +20,9 @@ var momentum: int = 3          # prosecutor momentum; correct counters reduce it
 var limited: bool = false
 var over: bool = false
 var won: bool = false
+## "innocent" (the normal trial), "facts" (a guilty client, argued honestly: only the weak spots of the
+## state's case and real doubt help) or "tricks" (a guilty client, a gamble that can be exposed).
+var mode := "innocent"
 var phase: String = "idle"     # "idle" | "await_counter" | "await_link" | "over"
 var pending: Dictionary = {}
 var presented: Dictionary = {}
@@ -37,6 +42,7 @@ func _init(c: Dictionary, skill_levels: Dictionary = {}) -> void:
 	threshold = float(t["threshold"])
 	patience = int(t["patience"])
 	max_turns = int(t["max_turns"])
+	mode = String(t.get("mode", "innocent"))
 	turns_left = max_turns
 	for clue in c["clues"]:
 		_clues[clue["id"]] = clue
@@ -58,8 +64,13 @@ func present(clue_id: String) -> Dictionary:
 		return {"event": "invalid", "text": "Answer the objection first."}
 	if not _clues.has(clue_id) or presented.has(clue_id):
 		return {"event": "invalid", "text": "That evidence is not available."}
-	presented[clue_id] = true
 	var clue: Dictionary = _clues[clue_id]
+	if mode != "innocent" and String(clue["role"]) == "key":
+		if String(clue["flaw"]) == "":
+			return {"event": "invalid", "text": "That is the state's own evidence. It will not help you."}
+		presented[clue_id] = true
+		return _challenge(clue)
+	presented[clue_id] = true
 	var objection_id := ""
 	if String(clue["flaw"]) != "":
 		objection_id = String(clue["flaw"])
@@ -100,18 +111,55 @@ func answer_objection(counter_id: String) -> Dictionary:
 	return _sustain(clue, correct)
 
 
+## True when a trial won by tricks comes apart afterwards. Fixed by the case, so a reload gives the same fate.
+func trick_exposed() -> bool:
+	var r := RandomNumberGenerator.new()
+	r.seed = int(case_data["seed"]) * 31 + 0x7A11
+	return r.randf() < TRICK_EXPOSED_CHANCE
+
+
 func verdict() -> Dictionary:
 	if not over:
 		return {}
 	var text := ""
+	var integrity := 0
+	var exposed := false
+	if mode == "tricks":
+		integrity = -2
+		exposed = won and trick_exposed()
+	if exposed:
+		won = false
+		text = "The jury acquits, then the prosecutor shows the court how the doubt was planted. The verdict is thrown out and your name is mud."
+		return {"result": "lost", "text": text, "jury": snappedf(jury, 0.1), "turns_used": turns_used,
+				"reputation_delta": -10, "money_delta": -50, "integrity_delta": integrity, "exposed": true}
 	if won:
 		text = "Not guilty. The jury acquits %s." % case_data["client"]["name"]
+		if mode == "facts":
+			text = "Not guilty. The state could not prove its case against %s." % case_data["client"]["name"]
+		elif mode == "tricks":
+			text = "Not guilty. The jury acquits %s. Nobody asks how." % case_data["client"]["name"]
 	else:
 		text = "Partial verdict: the jury is not convinced. The story goes on, but your reputation takes a hit."
+		if mode != "innocent":
+			text = "Guilty. The jury convicts %s. The story goes on, but your reputation takes a hit." % case_data["client"]["name"]
 	# Reputation and money values are placeholders for tuning.
+	var money_win := 250 if mode == "tricks" else 150
+	var rep_win := 6 if mode == "tricks" else 10
 	return {"result": "won" if won else "lost", "text": text, "jury": snappedf(jury, 0.1),
-			"turns_used": turns_used, "reputation_delta": 10 if won else -5,
-			"money_delta": 150 if won else -50}
+			"turns_used": turns_used, "reputation_delta": rep_win if won else -5,
+			"money_delta": money_win if won else -50, "integrity_delta": integrity, "exposed": false}
+
+
+## Picking at the weak spot of the state's own exhibit. No objection: the state cannot object to that.
+func _challenge(clue: Dictionary) -> Dictionary:
+	var gain: float = float(clue["weight"]) * (1.0 + 0.1 * float(skills["persuasion"]))
+	jury = minf(100.0, jury + gain)
+	turns_left -= 1
+	turns_used += 1
+	var text := "You pick at the weak spot of the state's exhibit and the jury frowns. (jury +%s)" % snappedf(gain, 0.1)
+	transcript.append(text)
+	_check_end()
+	return {"event": "admitted", "link_wrong": false, "clue_id": clue["id"], "gain": gain, "text": text}
 
 
 ## An alibi does not count until you say what it proves.
@@ -171,6 +219,8 @@ func _finish_admit(clue: Dictionary, after_counter: bool, multiplier: float, pre
 	else:
 		text = "The evidence is admitted and the jury leans forward."
 	gain *= 1.0 + 0.1 * float(skills["persuasion"])
+	if mode == "tricks" and String(clue["role"]) == "herring":
+		gain *= TRICK_DOUBT_MULTIPLIER
 	gain *= multiplier
 	jury = minf(100.0, jury + gain)
 	patience -= patience_cost

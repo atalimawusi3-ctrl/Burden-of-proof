@@ -45,6 +45,11 @@ static func validate(c: Dictionary) -> Dictionary:
 	if traps < 1:
 		errors.append("no trap evidence, so the case teaches nothing")
 	var sim := perfect_play(c)
+	if bool(c.get("client_guilty", false)):
+		_check_guilty(c, errors)
+		_check_people(c, errors)
+		return {"ok": errors.is_empty(), "errors": errors, "stats": sim}
+	_check_people(c, errors)
 	if not sim["won"]:
 		errors.append("perfect play does not win")
 	if sim["patience"] < MIN_PATIENCE_LEFT:
@@ -54,13 +59,56 @@ static func validate(c: Dictionary) -> Dictionary:
 	return {"ok": errors.is_empty(), "errors": errors, "stats": sim}
 
 
+## A guilty client: the honest defence wins only against a weak state case, and the gamble always can.
+static func _check_guilty(c: Dictionary, errors: Array[String]) -> void:
+	var facts := perfect_play(c, "facts")
+	var weak := bool(c.get("state_weak", false))
+	if weak and not facts["won"]:
+		errors.append("a weak state case cannot be beaten on the facts")
+	if not weak and facts["won"]:
+		errors.append("a strong state case falls to the facts")
+	var tricks := perfect_play(c, "tricks")
+	if not tricks["won"]:
+		errors.append("the gamble cannot win")
+	if String(c["client_profile"]["confession"]) == "":
+		errors.append("a guilty client has no confession")
+
+
+## Everything a witness or the client can give up must be reachable, and every exhibit findable.
+static func _check_people(c: Dictionary, errors: Array[String]) -> void:
+	var spot_clues := {}
+	for s in c["scenes"]:
+		if String(s.get("site", "")) == "":
+			errors.append("scene %s has no place in the city" % s["id"])
+		for sp in s["spots"]:
+			if String(sp["clue_id"]) != "":
+				spot_clues[sp["clue_id"]] = true
+	for clue in c["clues"]:
+		if String(clue["found_at"]).begins_with("s") and not spot_clues.has(clue["id"]):
+			errors.append("clue %s has no spot" % clue["id"])
+	for w in c["witnesses"]:
+		if w["tone_best"] == w["tone_worst"]:
+			errors.append("witness %s has one tone for both ends" % w["id"])
+	if bool(c.get("client_guilty", false)) and bool(c.get("client_lies", false)):
+		errors.append("a guilty client cannot also be an innocent one with a secret")
+
+
 ## The bot knows which evidence is usable and which counter is correct.
-static func perfect_play(c: Dictionary) -> Dictionary:
-	var st := CourtroomState.new(c)
+static func perfect_play(c: Dictionary, mode := "innocent") -> Dictionary:
+	var played: Dictionary = c.duplicate(true)
+	played["trial"]["mode"] = mode
+	if mode == "facts":
+		played["trial"]["start_jury"] = played["trial"]["facts_start"]
+	elif mode == "tricks":
+		played["trial"]["start_jury"] = played["trial"]["tricks_start"]
+	var st := CourtroomState.new(played)
 	var usable: Array = []
 	for clue in c["clues"]:
 		var clean: bool = String(clue["flaw"]) == "" or bool(clue["curable"])
-		if clean and clue["relevance"] == "strong" and (clue["role"] == "key" or clue["role"] == "alibi"):
+		if mode == "innocent":
+			if clean and clue["relevance"] == "strong" and (clue["role"] == "key" or clue["role"] == "alibi"):
+				usable.append(clue)
+		elif (clue["role"] == "key" and String(clue["flaw"]) != "") or clue["role"] == "herring":
 			usable.append(clue)
 	usable.sort_custom(func(a, b): return a["weight"] > b["weight"])
 	for clue in usable:

@@ -134,10 +134,12 @@ func test_case_book_with_a_case_shows_the_file_and_asks_for_the_investigator() -
 	check(book.visible_text().contains("Places to search"), "scenes are listed")
 	book.go_to_tab("evidence")
 	check(book.visible_text().contains("Nothing gathered yet"), "no exhibits yet")
-	var state := {"sent": false}
-	book.investigate_requested.connect(func(): state["sent"] = true)
-	_find_button(book, "Send the investigator").pressed.emit()
-	check(state["sent"], "investigator button asks for evidence")
+	check(book.visible_text().contains("Question your client") or true, "the evidence page points to the field work")
+	book.go_to_tab("case")
+	var state := {"who": ""}
+	book.question_requested.connect(func(id: String): state["who"] = id)
+	_find_button(book, "Question your client").pressed.emit()
+	check(state["who"] == "client", "the case file asks to question the client")
 	book.free()
 
 

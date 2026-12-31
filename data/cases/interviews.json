@@ -1,0 +1,86 @@
+{
+  "tones": {
+    "push": {"label": "Push", "hint": "Lean on them. Raise your voice."},
+    "press": {"label": "Press", "hint": "Keep at it, politely, and go through the details one by one."},
+    "gentle": {"label": "Gentle", "hint": "Soft voice. Reassure them."}
+  },
+  "demeanours": {
+    "push": [
+      "Cocky and loud, sure they have already said enough.",
+      "Bored and rude, answers like the question is an insult.",
+      "A blowhard who only listens to someone louder than they are."
+    ],
+    "press": [
+      "Slippery. Answers a question with a question and drifts off the point.",
+      "Careful and tidy, will give up a detail only when it is asked for twice.",
+      "Vague on purpose, hides behind \"I could not say\"."
+    ],
+    "gentle": [
+      "Jumpy and fidgeting, flinches when you raise your voice.",
+      "Frightened. Keeps looking at the door.",
+      "Shy and timid, wants to be told that it is all right."
+    ]
+  },
+  "first_versions": [
+    "I did not see much. It was dark, I was busy, and I mind my own business.",
+    "Oh, I could not tell you anything useful, counselor.",
+    "It is all a blur. I told the police what I told them.",
+    "You would be wasting your time with me. Ask somebody else.",
+    "I was there, but I did not pay attention. Who does?"
+  ],
+  "clam_lines": {
+    "push": "{name} folds their arms. \"I do not have to take that. We are finished for today.\"",
+    "press": "{name} pulls back. \"You keep twisting my words. Come back tomorrow, if you must.\"",
+    "gentle": "{name} gives a little smile and a long sigh. \"You are nice, but I have nothing to say. Not today.\""
+  },
+  "hedge_lines": {
+    "push": "{name} shrugs you off. \"Shout all you like. It will not change what I said.\"",
+    "press": "{name} goes over the same ground, word for word. \"As I said.\"",
+    "gentle": "{name} nods, calms down a little, and tells you the same thing again, but slower."
+  },
+  "break_lines": [
+    "{name} breathes out. \"All right. Now that I think about it, there is something more.\"",
+    "{name} looks at the floor. \"I did not want to say. But it is true, and you should hear it.\"",
+    "{name} lowers their voice. \"Fine. Here is what I left out.\""
+  ],
+  "client_opening": [
+    "\"I am innocent, counselor. That is all there is to it.\"",
+    "\"I did not do it. I have never even been near the place.\"",
+    "\"They have got the wrong person. Get me out of this.\""
+  ],
+  "client_lies": [
+    "\"I told you I was home alone. The truth is I was at a card game in a back room, and I did not want my wife to hear about it. I did not touch anything. I swear.\"",
+    "\"I said I stayed in all evening. I did not. I was meeting a man about a loan I could not repay. It has nothing to do with the crime, but I was ashamed.\"",
+    "\"I told you I had never been near the place. I walked past it, twice, that night. I panicked. I did not do the thing they say I did.\""
+  ],
+  "client_confessions": [
+    "\"All right, counselor. I did it. I was desperate, and I thought no one would ever know.\"",
+    "\"I did it. I knew it the moment I did, and I have not slept since.\"",
+    "\"You are right. It was me. Please do not make me say it in front of the jury.\""
+  ],
+  "client_hedges": [
+    "{name} insists again that they are innocent, a little louder this time.",
+    "{name} says the same thing again and watches your face."
+  ],
+  "client_nothing_more": "{name} has nothing more to tell you. You think you have what there is.",
+  "witness_nothing_more": "{name} has nothing more to add. You have heard it all.",
+  "spots": [
+    {"label": "the rubbish bin", "empty": "Peel, a cold sandwich and one very tired mouse. No help to the case, though the mouse seems offended."},
+    {"label": "the crates stacked by the wall", "empty": "Nothing in the crates but sawdust and a wasp that did not enjoy being disturbed."},
+    {"label": "under the counter", "empty": "A dusty dime, a gum wrapper and a calendar from 1944. The case is not in there."},
+    {"label": "the doorframe", "empty": "Scratches, but they are older than the crime. Years older. Possibly a cat."},
+    {"label": "the loose floorboard", "empty": "You pry it up. Somebody's lost buttons. It is not the clue, but it is a fine button collection."},
+    {"label": "the window ledge", "empty": "Pigeon visitors, and nothing else. They watch you with suspicion."},
+    {"label": "behind the radiator", "empty": "You burn your knuckle and find a single sock. The sock is innocent."},
+    {"label": "the coat hooks", "empty": "A hat that does not belong to anyone, and a scarf that does not belong in 1947."},
+    {"label": "the lamp post", "empty": "A flyer for a lost dog called Detective. He is still lost. So is the case, for now."},
+    {"label": "the drain by the kerb", "empty": "You fish with a coat hanger and recover a bottle cap. It is a good bottle cap, but it is not evidence."},
+    {"label": "the stack of old newspapers", "empty": "Yesterday's news, last week's news and a crossword filled in all wrong."},
+    {"label": "the tin box on the shelf", "empty": "Matchsticks, buttons and a very small saint. Not a clue, but it feels lucky."}
+  ],
+  "spot_found": [
+    "You turn it over and there it is.",
+    "Something catches your eye.",
+    "This is worth the trouble."
+  ]
+}

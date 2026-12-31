@@ -199,15 +199,19 @@ func test_taking_a_case_from_the_docket_keeps_the_book_open_on_the_docket() -> v
 	_free_env(env)
 
 
-func test_the_investigator_fills_the_evidence_pages() -> void:
+func test_questioning_from_the_book_adds_exhibits() -> void:
 	var env := _make_env()
 	var m: Node = env["manager"]
 	m.take_case(7)
-	m.open_case_book("evidence")
-	check(m.current_screen().visible_text().contains("Nothing gathered yet"), "starts empty")
-	m.current_screen().investigate_requested.emit()
-	check(m.collected.size() == m.case_data["clues"].size(), "everything collected")
-	check(m.current_screen().current_tab() == "evidence" and m.current_screen().visible_text().contains("EXHIBIT 1"), "the book reopens on the exhibits")
+	m.open_case_book("witnesses")
+	var witness: Dictionary = {}
+	for w in m.case_data["witnesses"]:
+		if not w["clue_ids"].is_empty():
+			witness = w
+	m.current_screen().question_requested.emit(witness["id"])
+	check(m.has_overlay(), "the interview opens")
+	var r: Dictionary = m.ask_person(witness["id"], witness["tone_best"])
+	check(r["event"] == "story" and m.collected.has(witness["clue_ids"][0]), "the right tone changes the story and adds the exhibit")
 	_free_env(env)
 
 
