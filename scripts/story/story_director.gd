@@ -7,6 +7,17 @@ const PlayerModelScript := preload("res://scripts/player/player_model.gd")
 const WorldClockScript := preload("res://scripts/world/world_clock.gd")
 const CharacterLibrary := preload("res://scripts/world/character_library.gd")
 const StorySetScript := preload("res://scripts/world/story_set.gd")
+const StageActorScript := preload("res://scripts/story/stage_actor.gd")
+
+## Where people stand in the law office (room space). The window is in the east wall, the door
+## in the south wall, the desk faces south and Elias's chair is behind it.
+const OFFICE_WINDOW := Vector3(3.15, 0.0, -1.0)
+const OFFICE_DOOR := Vector3(2.45, 0.0, 2.45)
+const OFFICE_WAIT := Vector3(0.8, 0.0, 0.7)
+const ELIAS_STAND := Vector3(0.0, 0.0, -1.98)    ## in front of his chair, back to it
+const ARTHUR_STAND := Vector3(0.0, 0.0, -0.57)   ## in front of the client chair, back to it
+const ELIAS_SEAT_DROP := 0.0
+const ARTHUR_SEAT_DROP := 0.0
 
 const STAGED := ["scene01", "scene02", "scene03", "scene04", "scene05", "scene06", "scene07", "scene08"]
 ## Scenes played in a small built set, far from the street: which set, and where it stands.
@@ -25,10 +36,14 @@ var clock: Node
 
 var camera: Camera3D
 var _scene := ""
+var _last_line := ""  ## id of the line being shown (used by the render tools)
 var _shot: Dictionary = {}
 var _shot_time := 0.0
 var _cast: Array = []
 var _elias: Node3D
+var _arthur: Node3D
+var _elias_actor: Node
+var _arthur_actor: Node
 var _gestures := 0
 var _sets := {}
 var _active_set: Node3D
@@ -78,6 +93,7 @@ func prepare(scene_id: String) -> void:
 func on_beat(beat: Dictionary) -> void:
 	if String(beat.get("kind", "")) != "line":
 		return
+	_last_line = String(beat.get("id", ""))
 	var spk := String(beat["spk"])
 	match _scene:
 		"scene01":
@@ -86,8 +102,7 @@ func on_beat(beat: Dictionary) -> void:
 				_cut(_city_shot(table[String(beat["id"])]))
 		"scene02":
 			_cut(_office_shot("elias" if spk == "ELIAS" else ("arthur" if spk == "ARTHUR" else "wide")))
-			if spk == "ELIAS" and _elias != null:
-				_move(_elias)
+			_stage_office(String(beat["id"]), spk)
 		"scene03":
 			_cut(_active_set.shot("client" if spk == "WHIT" else ("arthur" if spk == "ARTHUR" else "wide")))
 			_act(spk == "WHIT")
@@ -112,6 +127,9 @@ func _process(delta: float) -> void:
 	t = t * t * (3.0 - 2.0 * t)
 	var pos: Vector3 = (_shot["from"] as Vector3).lerp(_shot["to"], t)
 	var look: Vector3 = (_shot["look_from"] as Vector3).lerp(_shot["look_to"], t)
+	var follow: Variant = _shot.get("follow")
+	if follow is Node3D and is_instance_valid(follow):
+		look = (follow as Node3D).global_position + Vector3(0.0, 0.95, 0.0)
 	camera.look_at_from_position(pos, look)
 
 
@@ -130,6 +148,9 @@ func cleanup(scene_id: String) -> void:
 			n.queue_free()
 	_cast = []
 	_elias = null
+	_arthur = null
+	_elias_actor = null
+	_arthur_actor = null
 	_actor = null
 	_shot = {}
 	if _active_set != null:
@@ -258,27 +279,59 @@ func _enter_office_set() -> void:
 	_elias = CharacterLibrary.new_figure("elias")
 	office.add_child(_elias)
 	_elias.setup("prosecutor", 1947, false, true)
-	_elias.position = Vector3(-0.9, 0.0, -1.6)
-	_elias.rotation.y = -2.52
 	_cast.append(_elias)
-	var arthur: Node3D = PlayerModelScript.new()
-	office.add_child(arthur)
-	arthur.position = Vector3(1.4, 0.0, 1.6)
-	arthur.rotation.y = 0.62 + PI  # the model faces +Z
-	_cast.append(arthur)
+	_arthur = PlayerModelScript.new()
+	office.add_child(_arthur)
+	_cast.append(_arthur)
+	_elias_actor = StageActorScript.attach(_elias)
+	_arthur_actor = StageActorScript.attach(_arthur)
+	if _elias_actor != null:
+		_elias_actor.seat_drop = ELIAS_SEAT_DROP
+		_elias_actor.place(OFFICE_WINDOW, -PI / 2.0)      # at the window, looking out
+	else:
+		_elias.position = Vector3(-0.9, 0.0, -1.6)
+		_elias.rotation.y = -2.52
+	if _arthur_actor != null:
+		_arthur_actor.seat_drop = ARTHUR_SEAT_DROP
+		_arthur_actor.place(OFFICE_DOOR, 0.0)             # just in through the door
+	else:
+		_arthur.position = Vector3(1.4, 0.0, 1.6)
+		_arthur.rotation.y = 0.62 + PI
+
+
+## Scene 2: Arthur comes in, Elias takes his desk, Arthur is told to sit, and at the end they stand.
+func _stage_office(line_id: String, spk: String) -> void:
+	if _elias_actor == null or _arthur_actor == null:
+		return
+	match line_id:
+		"CH01_ELIAS_001":
+			_arthur_actor.walk([OFFICE_WAIT], _arthur_actor.yaw_for(Vector3(-0.8, 0, -2.0)))
+			_elias_actor.turn(PI / 2.0)                   # from the window to the room
+		"CH01_ELIAS_002":
+			_elias_actor.walk_then_sit([Vector3(1.5, 0, -1.98), ELIAS_STAND], PI)
+		"CH01_ARTHUR_002":
+			_arthur_actor.walk_then_sit([Vector3(0.8, 0, -0.55), ARTHUR_STAND], 0.0)
+		"CH01_ELIAS_012":
+			_elias_actor.stand_then_walk([Vector3(1.5, 0, -1.98), Vector3(2.9, 0, -1.0)], -PI / 2.0)
+		"CH01_ELIAS_013":
+			_elias_actor.turn(PI / 2.0)
+		"CH01_ARTHUR_009":
+			_arthur_actor.stand_then_walk([], -PI / 2.0)
+	_elias_actor.talking(spk == "ELIAS")
+	_arthur_actor.talking(false)
 
 
 func _office_shot(kind: String) -> Dictionary:
 	var o := office
 	match kind:
 		"elias":
-			return {"from": o.to_global(Vector3(1.0, 1.55, 0.2)), "to": o.to_global(Vector3(0.8, 1.55, -0.1)),
-					"look_from": o.to_global(Vector3(-0.9, 1.5, -1.6)), "look_to": o.to_global(Vector3(-0.9, 1.5, -1.6)),
-					"seconds": 9.0, "fov": 48.0}
+			return {"from": o.to_global(Vector3(-0.9, 1.5, -0.2)), "to": o.to_global(Vector3(-0.6, 1.5, -0.4)),
+					"look_from": o.to_global(Vector3(0.0, 1.35, -2.0)), "look_to": o.to_global(Vector3(0.0, 1.35, -2.0)),
+					"follow": _elias, "seconds": 9.0, "fov": 55.0}
 		"arthur":
-			return {"from": o.to_global(Vector3(-0.3, 1.5, -1.0)), "to": o.to_global(Vector3(0.0, 1.5, -0.7)),
-					"look_from": o.to_global(Vector3(1.4, 1.55, 1.6)), "look_to": o.to_global(Vector3(1.4, 1.55, 1.6)),
-					"seconds": 9.0, "fov": 50.0}
+			return {"from": o.to_global(Vector3(-1.2, 1.6, -2.3)), "to": o.to_global(Vector3(-0.9, 1.6, -2.0)),
+					"look_from": o.to_global(Vector3(0.0, 1.3, 0.0)), "look_to": o.to_global(Vector3(0.0, 1.3, 0.0)),
+					"follow": _arthur, "seconds": 9.0, "fov": 55.0}
 		_:
 			return {"from": o.to_global(Vector3(3.6, 1.8, 2.7)), "to": o.to_global(Vector3(3.1, 1.7, 2.3)),
 					"look_from": o.to_global(Vector3(-0.3, 1.2, -0.8)), "look_to": o.to_global(Vector3(-0.3, 1.2, -0.8)),

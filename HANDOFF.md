@@ -267,3 +267,13 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - **Draft text (not from the script, rewrite freely):** witness names Nora Quill and Gus Halloran, Leonard Pike (herring), Whitmore's hidden secret (grey-suit man near Room 214), all clue texts, spot labels and spot flavour lines. Mercer's and the receptionist's statements reuse the script's facts.
 - `story_missions.gd` steps: client (scene03) → case filed → hotel (scene04, grants clue c1) → search 2 spots at the hotel → Mercer (scene05) → search 1 spot at Caldwell's building → courthouse cutscenes (06, 07) → real trial (step `defend`, ends when the case is in the ledger) → scene08 at the office.
 - Not done: the scene04 choice does not map to interview tones; the interview replies have no voice clips; trial cross-examination does not exist.
+
+## Staged acting (scene 2 first)
+- Mixamo clips in `assets/characters/lawyer/anims/`: Standard_Walk, Stand_To_Sit, Sitting_Idle_1, Sitting_Talking, Sit_To_Stand, Cocky_Head_Turn.
+- `scripts/story/stage_clips.gd` retargets them by plain bone name onto any Mixamo rig (Arthur: `mixamorig7_Hips`, Elias: `mixamorig_Hips_01`). Walk and seated loops are in place; sit/stand keep the hips travel (`offsets`).
+- `scripts/story/stage_actor.gd`: `walk`, `walk_then_sit`, `stand_then_walk`, `turn`, `talking`, `snap` (an interrupted action jumps to its end, so tapping through dialogue never leaves someone half-way). `StageActor.attach(figure)` works for a ModelFigure or the PlayerModel.
+- `ModelFigure.enable_stage_clips()` switches off the code-made nods/gestures for that figure.
+- Scene 2 blocking is in `story_director._stage_office` (keyed by line id); positions are the `OFFICE_*`, `ELIAS_STAND`, `ARTHUR_STAND` constants. Cameras follow the actors.
+- `law_office.gd`: desk chair now faces the desk and sits at z -2.45; the client chair is square in front of the desk at z -0.1 (the second client chair is unchanged).
+- Render checks: `tools/capture_office_layout.gd` (top/door view of the seats) and `tools/capture_stage.gd` (plays scene 2 and saves /tmp/st_*.png).
+- Not done: no standing idle clip for Elias (he holds a still pose), no "slide the file" clip, other scenes are not choreographed yet.

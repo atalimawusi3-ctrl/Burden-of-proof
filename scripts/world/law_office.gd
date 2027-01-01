@@ -268,9 +268,10 @@ func _build_desk() -> void:
 
 
 func _build_chairs() -> void:
-	_chair(Vector3(0.0, 0.0, -2.15), 0.0, Color("#5a2a22"), true)
+	# The desk chair faces the desk (south); the main client chair sits square in front of it.
+	_chair(Vector3(0.0, 0.0, -2.45), PI, Color("#5a2a22"), true)
 	_chair(Vector3(-1.45, 0.0, 0.5), -0.3, Color("#3a3f2c"), false)
-	_chair(Vector3(1.45, 0.0, 0.5), 0.3, Color("#3a3f2c"), false)
+	_chair(Vector3(0.0, 0.0, -0.1), 0.0, Color("#3a3f2c"), false)
 
 
 ## A chair that faces north (toward -z) when rotation is zero.

@@ -6,6 +6,7 @@ extends Node3D
 ## Like CourtFigure it faces -Z; the model inside is turned to match.
 
 const CharacterLibrary := preload("res://scripts/world/character_library.gd")
+const StageClips := preload("res://scripts/story/stage_clips.gd")
 
 var role := ""
 var kind := ""
@@ -23,6 +24,8 @@ var _dirty := true
 var _anim: AnimationPlayer      ## the model's own clips (Idle, Nod, Speak...), when it has them
 var _procedural := false        ## true while code poses the bones instead of a clip
 var _resume := 0                ## bumps on every gesture so an older one does not end a newer one
+var stage_mode := false         ## a story scene drives this figure with the Mixamo stage clips
+var stage: Dictionary = {}      ## what StageClips.install returned
 
 
 func setup(figure_kind: String, _seed_value: int, is_seated: bool, is_animated := false) -> void:
@@ -241,10 +244,34 @@ func _give_back() -> void:
 		_pitch = 0.0
 		_yaw = 0.0
 		_raise = 0.0
-		_play("Idle")
+		_play("Idle" if _anim.has_animation("Idle") else "stage/stand_idle")
+
+
+## Gives this figure a player for the story's stage clips (walk, sit, stand, talk). After this the
+## clips own the bones and the code-made nods and gestures are switched off.
+func enable_stage_clips() -> AnimationPlayer:
+	if stage_mode:
+		return _anim
+	if skeleton == null or model == null:
+		return null
+	var player := AnimationPlayer.new()
+	player.name = "StagePlayer"
+	model.add_child(player)
+	player.root_node = NodePath("..")
+	stage = StageClips.install(player, skeleton)
+	if stage["hips"] < 0:
+		player.queue_free()
+		return null
+	stage_mode = true
+	_anim = player
+	_procedural = false
+	player.play("stage/stand_idle")
+	return player
 
 
 func nod() -> void:
+	if stage_mode:
+		return
 	if has_clip("Nod"):
 		play_clip("Nod")
 		return
@@ -257,6 +284,8 @@ func nod() -> void:
 
 
 func shake() -> void:
+	if stage_mode:
+		return
 	if has_clip("Head_turn"):
 		play_clip("Head_turn")
 		return
@@ -269,6 +298,8 @@ func shake() -> void:
 
 
 func gesture() -> void:
+	if stage_mode:
+		return
 	for clip in ["Speak", "Greet"]:
 		if has_clip(clip):
 			play_clip(clip)
