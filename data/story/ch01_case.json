@@ -1,0 +1,262 @@
+{
+	"story_id": "ch01",
+	"attempt": 0,
+	"seed": 1947001,
+	"crime": {
+		"id": "murder",
+		"label": "murder"
+	},
+	"summary": "Samuel Whitmore, an accountant, stands accused of murdering Henry Caldwell, a city accounts examiner found dead in his apartment three nights ago.",
+	"client": {
+		"id": "client",
+		"name": "Samuel Whitmore"
+	},
+	"culprit": {
+		"id": "culprit",
+		"name": "Mr. Sloane"
+	},
+	"other": {
+		"id": "other",
+		"name": "Leonard Pike"
+	},
+	"prosecutor": {
+		"id": "p_reed",
+		"name": "Thomas Reed",
+		"weak_objection_chance": 0.2
+	},
+	"client_guilty": false,
+	"state_weak": false,
+	"client_lies": true,
+	"trial_days": 3,
+	"trial": {
+		"threshold": 70,
+		"start_jury": 35,
+		"max_turns": 8,
+		"patience": 100,
+		"facts_start": 15,
+		"tricks_start": 47
+	},
+	"client_profile": {
+		"opening": "\"I did not kill Henry. Find his ledger. That is all I ask.\"",
+		"confession": "",
+		"lie": "\"I told you I left the Argent when Henry did not show. I did not. I saw a man in a grey suit go up the back stairs toward Room 214. I was afraid, so I ran.\"",
+		"tone_best": "gentle",
+		"tone_worst": "push",
+		"demeanour": "Exhausted and jumpy. He answers fast, then looks at the door."
+	},
+	"scenes": [
+		{
+			"id": "s1",
+			"name": "the Argent Hotel",
+			"site": "ArgentHotel",
+			"spots": [
+				{
+					"id": "s1p1",
+					"label": "the front desk register",
+					"clue_id": "c4",
+					"empty": "The register is full of names that mean nothing to you yet.",
+					"cost": 0.0
+				},
+				{
+					"id": "s1p2",
+					"label": "the door of Room 214",
+					"clue_id": "",
+					"empty": "The door is locked. Through the keyhole there is only dust and a bare bed.",
+					"cost": 0.0
+				},
+				{
+					"id": "s1p3",
+					"label": "the service corridor",
+					"clue_id": "",
+					"empty": "Mop buckets and a cold radiator. No help here.",
+					"cost": 1.0
+				},
+				{
+					"id": "s1p4",
+					"label": "the key rack behind the desk",
+					"clue_id": "",
+					"empty": "Every key is where it should be except one. You write that down anyway.",
+					"cost": 0.0
+				}
+			]
+		},
+		{
+			"id": "s2",
+			"name": "Henry Caldwell's apartment building",
+			"site": "CrimeScene",
+			"spots": [
+				{
+					"id": "s2p1",
+					"label": "the doorman's booth",
+					"clue_id": "",
+					"empty": "A crossword, half finished, and a cold cup of coffee.",
+					"cost": 0.0
+				},
+				{
+					"id": "s2p2",
+					"label": "the stairwell",
+					"clue_id": "",
+					"empty": "Chalk marks and a cigarette end. The police were thorough here.",
+					"cost": 1.0
+				},
+				{
+					"id": "s2p3",
+					"label": "Caldwell's desk in the apartment",
+					"clue_id": "c5",
+					"empty": "Drawers pulled out, papers gone. Whoever came first took the useful things.",
+					"cost": 1.0
+				},
+				{
+					"id": "s2p4",
+					"label": "the mailboxes in the hall",
+					"clue_id": "",
+					"empty": "Bills and a seed catalogue. Caldwell never opened any of it.",
+					"cost": 0.0
+				}
+			]
+		}
+	],
+	"witnesses": [
+		{
+			"id": "w1",
+			"name": "Nora Quill",
+			"reliability": 0.8,
+			"background": "Hotel receptionist at the Argent.",
+			"bias": "Worried about losing her job if the hotel is dragged in.",
+			"impairment": "",
+			"demeanour": "Polite and careful, and she glances at the manager's door before every answer.",
+			"first_version": "Mr. Caldwell stayed with us now and then. I do not recall anything else.",
+			"statement": "Mr. Caldwell left an envelope for a gentleman who asked the right question: ask what happened to Room 214. The records say that room has never been occupied.",
+			"clue_ids": [
+				"c1"
+			],
+			"tone_best": "gentle",
+			"tone_worst": "push"
+		},
+		{
+			"id": "w2",
+			"name": "Detective Frank Mercer",
+			"reliability": 0.7,
+			"background": "Lead detective on the Caldwell case.",
+			"bias": "Certain he has the right man and wants the case closed.",
+			"impairment": "",
+			"demeanour": "Blunt and tired. He respects a straight question and resents a soft one.",
+			"first_version": "Go home, counsellor. The case is closed as far as I am concerned.",
+			"statement": "The two witnesses changed their statements the morning after a man in a grey suit visited the station. I would bet he was behind this.",
+			"clue_ids": [
+				"c2",
+				"c6"
+			],
+			"tone_best": "push",
+			"tone_worst": "gentle"
+		},
+		{
+			"id": "w3",
+			"name": "Gus Halloran",
+			"reliability": 0.85,
+			"background": "Night doorman at Caldwell's building.",
+			"bias": "Nervous around police since he was once questioned himself.",
+			"impairment": "",
+			"demeanour": "Slow and friendly, and he will tell you more if you let him talk.",
+			"first_version": "I see a lot of people come and go. I don't pay them much mind.",
+			"statement": "A man in a grey suit with a silver tie left the building at a quarter to midnight the night Mr. Caldwell died. He did not sign the book.",
+			"clue_ids": [
+				"c3"
+			],
+			"tone_best": "press",
+			"tone_worst": "push"
+		}
+	],
+	"clues": [
+		{
+			"id": "c1",
+			"role": "key",
+			"text": "Caldwell left an envelope at the Argent Hotel for anyone who asked about Room 214.",
+			"found_at": "w1",
+			"skill": "persuasion",
+			"type": "document",
+			"weight": 15,
+			"points_to": "culprit",
+			"flaw": "",
+			"curable": true,
+			"relevance": "strong",
+			"quote": "",
+			"reason": ""
+		},
+		{
+			"id": "c2",
+			"role": "key",
+			"text": "Detective Mercer confirms two witnesses changed their statements the morning after a man in a grey suit visited the station.",
+			"found_at": "w2",
+			"skill": "persuasion",
+			"type": "testimony",
+			"weight": 14,
+			"points_to": "culprit",
+			"flaw": "hearsay",
+			"curable": true,
+			"relevance": "strong",
+			"quote": "They changed their minds the morning after a man in a grey suit came by.",
+			"reason": ""
+		},
+		{
+			"id": "c3",
+			"role": "key",
+			"text": "The night doorman saw a man in a grey suit and silver tie leave Caldwell's building at a quarter to midnight.",
+			"found_at": "w3",
+			"skill": "perception",
+			"type": "testimony",
+			"weight": 14,
+			"points_to": "culprit",
+			"flaw": "",
+			"curable": true,
+			"relevance": "strong",
+			"quote": "Grey suit, silver tie. Did not sign the book.",
+			"reason": ""
+		},
+		{
+			"id": "c4",
+			"role": "alibi",
+			"text": "The Argent's register shows Samuel Whitmore signed in on Monday evening and was still in the lobby after ten.",
+			"found_at": "s1",
+			"skill": "logic",
+			"type": "document",
+			"weight": 12,
+			"points_to": "client",
+			"flaw": "",
+			"curable": true,
+			"relevance": "strong",
+			"quote": "",
+			"reason": ""
+		},
+		{
+			"id": "c5",
+			"role": "herring",
+			"text": "Caldwell argued with a fellow examiner, Leonard Pike, over a missing audit file.",
+			"found_at": "s2",
+			"skill": "persuasion",
+			"type": "document",
+			"weight": 5,
+			"points_to": "other",
+			"flaw": "",
+			"curable": true,
+			"relevance": "weak",
+			"quote": "",
+			"reason": ""
+		},
+		{
+			"id": "c6",
+			"role": "trap",
+			"text": "Mercer says it has Mr. Sloane written all over it, though he cannot say why.",
+			"found_at": "w2",
+			"skill": "persuasion",
+			"type": "testimony",
+			"weight": 17,
+			"points_to": "culprit",
+			"flaw": "speculation",
+			"curable": false,
+			"relevance": "strong",
+			"quote": "I can't prove it, but that man is behind this.",
+			"reason": "The detective guesses. A guess is not evidence."
+		}
+	]
+}

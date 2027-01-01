@@ -238,6 +238,39 @@ func take_case(seed_value: int) -> bool:
 	return true
 
 
+## Takes a hand-written story case (data/story/<id>_case.json) instead of a generated one.
+func take_story_case(story_id: String) -> bool:
+	var seed_value: int = CaseGeneratorScript.story_seed(story_id)
+	if seed_value == 0:
+		return false
+	return take_case(seed_value)
+
+
+func has_story_case(story_id: String) -> bool:
+	var seed_value: int = CaseGeneratorScript.story_seed(story_id)
+	return seed_value != 0 and not case_data.is_empty() and int(case_data.get("seed", 0)) == seed_value
+
+
+## True once the story case has gone to a verdict (or been settled) and is in the ledger.
+func story_case_closed(story_id: String) -> bool:
+	var seed_value: String = str(CaseGeneratorScript.story_seed(story_id))
+	for entry in closed_cases:
+		if String(entry["seed"]) == seed_value:
+			return true
+	return false
+
+
+## Hands the player a clue the story gives them (an envelope left at the desk, say).
+func grant_clue(clue_id: String) -> void:
+	if clue_id in collected:
+		return
+	for clue in case_data.get("clues", []):
+		if clue["id"] == clue_id:
+			collected.append(clue_id)
+			case_changed.emit()
+			return
+
+
 func _reset_case_work() -> void:
 	collected = []
 	interviews = {}

@@ -22,7 +22,48 @@ const FACTS_START_STRONG_STATE := 15
 const TRICKS_START := 47
 
 
+## Hand-written story cases live in data/story and are keyed by a reserved seed, so
+## saving and loading (which rebuild a case from its seed) work for them unchanged.
+const STORY_CASES := {1947001: "res://data/story/ch01_case.json"}
+const KEEP_FLOAT := ["cost", "reliability", "weak_objection_chance"]
+
+
+static func story_seed(story_id: String) -> int:
+	for k in STORY_CASES:
+		if String(STORY_CASES[k]).contains("/%s_case" % story_id):
+			return int(k)
+	return 0
+
+
+static func load_story_case(seed_value: int) -> Dictionary:
+	var f := FileAccess.open(String(STORY_CASES[seed_value]), FileAccess.READ)
+	if f == null:
+		return {}
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return _ints(parsed, "") as Dictionary
+
+
+static func _ints(v: Variant, key: String) -> Variant:
+	if v is Dictionary:
+		var out := {}
+		for k in v:
+			out[k] = _ints(v[k], String(k))
+		return out
+	if v is Array:
+		var arr: Array = []
+		for e in v:
+			arr.append(_ints(e, key))
+		return arr
+	if v is float and not KEEP_FLOAT.has(key) and is_equal_approx(v, round(v)):
+		return int(v)
+	return v
+
+
 static func generate(seed_value: int) -> Dictionary:
+	if STORY_CASES.has(seed_value):
+		return load_story_case(seed_value)
 	for attempt in range(MAX_ATTEMPTS):
 		var c: Dictionary = _build(seed_value, attempt)
 		var report: Dictionary = Validator.validate(c)

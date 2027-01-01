@@ -16,14 +16,26 @@ const POLL_SECONDS := 0.25
 const OPENING_DONE_SCENE := "scene02"
 const READ_CASE_FILE_TEXT := "Read the case file on your desk"
 
+const STORY_ID := "ch01"
+## "grants": clues handed over when all of the step's scenes have been seen.
+## "spots": the player must have searched this many spots in the scene `scene` before the step is over.
+## "until_closed": the step is over once the story case has a verdict.
 const STEPS := [
 	{"id": "client", "site": "Detention", "scenes": ["scene03"],
 		"text": "Meet your client at the County Detention Office"},
-	{"id": "hotel", "site": "ArgentHotel", "scenes": ["scene04", "scene05"],
+	{"id": "hotel", "site": "ArgentHotel", "scenes": ["scene04"], "grants": ["c1"],
 		"text": "Investigate the Argent Hotel"},
+	{"id": "search", "site": "ArgentHotel", "scenes": [], "spots": 2, "scene": "s1",
+		"text": "Search the Argent Hotel (walk up and tap a spot), or question your client from the case book"},
+	{"id": "mercer", "site": "ArgentHotel", "scenes": ["scene05"],
+		"text": "Find Detective Mercer at the Argent Hotel"},
+	{"id": "prepare", "site": "CrimeScene", "scenes": [], "spots": 1, "scene": "s2",
+		"text": "Search Henry Caldwell's building before the trial"},
 	{"id": "trial", "site": "Courthouse", "scenes": ["scene06", "scene07"],
 		"text": "Go to the County Courthouse"},
-	{"id": "verdict", "site": "Office", "scenes": ["scene08"], "after_verdict": true,
+	{"id": "defend", "site": "Courthouse", "scenes": [], "until_closed": true, "no_autoplay": true,
+		"text": "Defend Samuel Whitmore in court"},
+	{"id": "verdict", "site": "Office", "scenes": ["scene08"],
 		"text": "Take a case at your office, gather evidence and win it in court"},
 ]
 
@@ -35,7 +47,6 @@ var read_progress := true  ## tests turn this off and set `seen` and `case_file_
 var seen: Array = []
 var case_file_read := false
 
-var _verdict_arrived := false
 var _poll := 0.0
 
 
@@ -52,6 +63,7 @@ func refresh() -> void:
 	if read_progress:
 		seen = StoryDataScript.seen_scenes()
 		case_file_read = StoryDataScript.case_file_examined()
+	sync_case()
 	_update_objective()
 
 
@@ -68,10 +80,53 @@ func current_step() -> int:
 	if not _opening_over() or _waiting_for_case_file():
 		return -1
 	for i in STEPS.size():
-		for id in STEPS[i]["scenes"]:
-			if not (id in seen):
-				return i
+		if not _step_done(STEPS[i]):
+			return i
 	return STEPS.size()
+
+
+func _step_done(step: Dictionary) -> bool:
+	for id in step["scenes"]:
+		if not (id in seen):
+			return false
+	if step.has("spots") and _spots_searched(String(step["scene"])) < int(step["spots"]):
+		return false
+	if bool(step.get("until_closed", false)) and not (cases != null and cases.story_case_closed(STORY_ID)):
+		return false
+	return true
+
+
+func _spots_searched(scene_id: String) -> int:
+	if cases == null:
+		return 0
+	var n := 0
+	for spot_id in cases.spots_searched:
+		if String(spot_id).begins_with(scene_id + "p"):
+			n += 1
+	return n
+
+
+## Keeps the story case in step with how far the player has got: it is filed once the client has
+## been met, and clues the story hands over are added to the evidence.
+func sync_case() -> void:
+	if cases == null or "scene03" not in seen:
+		return
+	if not cases.has_story_case(STORY_ID) and not cases.story_case_closed(STORY_ID):
+		if cases.case_data.is_empty():
+			cases.take_story_case(STORY_ID)
+	if not cases.has_story_case(STORY_ID):
+		return
+	for step in STEPS:
+		if step.has("grants") and _scenes_seen(step):
+			for clue_id in step["grants"]:
+				cases.grant_clue(String(clue_id))
+
+
+func _scenes_seen(step: Dictionary) -> bool:
+	for id in step["scenes"]:
+		if not (id in seen):
+			return false
+	return true
 
 
 func step_data() -> Dictionary:
@@ -122,10 +177,9 @@ func try_trigger() -> bool:
 	var step := step_data()
 	if step.is_empty() or cases == null:
 		return false
-	if bool(step.get("after_verdict", false)):
-		if not _verdict_arrived:
-			return false
-	elif String(cases.active_site) != String(step["site"]):
+	if step["scenes"].is_empty() or bool(step.get("no_autoplay", false)):
+		return false
+	if String(cases.active_site) != String(step["site"]):
 		return false
 	if not cases.can_play_story():
 		return false
@@ -142,6 +196,5 @@ func _on_scene_finished(_result: Dictionary) -> void:
 
 
 func _on_case_finished(_verdict: Dictionary) -> void:
-	var step := step_data()
-	if not step.is_empty() and bool(step.get("after_verdict", false)):
-		_verdict_arrived = true
+	await get_tree().process_frame
+	refresh()

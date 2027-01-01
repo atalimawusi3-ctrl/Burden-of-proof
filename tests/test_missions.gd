@@ -16,6 +16,23 @@ class FakeCases:
 	var active_site := ""
 	var can_play := true
 	var played: Array = []  ## every list of scene ids that play_story was given
+	var spots_searched: Array = []
+	var case_data: Dictionary = {}
+	var closed := false
+	var granted: Array = []
+
+	func has_story_case(_id: String) -> bool:
+		return not case_data.is_empty()
+
+	func story_case_closed(_id: String) -> bool:
+		return closed
+
+	func take_story_case(_id: String) -> bool:
+		case_data = {"seed": 1947001}
+		return true
+
+	func grant_clue(id: String) -> void:
+		granted.append(id)
 
 	func can_play_story() -> bool:
 		return can_play
@@ -69,21 +86,46 @@ func test_the_first_mission_waits_for_the_case_file() -> void:
 	_free(env)
 
 
+func _step_id(missions: Node) -> String:
+	return String(missions.step_data().get("id", "done"))
+
+
 func test_the_chapter_runs_in_order_from_the_seen_scenes() -> void:
 	var env := _make(OPENING)
 	var missions: Node = env["missions"]
-	var order := {}
-	for seen in [
-			OPENING,
-			OPENING + ["scene03"],
-			OPENING + ["scene03", "scene04", "scene05"],
-			OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07"],
-			OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07", "scene08"]]:
-		missions.seen = seen
-		order[seen.size()] = missions.current_step()
-	check(order[2] == 0 and order[3] == 1 and order[5] == 2 and order[7] == 3 and order[8] == 4, "steps advance 0,1,2,3, then done")
+	var cases: FakeCases = env["cases"]
+	check(_step_id(missions) == "client", "the client comes first")
+	missions.seen = OPENING + ["scene03"]
+	check(_step_id(missions) == "hotel", "then the hotel")
 	missions.seen = OPENING + ["scene03", "scene04"]
-	check(missions.current_step() == 1, "a half-seen mission stays current")
+	check(_step_id(missions) == "search", "the hotel must be searched before Mercer")
+	cases.spots_searched = ["s1p1"]
+	check(_step_id(missions) == "search", "one spot is not enough")
+	cases.spots_searched = ["s1p1", "s1p2"]
+	check(_step_id(missions) == "mercer", "two spots open the Mercer scene")
+	missions.seen = OPENING + ["scene03", "scene04", "scene05"]
+	check(_step_id(missions) == "prepare", "then the building is searched")
+	cases.spots_searched = ["s1p1", "s1p2", "s2p3"]
+	check(_step_id(missions) == "trial", "then the courthouse")
+	missions.seen = OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07"]
+	check(_step_id(missions) == "defend", "the real trial is played, not skipped")
+	cases.closed = true
+	check(_step_id(missions) == "verdict", "a verdict opens the last scene")
+	missions.seen = OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07", "scene08"]
+	check(missions.current_step() == MissionsScript.STEPS.size(), "then the chapter is done")
+	_free(env)
+
+
+func test_the_story_case_is_filed_and_clues_granted() -> void:
+	var env := _make(OPENING + ["scene03"])
+	var missions: Node = env["missions"]
+	var cases: FakeCases = env["cases"]
+	missions.refresh()
+	check(not cases.case_data.is_empty(), "the story case is filed once the client is met")
+	check(cases.granted.is_empty(), "no clue before the hotel scene")
+	missions.seen = OPENING + ["scene03", "scene04"]
+	missions.refresh()
+	check(cases.granted == ["c1"], "the envelope is granted after the hotel scene")
 	_free(env)
 
 
@@ -96,6 +138,8 @@ func test_the_minimap_points_at_the_current_place() -> void:
 	missions.seen = OPENING + ["scene03"]
 	missions.refresh()
 	check(map.target_site == "ArgentHotel", "then the Argent Hotel")
+	env["cases"].closed = true
+	env["cases"].spots_searched = ["s1p1", "s1p2", "s2p3"]
 	missions.seen = OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07", "scene08"]
 	missions.refresh()
 	check(map.target_site == "" and map.objective_text == "", "the map is clear when the chapter is done")
@@ -123,7 +167,9 @@ func test_only_the_unseen_scenes_of_a_mission_play() -> void:
 	var env := _make(OPENING + ["scene03", "scene04"])
 	var cases: FakeCases = env["cases"]
 	cases.active_site = "ArgentHotel"
-	check(env["missions"].try_trigger(), "the hotel mission starts")
+	check(not env["missions"].try_trigger(), "Mercer waits until the hotel is searched")
+	cases.spots_searched = ["s1p1", "s1p2"]
+	check(env["missions"].try_trigger(), "the Mercer scene starts")
 	check(cases.played == [["scene05"]], "only scene 5 is left to play")
 	_free(env)
 
@@ -131,6 +177,7 @@ func test_only_the_unseen_scenes_of_a_mission_play() -> void:
 func test_the_courthouse_plays_the_two_trial_scenes() -> void:
 	var env := _make(OPENING + ["scene03", "scene04", "scene05"])
 	var cases: FakeCases = env["cases"]
+	cases.spots_searched = ["s1p1", "s1p2", "s2p3"]
 	cases.active_site = "Courthouse"
 	check(env["missions"].try_trigger(), "the courthouse mission starts")
 	check(cases.played == [["scene06", "scene07"]], "scenes 6 and 7 play, scene 8 waits")
@@ -141,21 +188,15 @@ func test_the_last_scene_waits_for_a_verdict() -> void:
 	var env := _make(OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07"])
 	var missions: Node = env["missions"]
 	var cases: FakeCases = env["cases"]
+	cases.spots_searched = ["s1p1", "s1p2", "s2p3"]
 	cases.active_site = "Office"
 	check(not missions.try_trigger(), "standing at the office is not enough")
-	cases.case_finished.emit({"result": "won"})
+	cases.active_site = "Courthouse"
+	check(not missions.try_trigger(), "the trial itself is not a cutscene")
+	cases.closed = true
+	cases.active_site = "Office"
 	check(missions.try_trigger(), "the verdict starts scene 8")
 	check(cases.played == [["scene08"]], "scene 8 plays")
-	_free(env)
-
-
-func test_a_verdict_before_the_last_mission_does_not_count() -> void:
-	var env := _make(OPENING + ["scene03"])
-	var missions: Node = env["missions"]
-	var cases: FakeCases = env["cases"]
-	cases.case_finished.emit({"result": "won"})
-	missions.seen = OPENING + ["scene03", "scene04", "scene05", "scene06", "scene07"]
-	check(not missions.try_trigger(), "an early verdict does not skip ahead to scene 8")
 	_free(env)
 
 
