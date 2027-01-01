@@ -151,6 +151,7 @@ func test_every_big_batch_sits_in_a_chunk() -> void:
 		expected += 1
 	expected += city.SouthScript.blocks_in(city.south).size()
 	expected += city.placed_props.get_child_count()
+	expected += 1  # the courthouse
 	check(registered == expected, "every facade, vehicle, prop and block batch is registered (%d of %d)" % [registered, expected])
 	city.free()
 

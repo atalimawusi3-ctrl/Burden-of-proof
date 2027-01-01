@@ -176,8 +176,8 @@ func _city_shot(kind: String) -> Dictionary:
 	var c := _site("Courthouse")
 	match kind:
 		"courthouse":
-			return {"from": c + Vector3(55, 50, 55), "to": c + Vector3(34, 40, 36),
-					"look_from": c + Vector3(0, 8, 0), "look_to": c + Vector3(0, 8, 0), "seconds": 16.0, "fov": 55.0}
+			return {"from": c + Vector3(40, 26, -42), "to": c + Vector3(24, 16, -28),
+					"look_from": c + Vector3(0, 4, 28), "look_to": c + Vector3(0, 4, 28), "seconds": 16.0, "fov": 55.0}
 		"street":
 			return {"from": p + Vector3(12, 2.6, -17), "to": p + Vector3(4, 2.1, -9),
 					"look_from": p + Vector3(0, 3.5, 0), "look_to": p + Vector3(0, 3.2, 0), "seconds": 18.0, "fov": 60.0}

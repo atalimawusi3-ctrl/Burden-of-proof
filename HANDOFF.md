@@ -255,3 +255,9 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - **Guilty client** (`guilty_options_screen.gd`, `resolve_guilty`): guilt is known after a confession or 2+ state key clues. Plead down (+3 rep, +$70, +1 integrity), withdraw (-3 rep, +1 integrity), defend the facts (trial `mode: facts`, wins only against a weak state case) or tricks (`mode: tricks`, +$250 but 35% to be exposed, -2 integrity). `integrity` is saved and is the counter for the endings. Ledger results can now be won/lost/plea/withdrawn.
 - Validator checks scene spots, tones, guilty-case winnability. Tests: `tests/test_case_work.gd`. Capture: `tools/capture_casework.gd`.
 - Not verified on device: walking up to a scene site and the prompt; the interview and spot screens on a phone.
+
+## 1940s courthouse (exterior and trial room)
+
+- `assets/city/courthouse_1940s.glb` (uploaded model, three.js-generated like the other props): `city.gd` replaces the old block courthouse with it (exterior, lawn squeezed to fit; entrance faces the road; intro flyover updated). Patch came from the user's `courthouse_update.zip`.
+- `courtroom.gd` no longer builds the room from boxes: it loads the same file, drops the `lobby` and `chambers` groups, and mirrors/shifts the rest (`ROOM_OFFSET`, scale x -1) so the old staging layout still holds (bench north, jury east, entry south). New people positions, gallery benches, lights and six camera shots were retuned to this room. The Reporter figure is gone (the model has one clerk desk). The outer shell stays because it holds the north/east walls and the ceiling.
+- Not checked: the room on a phone (about 13k triangles for the room, plus figures), and the exterior seen from the street on a phone.

@@ -30,7 +30,7 @@ func _meshes(node: Node) -> Array:
 func test_the_room_has_its_people() -> void:
 	var room := _room()
 	check(room.jurors.size() == 12, "twelve jurors")
-	for n in ["Judge", "Clerk", "Reporter", "Witness", "Prosecutor", "Bailiff", "DefenseLawyer"]:
+	for n in ["Judge", "Clerk", "Witness", "Prosecutor", "Bailiff", "DefenseLawyer"]:
 		check(room.get_node_or_null(n) != null, "%s is in the room" % n)
 	check(room.get_node("Spectator1") != null, "there is a gallery")
 	var seats := {}

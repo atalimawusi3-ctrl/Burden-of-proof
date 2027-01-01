@@ -17,6 +17,10 @@ const PropsScript := preload("res://scripts/world/city_props.gd")
 const TexturesScript := preload("res://scripts/world/city_textures.gd")
 const BUILDING_TINT_SEED := 1947
 const CITY_PATH := "res://assets/city/city.glb"
+## The walk-in courthouse that replaces the block model's one. It faces +z with its ground at y = -1.2,
+## so it is turned to face the road and raised until its lawn lies on the ground.
+const COURTHOUSE_PATH := "res://assets/city/courthouse_1940s.glb"
+const COURTHOUSE_ORIGIN := Vector3(0.0, 1.22, 143.5)
 const SITE_PREFIX := "SITE_"
 const SITE_RADIUS := 4.0
 
@@ -66,6 +70,7 @@ var south: Node3D
 
 ## The user's hand-placed models (marquee, statue, crane, boats, cargo, plaza furniture), one group per chunk cell.
 var placed_props: Node3D
+var courthouse: Node3D
 var _pool_material: StandardMaterial3D
 var _pools: MultiMeshInstance3D
 var _glow_materials: Array[BaseMaterial3D] = []
@@ -78,6 +83,7 @@ func _ready() -> void:
 		return
 	_model = (load(CITY_PATH) as PackedScene).instantiate()
 	add_child(_model)
+	_remove_old_courthouse()   # first, so no glass or collision is made from it
 	_lighten_black_glass()
 	_split_unlit_glass()
 	_remove_old_cars()   # before the collision is built, so the old cars are not solid either
@@ -92,6 +98,7 @@ func _ready() -> void:
 	_add_markings()
 	_add_south_district()
 	_add_placed_props()
+	_add_courthouse()
 	_add_vehicles()
 	_add_facades()
 	_collect_glow_materials()
@@ -364,6 +371,8 @@ func _chunk_world() -> void:
 	if placed_props != null:
 		chunks.adopt(placed_props)
 	chunks.adopt(_vehicle_pictures)
+	if courthouse != null:
+		chunks.register(WorldLayout.cell_of(Vector2(COURTHOUSE_ORIGIN.x, COURTHOUSE_ORIGIN.z)), courthouse)
 	for child in get_children():
 		if child.name == "PropModels":
 			chunks.adopt(child)
@@ -377,6 +386,25 @@ func _add_south_district() -> void:
 func _add_placed_props() -> void:
 	placed_props = PlacedPropsScript.build()
 	add_child(placed_props)
+
+
+func _remove_old_courthouse() -> void:
+	for node in _model.find_children("Courthouse_*", "MeshInstance3D", true, false):
+		node.get_parent().remove_child(node)
+		node.free()
+
+
+func _add_courthouse() -> void:
+	courthouse = (load(COURTHOUSE_PATH) as PackedScene).instantiate()
+	courthouse.name = "Courthouse1940s"
+	courthouse.position = COURTHOUSE_ORIGIN
+	courthouse.rotation.y = PI
+	add_child(courthouse)
+	# The lawn is 70 m deep and would cross the road and the map edge: squeeze it to fit between them.
+	var lawn := courthouse.find_child("exterior_grass", true, false) as Node3D
+	if lawn != null:
+		lawn.scale.z = 0.8
+		lawn.position.z = 6.3
 
 
 func _add_markings() -> void:
