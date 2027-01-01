@@ -87,11 +87,7 @@ func on_beat(beat: Dictionary) -> void:
 		"scene02":
 			_cut(_office_shot("elias" if spk == "ELIAS" else ("arthur" if spk == "ARTHUR" else "wide")))
 			if spk == "ELIAS" and _elias != null:
-				_gestures += 1
-				if _gestures % 3 == 0:
-					_elias.nod()
-				else:
-					_elias.gesture()
+				_move(_elias)
 		"scene03":
 			_cut(_active_set.shot("client" if spk == "WHIT" else ("arthur" if spk == "ARTHUR" else "wide")))
 			_act(spk == "WHIT")
@@ -241,15 +237,20 @@ func _place(person: Node3D, mark_name: String, is_player_model: bool) -> void:
 	_cast.append(person)
 
 
-## The speaker moves a little: a gesture, and every third line a nod.
+## The speaker stays still, with a small nod every fourth line. A model with its own Speak or
+## Greet clip uses that instead; the stiff code-made arm raise is not used for speech any more.
 func _act(speaking: bool) -> void:
-	if not speaking or _actor == null or not _actor.has_method("gesture"):
+	if not speaking or _actor == null:
 		return
+	_move(_actor)
+
+
+func _move(who: Node3D) -> void:
 	_gestures += 1
-	if _gestures % 3 == 0:
-		_actor.nod()
-	else:
-		_actor.gesture()
+	if who.has_method("has_clip") and (who.has_clip("Speak") or who.has_clip("Greet")):
+		who.gesture()
+	elif _gestures % 4 == 0 and who.has_method("nod"):
+		who.nod()
 
 
 func _enter_office_set() -> void:
