@@ -10,7 +10,7 @@ Run tests: `./run_tests.sh` (headless; 183 tests, 0 failed at last run). Expecte
 - Story system for Chapter One ("The Last Witness"), voice script from the user's PDF:
   - `data/story/ch01.json`: 8 scenes, 159 lines, plus `clips` map (line id -> clip ids). Lines without an entry play as text only.
   - `scripts/story/story_data.gd`, `dialogue_runner.gd`, `story_director.gd`; `scripts/ui/dialogue_box.gd` (subtitles, choices, voice, Auto/Skip, `cinematic` mode).
-  - `audio/voice/CH01/<speaker>/CH01_<SPK>_NNN.mp3`: the user's clips (see README.md in that folder).
+  - Voice acting was removed (audio/voice deleted, clip map in ch01.json emptied). The dialogue box still plays clips if a line has any.
   - Case manager: `play_scene`, `play_story`, `play_opening_if_new` (plays scene01 then scene02 once, tracked in user://story_progress.json; skipped when headless). Director staged scenes: scene01 (city flyover), scene02 (law office with Elias + Arthur model), scene06/07 (3D courtroom). Other scenes fall back to subtitles on a dark card.
   - The old "Story" tab in the case book is switched off (ctx `scenes` is empty) because the user wants cutscenes in the world, like GTA.
 

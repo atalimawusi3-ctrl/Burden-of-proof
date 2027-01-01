@@ -30,28 +30,18 @@ func test_chapter_data_is_complete() -> void:
 		check(String(line["text"]).length() > 0, "line %s has text" % line["id"])
 
 
-func test_clip_map_points_at_real_files_used_once() -> void:
+func test_the_chapter_has_no_voice_clips() -> void:
 	var chapter := _chapter()
-	var used := {}
-	var lines := {}
+	check((chapter["clips"] as Dictionary).is_empty(), "voice acting is removed, lines play as text")
 	for line in StoryDataScript.all_lines(chapter):
-		lines[line["id"]] = true
-	for line_id in chapter["clips"]:
-		check(lines.has(line_id), "clip map entry %s is a real line" % line_id)
-		var paths := StoryDataScript.line_clips(chapter, line_id)
-		check(paths.size() == chapter["clips"][line_id].size(), "every clip for %s is in the project" % line_id)
-		for clip_id in chapter["clips"][line_id]:
-			check(not used.has(clip_id), "clip %s is used by one line only" % clip_id)
-			used[clip_id] = true
-	check(chapter["clips"]["CH01_ELIAS_002"].size() == 2, "Elias's second line spans two clips")
-	check(chapter["clips"]["CH01_ELIAS_015"] if chapter["clips"].has("CH01_ELIAS_015") else true, "no phantom Elias line")
+		check(StoryDataScript.line_clips(chapter, line["id"]).is_empty(), "%s has no clip" % line["id"])
 
 
 func test_runner_plays_the_office_scene() -> void:
 	var r := _runner("scene02")
 	var beat: Dictionary = r.next_beat()
 	check(beat["kind"] == "line" and beat["spk"] == "ELIAS" and beat["text"] == "You're late.", "scene two opens on Elias")
-	check(beat["clips"].size() == 1, "the opening line has its recording")
+	check(beat["clips"].is_empty(), "the opening line is text only")
 	check((beat["cues"] as Array).size() > 0, "the rain and typewriter cue ride on the first line")
 	var kinds := {}
 	while not r.is_finished():
