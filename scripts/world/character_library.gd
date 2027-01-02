@@ -15,6 +15,7 @@ const ROLES := {
 	"receptionist": {"file": "res://assets/characters/receptionist/receptionist.glb", "height": 1.65, "kind": ""},
 	"elias": {"file": "res://assets/characters/gordon/gordon.glb", "height": 1.82, "kind": ""},
 	"sloane": {"file": "res://assets/characters/sloane/sloane_rigged.glb", "height": 1.85, "kind": ""},
+	"whitmore": {"file": "res://assets/characters/whitmore/whitmore.glb", "height": 1.78, "kind": ""},
 	"officer": {"file": "res://assets/characters/officer/officer_rigged.glb", "height": 1.78, "kind": "bailiff"},
 }
 

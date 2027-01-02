@@ -4,6 +4,8 @@ extends Node
 ## through the dialogue) the earlier one is finished at once instead of leaving the body half way.
 
 const StageClips := preload("res://scripts/story/stage_clips.gd")
+signal finished  ## an action ran to its end (or was finished early by the next one)
+
 const TURN_SPEED := 4.0  ## radians per second
 
 const StageActorScript := preload("res://scripts/story/stage_actor.gd")
@@ -105,6 +107,7 @@ func snap() -> void:
 	_token += 1
 	if _final.is_empty():
 		return
+	finished.emit.call_deferred()
 	if _final.has("pos"):
 		figure.position = _final["pos"]
 	if _final.has("yaw"):
@@ -128,6 +131,7 @@ func walk(points: Array, end_facing: float) -> void:
 	if await _walk(points, end_facing, token):
 		play(idle_clip, 0.25)
 		_final = {}
+		finished.emit()
 
 
 func _walk(points: Array, end_facing: float, token: int) -> bool:
@@ -190,6 +194,16 @@ func sit(stand_pos: Vector3, facing_dir: float) -> void:
 	if not await _turn_to(facing_dir + yaw_fix, token):
 		return
 	await _sit(stand_pos, facing_dir, token)
+
+
+## Starts the scene already sitting: the body is put where sitting down from `stand_pos` would end.
+func start_seated(stand_pos: Vector3, facing_dir: float) -> void:
+	snap()
+	var final := _sit_final(stand_pos, facing_dir)
+	figure.position = final["pos"]
+	figure.rotation.y = facing_dir + yaw_fix
+	seated = true
+	play("sit_idle", 0.0)
 
 
 func _sit_final(stand_pos: Vector3, facing_dir: float) -> Dictionary:

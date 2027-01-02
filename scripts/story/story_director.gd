@@ -16,6 +16,10 @@ const OFFICE_DOOR := Vector3(2.45, 0.0, 2.45)
 const OFFICE_WAIT := Vector3(0.8, 0.0, 0.7)
 const ELIAS_STAND := Vector3(0.0, 0.0, -1.98)    ## in front of his chair, back to it
 const ARTHUR_STAND := Vector3(0.0, 0.0, -0.57)   ## in front of the client chair, back to it
+## The detention office (set space): the interview table is in the middle, the door in the east wall.
+const DETENTION_DOOR := Vector3(4.5, 0.0, 0.0)
+const WHIT_STAND := Vector3(0.0, 0.0, -0.58)     ## in front of his chair, back to it
+const BELL_STAND := Vector3(0.0, 0.0, 0.58)
 const ELIAS_SEAT_DROP := 0.0
 const ARTHUR_SEAT_DROP := 0.0
 
@@ -43,6 +47,10 @@ var _cast: Array = []
 var _elias: Node3D
 var _arthur: Node3D
 var _elias_actor: Node
+var _whit: Node3D
+var _officer: Node3D
+var _whit_actor: Node
+var _officer_actor: Node
 var _arthur_actor: Node
 var _gestures := 0
 var _sets := {}
@@ -104,8 +112,11 @@ func on_beat(beat: Dictionary) -> void:
 			_cut(_office_shot("elias" if spk == "ELIAS" else ("arthur" if spk == "ARTHUR" else "wide")))
 			_stage_office(String(beat["id"]), spk)
 		"scene03":
-			_cut(_active_set.shot("client" if spk == "WHIT" else ("arthur" if spk == "ARTHUR" else "wide")))
-			_act(spk == "WHIT")
+			_cut(_detention_shot("client" if spk == "WHIT" else ("arthur" if spk == "ARTHUR" else "wide")))
+			if _whit_actor != null:
+				_stage_detention(String(beat["id"]), spk)
+			else:
+				_act(spk == "WHIT")
 		"scene04":
 			_cut(_active_set.shot("clerk" if spk == "HOTEL" else ("arthur" if spk == "ARTHUR" else "wide")))
 			_act(spk == "HOTEL")
@@ -151,6 +162,10 @@ func cleanup(scene_id: String) -> void:
 	_arthur = null
 	_elias_actor = null
 	_arthur_actor = null
+	_whit = null
+	_officer = null
+	_whit_actor = null
+	_officer_actor = null
 	_actor = null
 	_shot = {}
 	if _active_set != null:
@@ -227,12 +242,7 @@ func _enter_set(kind: String) -> void:
 		_place(voice, "voice", false)
 		voice.setup("defense", 77, false, false)
 	elif kind == "detention_office":
-		var client: Node3D = CharacterLibrary.new_figure("")
-		_place(client, "client", false)
-		client.setup("witness", 1947, false, true)
-		_actor = client
-		var arthur: Node3D = PlayerModelScript.new()
-		_place(arthur, "arthur", true)
+		_enter_detention()
 	elif kind == "hotel_corridor":
 		var detective: Node3D = CharacterLibrary.new_figure("mercer")
 		_place(detective, "detective", false)
@@ -272,6 +282,93 @@ func _move(who: Node3D) -> void:
 		who.gesture()
 	elif _gestures % 4 == 0 and who.has_method("nod"):
 		who.nod()
+
+
+## Whitmore is already at the table; Arthur comes in through the door; the officer waits outside.
+func _enter_detention() -> void:
+	_whit = CharacterLibrary.new_figure("whitmore")
+	_active_set.add_child(_whit)
+	_whit.setup("witness", 1947, false, true)
+	_cast.append(_whit)
+	_arthur = PlayerModelScript.new()
+	_active_set.add_child(_arthur)
+	_cast.append(_arthur)
+	_officer = CharacterLibrary.new_figure("officer")
+	_active_set.add_child(_officer)
+	_officer.setup("bailiff", 3, false, true)
+	_officer.visible = false
+	_cast.append(_officer)
+	_whit_actor = StageActorScript.attach(_whit)
+	_arthur_actor = StageActorScript.attach(_arthur)
+	# The officer's rig is too small (9 bones) to take the clips, so he simply stands and is moved.
+	_officer_actor = null
+	if _whit_actor == null or _arthur_actor == null:
+		_whit_actor = null
+		_actor = _whit
+		_arthur.position = Vector3(0.8, 0.0, 0.2)
+		_arthur.rotation.y = PI
+		return
+	_whit_actor.start_seated(WHIT_STAND, PI)
+	_arthur_actor.place(Vector3(DETENTION_DOOR.x - 0.5, 0.0, 0.3), PI / 2.0)
+	_officer.position = DETENTION_DOOR + Vector3(0.3, 0.0, 0.0)
+	_officer.rotation.y = PI / 2.0
+
+
+## Scene 3: Arthur walks in and sits, Whitmore talks, then the officer takes him away.
+func _stage_detention(line_id: String, spk: String) -> void:
+	match line_id:
+		"CH01_WHIT_001":
+			_arthur_actor.walk([Vector3(1.4, 0, 0.58), BELL_STAND], 0.0)
+		"CH01_ARTHUR_011":
+			_arthur_actor.sit(BELL_STAND, 0.0)
+		"CH01_OFFICER_001":
+			_officer.visible = true
+			_slide(_officer, Vector3(1.15, 0, -0.6), 3.0)
+		"CH01_WHIT_019":
+			_whit_actor.stand_then_walk([], PI)
+		"CH01_ARTHUR_025":
+			_arthur_actor.stand_then_walk([], -PI / 2.0)
+		"CH01_WHIT_020":
+			_slide(_officer, DETENTION_DOOR, 4.0)
+			_whit_actor.walk([Vector3(1.3, 0, -0.58), DETENTION_DOOR + Vector3(-0.4, 0, 0)], -PI / 2.0)
+			_hide_after(_whit_actor, _whit)
+			_hide_after_slide(_officer, 4.0)
+	_whit_actor.talking(spk == "WHIT")
+	_arthur_actor.talking(false)
+
+
+func _slide(who: Node3D, to: Vector3, seconds: float) -> void:
+	var tween := create_tween()
+	tween.tween_property(who, "position", to, seconds).set_trans(Tween.TRANS_SINE)
+
+
+func _hide_after_slide(who: Node3D, seconds: float) -> void:
+	await get_tree().create_timer(seconds + 0.2).timeout
+	if is_instance_valid(who):
+		who.visible = false
+
+
+func _hide_after(actor: Node, who: Node3D) -> void:
+	await actor.finished
+	if is_instance_valid(who):
+		who.visible = false
+
+
+func _detention_shot(kind: String) -> Dictionary:
+	var s := _active_set
+	match kind:
+		"client":
+			return {"from": s.to_global(Vector3(1.6, 1.4, 1.9)), "to": s.to_global(Vector3(1.2, 1.4, 1.5)),
+					"look_from": s.to_global(Vector3(0.0, 1.2, -1.0)), "look_to": s.to_global(Vector3(0.0, 1.2, -1.0)),
+					"follow": _whit, "seconds": 10.0, "fov": 52.0}
+		"arthur":
+			return {"from": s.to_global(Vector3(-2.3, 1.4, -0.7)), "to": s.to_global(Vector3(-2.0, 1.4, -0.4)),
+					"look_from": s.to_global(Vector3(0.0, 1.2, 1.0)), "look_to": s.to_global(Vector3(0.0, 1.2, 1.0)),
+					"follow": _arthur, "seconds": 10.0, "fov": 52.0}
+		_:
+			return {"from": s.to_global(Vector3(-3.6, 2.4, 3.2)), "to": s.to_global(Vector3(-3.2, 2.2, 2.8)),
+					"look_from": s.to_global(Vector3(1.2, 1.0, 0.0)), "look_to": s.to_global(Vector3(1.2, 1.0, 0.0)),
+					"seconds": 14.0, "fov": 62.0}
 
 
 func _enter_office_set() -> void:

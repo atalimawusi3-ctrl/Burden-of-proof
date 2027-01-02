@@ -27,6 +27,10 @@
 			"text": "Thomas Reed, Judge Whitaker, Frank Mercer and the hotel receptionist: generated for the game with three.js"
 		},
 		{
+			"t": "text",
+			"text": "Samuel Whitmore: character model supplied by the developer"
+		},
+		{
 			"t": "credit",
 			"what": "Elias Vale",
 			"title": "Gordon - LOD Man character",

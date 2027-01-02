@@ -277,3 +277,11 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - `law_office.gd`: desk chair now faces the desk and sits at z -2.45; the client chair is square in front of the desk at z -0.1 (the second client chair is unchanged).
 - Render checks: `tools/capture_office_layout.gd` (top/door view of the seats) and `tools/capture_stage.gd` (plays scene 2 and saves /tmp/st_*.png).
 - Not done: no standing idle clip for Elias (he holds a still pose), no "slide the file" clip, other scenes are not choreographed yet.
+
+## Scene 3 (detention office) staged, Whitmore model
+- `assets/characters/whitmore/whitmore.glb` (user's model, 22 bones, its own Idle/Look_down/Nod/Speak/Walk clips) is the `whitmore` role in `character_library.gd`. The credits say "model supplied by the developer": put the real author/licence in `data/story/credits.json` if it has one.
+- `stage_clips.gd` now retargets two ways: rigs close to Mixamo's (Arthur, Elias) copy the rotations; rigs posed or built differently (Whitmore: identity bone frames and an A-pose) go through `_retarget_global` (model-space swing plus a rest alignment step). The switch is `MAX_SIMPLE_DELTA`.
+- The officer rig has only 9 bones and turned upside down with the clips, so the officer is not given stage clips: he is placed and slid (`_slide`). A full-skeleton officer model would let him walk and stand properly.
+- Set: `story_set.gd` detention office has the steel door in the east wall (the old free-standing slab is gone), an interview table and two chairs. Whitmore sits north of the table, Arthur south.
+- Blocking: `story_director._stage_detention`: Arthur walks in (WHIT_001) and sits (ARTHUR_011); the officer appears at OFFICER_001; both stand (WHIT_019, ARTHUR_025); Whitmore is led out at WHIT_020. Cameras follow the actors (`_detention_shot`).
+- `tools/capture_scene3.gd` renders the scene at each beat to /tmp/s3_*.png.

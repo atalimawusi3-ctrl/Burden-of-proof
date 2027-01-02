@@ -209,10 +209,29 @@ func _build_detention_office() -> void:
 	shell.add_box(Vector3(0.0, 2.0, -half_z + 0.08), Vector3(2.0, 1.25, 0.08), Color("#1c2425"))
 	for i in 9:
 		shell.add_box(Vector3(-0.9 + i * 0.225, 2.0, -half_z + 0.14), Vector3(0.035, 1.25, 0.05), Color("#9a9a8c"))
-	shell.add_box(Vector3(2.4, 1.4, 0.0), Vector3(0.08, 2.5, 1.0), Color("#3b3026"))
-	shell.add_box(Vector3(2.32, 1.4, 0.0), Vector3(0.04, 2.3, 0.08), Color("#b08d3c"))
+	# The steel door in the east wall, with its frame and handle.
+	shell.add_box(Vector3(half_x - 0.04, 1.15, 0.0), Vector3(0.08, 2.3, 1.1), Color("#3b3026"))
+	shell.add_box(Vector3(half_x - 0.08, 1.15, 0.0), Vector3(0.04, 2.4, 1.24), Color("#1d1813"))
+	shell.add_box(Vector3(half_x - 0.1, 1.05, 0.38), Vector3(0.06, 0.05, 0.16), Color("#b08d3c"))
+	# The interview table with a chair each side: Whitmore to the north, Arthur to the south.
+	shell.add_box(Vector3(0.0, 0.74, 0.0), Vector3(1.3, 0.06, 0.75), Color("#5a4631"))
+	for dx in [-0.58, 0.58]:
+		for dz in [-0.3, 0.3]:
+			shell.add_box(Vector3(dx, 0.36, dz), Vector3(0.06, 0.72, 0.06), Color("#2a2119"))
+	_interview_chair(shell, Vector3(0.0, 0.0, -1.05), -1.0)
+	_interview_chair(shell, Vector3(0.0, 0.0, 1.05), 1.0)
 	_finish(shell, ColorBatch.new())
 	_omni("DetentionFluorescent", Vector3(0, 2.9, 0), Color(0.78, 0.82, 0.78), 1.3, 9.0)
+
+## A plain wooden chair. `back_side` is -1 when the backrest is to the north, 1 when it is to the south.
+func _interview_chair(shell, pos: Vector3, back_side: float) -> void:
+	var wood := Color("#3e2f22")
+	shell.add_box(pos + Vector3(0, 0.48, 0), Vector3(0.5, 0.08, 0.5), wood)
+	shell.add_box(pos + Vector3(0, 0.78, back_side * 0.22), Vector3(0.5, 0.55, 0.06), wood.darkened(0.1))
+	for dx in [-0.2, 0.2]:
+		for dz in [-0.2, 0.2]:
+			shell.add_box(pos + Vector3(dx, 0.22, dz), Vector3(0.05, 0.44, 0.05), Color("#241810"))
+
 
 func _build_hotel_corridor() -> void:
 	var shell := ColorBatch.new()
