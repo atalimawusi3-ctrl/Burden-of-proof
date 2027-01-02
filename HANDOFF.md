@@ -307,3 +307,10 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - The second man (placeholder figure) stands by a new west-wall door, in shadow (a dark see-through layer over his meshes, `_in_shadow`). The leather chair moved left to clear the window.
 - One slow 60 s push-in camera for the whole scene, no cuts between speakers.
 - Bug fixed: Sloane's office was built at the same origin as the player's home (-400, 0, 400), so the home's bed and wardrobe showed up in the scene. It is now at (-400, 0, 2000).
+
+## Sloane's office is now the user's model
+- `assets/story/sloane_office.glb` (about 28k triangles, 5 omni lights, 4 textures, about 20 x 18 x 6 m; the desk faces the seating area, the big window is in the north wall behind it) replaces the code-built office. The box-built office stays only as a fallback if the file is missing (`StorySet._build_office_model`).
+- The telephone in the model is used as it is: its handset mesh (`Mesh51`) is given a pivot of its own and lifted to Sloane's ear by the director, then put back. The old code-made handset prop only exists in the fallback office.
+- Marks: Sloane at the window (1.7, 0, -5.0) with his back to the room; at the phone (1.5, 0, -3.1) behind the desk; the second man stands in front of the desk in shadow (-0.2, 0, 0.7). The near wing chair hides him at the start of the push-in; he shows as the camera comes closer. Move his mark in `StorySet.mark` if that should change.
+- Camera: one 60 s push-in, from the south-east corner (high, over the armchair) toward the desk and window.
+- `tools/capture_model_top.gd` renders any model from above and four sides (for placing marks).

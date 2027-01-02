@@ -19,10 +19,16 @@ var kind := ""
 var half_x := 3.0
 var half_z := 2.6
 var height := 3.2
-const HANDSET_REST := Vector3(-0.7, 0.93, -0.9)
-const HANDSET_EAR := Vector3(-0.83, 1.52, -1.78)
+## Sloane's office is the user's model too; the code-built office is the fallback.
+const OFFICE_MODEL := "res://assets/story/sloane_office.glb"
 
-var handset: MeshInstance3D   ## Sloane's telephone handset (the office set only)
+## Sloane's telephone handset (the office set only) and where it rests and sits at his ear.
+var handset: Node3D
+var handset_rest := Vector3(-0.7, 0.93, -0.9)
+var handset_ear := Vector3(-0.83, 1.52, -1.78)
+var handset_rest_tilt := PI / 2.0
+var handset_ear_tilt := 0.2
+var _model_office := false
 var _model_lobby := false   ## true when the lobby is the user's model
 
 
@@ -31,9 +37,10 @@ func setup(set_kind: String) -> void:
 	name = set_kind.capitalize().replace(" ", "")
 	match kind:
 		"unknown_office":
-			half_x = 3.0
-			half_z = 2.6
-			_build_unknown_office()
+			if not _build_office_model():
+				half_x = 3.0
+				half_z = 2.6
+				_build_unknown_office()
 		"hotel_lobby":
 			if not _build_lobby_model():
 				half_x = 4.0
@@ -56,11 +63,11 @@ func setup(set_kind: String) -> void:
 func mark(mark_name: String) -> Dictionary:
 	match kind + ":" + mark_name:
 		"unknown_office:sloane":   # at the window with his back to the room
-			return {"pos": Vector3(0.35, 0.0, -2.1), "yaw": 0.0}
+			return {"pos": Vector3(1.7, 0.0, -5.0), "yaw": 0.0} if _model_office else {"pos": Vector3(0.35, 0.0, -2.1), "yaw": 0.0}
 		"unknown_office:phone":    # behind the desk, at the telephone
-			return {"pos": Vector3(-0.7, 0.0, -1.85), "yaw": PI}
-		"unknown_office:voice":    # by the door, in shadow
-			return {"pos": Vector3(-2.15, 0.0, 1.35), "yaw": -0.6}
+			return {"pos": Vector3(1.5, 0.0, -3.1), "yaw": PI} if _model_office else {"pos": Vector3(-0.7, 0.0, -1.85), "yaw": PI}
+		"unknown_office:voice":    # in front of the desk, in shadow
+			return {"pos": Vector3(-0.2, 0.0, 0.7), "yaw": -0.3} if _model_office else {"pos": Vector3(-2.15, 0.0, 1.35), "yaw": -0.6}
 		"hotel_lobby:clerk":
 			return {"pos": Vector3(0.0, 0.0, -8.6), "yaw": PI} if _model_lobby else {"pos": Vector3(0.4, 0.0, -2.25), "yaw": PI}
 		"hotel_lobby:arthur":
@@ -77,6 +84,8 @@ func mark(mark_name: String) -> Dictionary:
 
 
 func shot(shot_name: String) -> Dictionary:
+	if kind == "unknown_office" and shot_name == "push" and _model_office:
+		return _shot(Vector3(6.2, 2.9, 3.8), Vector3(4.7, 2.5, -1.0), Vector3(-0.4, 1.2, -2.0), Vector3(1.4, 1.4, -3.6), 60.0, 52.0)
 	if kind == "unknown_office" and shot_name == "push":
 		# One slow drift for the whole scene: from the glass on the desk toward Sloane.
 		return _shot(Vector3(2.4, 1.5, 2.4), Vector3(1.1, 1.6, 0.8), Vector3(-0.6, 1.2, -0.2), Vector3(-0.3, 1.5, -2.0), 60.0, 58.0)
@@ -130,6 +139,42 @@ func global_yaw(local_yaw: float) -> float:
 
 # ---- sloane's office ---------------------------------------------------------------
 
+## Loads the office model (floor at y 0, the window in the north wall behind the desk). The handset of
+## the telephone in the model is moved by the director, so it gets a pivot of its own. Returns false if
+## the file is missing, and the box-built office is made instead.
+func _build_office_model() -> bool:
+	var packed := load(OFFICE_MODEL) as PackedScene
+	if packed == null:
+		return false
+	var room := packed.instantiate()
+	add_child(room)
+	half_x = 10.0
+	half_z = 9.0
+	height = 6.0
+	for light in room.find_children("*", "Light3D", true, false):
+		(light as Light3D).shadow_enabled = false
+	_model_office = true
+	var bar := room.find_child("Mesh51", true, false) as MeshInstance3D
+	if bar != null:
+		var centre: Vector3 = (bar.global_transform * bar.get_aabb()).get_center()
+		var pivot := Node3D.new()
+		pivot.name = "Handset"
+		room.add_child(pivot)
+		pivot.position = centre
+		bar.reparent(pivot, false)
+		bar.position = -centre
+		handset = pivot
+		handset_rest = centre
+		handset_rest_tilt = 0.0
+		var phone: Vector3 = mark("phone")["pos"]
+		handset_ear = phone + Vector3(-0.13, 1.52, 0.07)
+		handset_ear_tilt = PI / 2.0 - 0.15
+	else:
+		handset = Node3D.new()
+		add_child(handset)
+	return true
+
+
 func _build_unknown_office() -> void:
 	var shell := ColorBatch.new()
 	_room_shell(shell, Color("#4a5452"), Color("#2c1f17"), Color("#7d7766"), Color("#17110c"))
@@ -179,8 +224,8 @@ func _build_unknown_office() -> void:
 	var black := StandardMaterial3D.new()
 	black.albedo_color = Color("#222226")
 	handset.material_override = black
-	handset.position = HANDSET_REST
-	handset.rotation.z = PI / 2.0
+	handset.position = handset_rest
+	handset.rotation.z = handset_rest_tilt
 	add_child(handset)
 	_omni("DeskLamp", Vector3(0.95, 1.4, -0.7), Color(1.0, 0.72, 0.42), 1.8, 6.0)
 	_omni("WindowGlow", Vector3(0, 2.0, -half_z + 0.6), Color(0.45, 0.55, 0.75), 0.55, 4.5)

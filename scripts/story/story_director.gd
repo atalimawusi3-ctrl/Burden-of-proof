@@ -295,8 +295,8 @@ func _enter_set(kind: String) -> void:
 		_place(voice, "voice", false)
 		voice.setup("defense", 77, false, false)
 		_in_shadow(voice)
-		_active_set.handset.position = _active_set.HANDSET_REST
-		_active_set.handset.rotation.z = PI / 2.0
+		_active_set.handset.position = _active_set.handset_rest
+		_active_set.handset.rotation.z = _active_set.handset_rest_tilt
 	elif kind == "detention_office":
 		_enter_detention()
 	elif kind == "hotel_corridor":
@@ -400,12 +400,12 @@ func _stage_sloane(line_id: String) -> void:
 			tween.tween_property(_actor, "rotation:y", float(phone["yaw"]), 1.4)
 			var lift := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			lift.tween_interval(1.2)
-			lift.tween_property(_active_set.handset, "position", _active_set.HANDSET_EAR, 0.9)
-			lift.parallel().tween_property(_active_set.handset, "rotation:z", 0.2, 0.9)
+			lift.tween_property(_active_set.handset, "position", _active_set.handset_ear, 0.9)
+			lift.parallel().tween_property(_active_set.handset, "rotation:z", _active_set.handset_ear_tilt, 0.9)
 		"CH01_SLOANE_010":
 			var put := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			put.tween_property(_active_set.handset, "position", _active_set.HANDSET_REST, 0.8)
-			put.parallel().tween_property(_active_set.handset, "rotation:z", PI / 2.0, 0.8)
+			put.tween_property(_active_set.handset, "position", _active_set.handset_rest, 0.8)
+			put.parallel().tween_property(_active_set.handset, "rotation:z", _active_set.handset_rest_tilt, 0.8)
 
 
 ## Scene 5: Mercer waits at the far end, walks down the corridor, and at the end turns and leaves.
