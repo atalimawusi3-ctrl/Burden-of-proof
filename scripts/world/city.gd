@@ -39,6 +39,10 @@ const SITE_NAMES := {
 	"HallRecords": "Hall of Records",
 }
 
+## Sites whose marker in the model sits where nobody can stand (the middle of a building block).
+## They are moved to the block's street face, like the other sites, so the player can reach them.
+const SITE_MOVES := {"CrimeScene": Vector3(-40.0, 0.0, -13.0)}
+
 ## Playable area, slightly inside the model's ground so nobody walks off the edge.
 const BOUNDS_MIN := WorldLayout.BOUNDS_MIN
 const BOUNDS_MAX := WorldLayout.BOUNDS_MAX
@@ -207,7 +211,7 @@ func get_site_name(site_id: String) -> String:
 func _collect_sites() -> void:
 	for node in _model.find_children(SITE_PREFIX + "*", "Node3D", true, false):
 		var site_id := String(node.name).trim_prefix(SITE_PREFIX)
-		sites[site_id] = (node as Node3D).global_position
+		sites[site_id] = SITE_MOVES.get(site_id, (node as Node3D).global_position)
 		_add_site_trigger(site_id, sites[site_id])
 	# Sites of the districts built from boxes: they are not in the model.
 	for site_id in WorldLayout.NEW_SITES:

@@ -1,4 +1,5 @@
 extends "res://tests/test_case.gd"
+const SITE_RADIUS_SLACK := 2.0
 
 const Gen = preload("res://scripts/cases/case_generator.gd")
 const Validator = preload("res://scripts/cases/case_validator.gd")
@@ -27,3 +28,10 @@ func test_the_manager_takes_grants_and_reports_the_story_case() -> void:
 	manager.closed_cases.append({"seed": str(Gen.story_seed("ch01")), "crime": "murder", "result": "won"})
 	check(manager.story_case_closed("ch01"), "closed once the ledger has it")
 	manager.free()
+
+
+func test_the_caldwell_site_is_reachable_from_the_street() -> void:
+	var city_script := load("res://scripts/world/city.gd")
+	var spot: Vector3 = city_script.SITE_MOVES["CrimeScene"]
+	# Block (-40, 0) is 28 m wide: anything within 14 m of its centre on both axes is inside the building.
+	check(absf(spot.x + 40.0) >= 14.0 - SITE_RADIUS_SLACK or absf(spot.z) >= 14.0 - SITE_RADIUS_SLACK, "the site sits on the block's street face")

@@ -17,6 +17,12 @@ const PANEL_RATIO := 0.40
 const CHARS_PER_SECOND := 55.0
 const AUTO_GAP := 0.7
 
+## Seconds the camera gets to glide toward a new speaker before the line appears (0 = no wait).
+## The story director sets it per scene.
+var speaker_lead := 0.0
+var _last_spk := ""
+var _leading := false
+
 var runner: RefCounted
 ## True when the scene plays over a live staged set: no dimming, wide bars, a lower subtitle panel.
 var cinematic := false
@@ -220,6 +226,7 @@ func _set_panel_height(for_choice: bool) -> void:
 func _advance_beat() -> void:
 	_stop_voice()
 	_cancel_wait()
+	_leading = false
 	if done:
 		return
 	current = runner.next_beat()
@@ -252,13 +259,31 @@ func _show_line() -> void:
 	_text_label.text = String(current["text"])
 	_text_label.visible_characters = 0
 	_hint.visible = false
+	var spk := String(current["spk"])
+	var lead := speaker_lead if (_last_spk != "" and spk != _last_spk) else 0.0
+	_last_spk = spk
 	var pause := float(current["pause"])
-	if pause > 0.0:
+	if lead > 0.0:
+		# The camera turns to the new speaker first; the words come a moment later.
+		_leading = true
+		_panel.visible = false
+		_wait = create_tween()
+		_wait.tween_interval(lead)
+		_wait.tween_callback(_end_lead)
+		if pause > 0.0:
+			_wait.tween_interval(minf(pause, 3.0))
+		_wait.tween_callback(_begin_line)
+	elif pause > 0.0:
 		_wait = create_tween()
 		_wait.tween_interval(minf(pause, 3.0))
 		_wait.tween_callback(_begin_line)
 	else:
 		_begin_line()
+
+
+func _end_lead() -> void:
+	_leading = false
+	_panel.visible = true
 
 
 func _begin_line() -> void:
@@ -376,6 +401,11 @@ func advance() -> void:
 		return
 	var kind := String(current.get("kind", ""))
 	if kind == "choice":
+		return
+	if _leading:
+		_cancel_wait()
+		_end_lead()
+		_begin_line()
 		return
 	if kind == "line" and _typing_running():
 		_typing.kill()

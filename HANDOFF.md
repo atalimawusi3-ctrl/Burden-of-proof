@@ -290,3 +290,8 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Scene 5 (corridor): Mercer walks down the corridor toward Arthur in steps, stops close, and on "Go home" turns with your `Turn_Briefcase.fbx` clip (registered as `turn_away`) and walks off. Cameras follow the actors. Mercer's 19-bone rig maps onto Mixamo names through `StageClips.ALIASES`.
 - Scene 4 (lobby): Arthur walks in to the desk; the receptionist uses her own Greet/Offer_keys clips. No guests yet: they come later as the user's own models, so none are placeholder-built.
 - Note: the turn clip is a briefcase turn, so Mercer's arm may hold a carrying pose for the turn (no prop).
+
+## Camera pacing and the Caldwell site
+- Scene 3 (detention office) holds one camera angle for the whole scene (the Whitmore-side shot, following Whitmore); it never cuts to a speaker.
+- Every other staged scene glides to the new shot over `GLIDE_SECONDS` (1.2 s) instead of snapping, and the dialogue box waits `speaker_lead` (1.1 s) when the speaker changes, so the camera is already turning before the words show. Tapping during the wait shows the line at once. The first shot of a scene is still a plain cut. Courtroom cuts glide for the same time.
+- The Caldwell building search site was at the centre of a 28 m building block, so nobody could reach it. `City.SITE_MOVES` puts it at (-40, 0, -13), the street face, like the other sites.

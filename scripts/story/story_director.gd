@@ -52,6 +52,11 @@ var _officer: Node3D
 var _whit_actor: Node
 var _officer_actor: Node
 var _mercer_actor: Node
+const GLIDE_SECONDS := 1.2
+var _glide := GLIDE_SECONDS
+var _glide_from := Transform3D.IDENTITY
+var _glide_fov := 60.0
+var _held_shot := ""
 var _arthur_actor: Node
 var _gestures := 0
 var _sets := {}
@@ -113,7 +118,10 @@ func on_beat(beat: Dictionary) -> void:
 			_cut(_office_shot("elias" if spk == "ELIAS" else ("arthur" if spk == "ARTHUR" else "wide")))
 			_stage_office(String(beat["id"]), spk)
 		"scene03":
-			_cut(_detention_shot("client" if spk == "WHIT" else ("arthur" if spk == "ARTHUR" else "wide")))
+			# One camera for the whole scene: it stays on this side of the table and never cuts to a speaker.
+			if _held_shot != "scene03":
+				_held_shot = "scene03"
+				_cut(_detention_shot("client"))
 			if _whit_actor != null:
 				_stage_detention(String(beat["id"]), spk)
 			else:
@@ -136,7 +144,7 @@ func on_beat(beat: Dictionary) -> void:
 			_cut(_active_set.shot("sloane" if spk == "SLOANE" else ("voice" if spk == "VOICE2" else "wide")))
 			_act(spk == "SLOANE")
 		"scene06", "scene07":
-			courtroom.cut_to(String(COURT_SHOTS.get(spk, "wide")), 0.5)
+			courtroom.cut_to(String(COURT_SHOTS.get(spk, "wide")), GLIDE_SECONDS)
 
 
 func _process(delta: float) -> void:
@@ -151,13 +159,39 @@ func _process(delta: float) -> void:
 	if follow is Node3D and is_instance_valid(follow):
 		look = (follow as Node3D).global_position + Vector3(0.0, 0.95, 0.0)
 	camera.look_at_from_position(pos, look)
+	if _glide < GLIDE_SECONDS:
+		_glide += delta
+		var g := clampf(_glide / GLIDE_SECONDS, 0.0, 1.0)
+		g = g * g * (3.0 - 2.0 * g)
+		var target := camera.global_transform
+		var blended := Transform3D(
+			Basis(_glide_from.basis.get_rotation_quaternion().slerp(target.basis.get_rotation_quaternion(), g)),
+			_glide_from.origin.lerp(target.origin, g))
+		camera.global_transform = blended
+		camera.fov = lerpf(_glide_fov, float(_shot.get("fov", 60.0)), g)
+	else:
+		camera.fov = float(_shot.get("fov", 60.0))
 
 
+## Moves to a new shot. The camera glides there over GLIDE_SECONDS instead of snapping; the first
+## shot of a scene (nothing to glide from) is a plain cut.
 func _cut(shot: Dictionary) -> void:
+	var first := _shot.is_empty()
 	_shot = shot
 	_shot_time = 0.0
-	camera.fov = float(shot.get("fov", 60.0))
-	camera.look_at_from_position(shot["from"], shot["look_from"])
+	if first:
+		_glide = GLIDE_SECONDS
+		camera.fov = float(shot.get("fov", 60.0))
+		camera.look_at_from_position(shot["from"], shot["look_from"])
+	else:
+		_glide = 0.0
+		_glide_from = camera.global_transform
+		_glide_fov = camera.fov
+
+
+## How long the words wait for the camera to reach a new speaker (the detention office never moves).
+func speaker_lead(scene_id: String) -> float:
+	return 0.0 if scene_id == "scene03" else 1.1
 
 
 # ---- after the scene ---------------------------------------------------------
@@ -178,6 +212,7 @@ func cleanup(scene_id: String) -> void:
 	_mercer_actor = null
 	_actor = null
 	_shot = {}
+	_held_shot = ""
 	if _active_set != null:
 		_active_set.visible = false
 		_active_set = null

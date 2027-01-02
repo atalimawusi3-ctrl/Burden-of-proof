@@ -674,6 +674,7 @@ func play_scene(scene_id: String, chapter_name := "ch01") -> bool:
 func _open_story_dialogue(box: Control, chapter: Dictionary, scene_id: String, staged: bool) -> void:
 	box.cinematic = staged
 	if staged:
+		box.speaker_lead = director.speaker_lead(scene_id)
 		box.beat_shown.connect(director.on_beat)
 	box.setup(chapter, scene_id)
 	_set_book_on_desk(false)
