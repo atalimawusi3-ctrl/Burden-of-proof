@@ -9,12 +9,17 @@ extends Node3D
 const RoomFill := preload("res://scripts/world/room_fill.gd")
 const ColorBatch := preload("res://scripts/world/color_batch.gd")
 
+## The hotel lobby is the user's model; the code-built lobby below is only the fallback if it is missing.
+const LOBBY_MODEL := "res://assets/story/argent_hotel_lobby.glb"
+const LOBBY_LIGHT_SCALE := 1.0   ## the model's own lights are used as they are, times this
+
 const KINDS := ["unknown_office", "hotel_lobby", "detention_office", "hotel_corridor"]
 
 var kind := ""
 var half_x := 3.0
 var half_z := 2.6
 var height := 3.2
+var _model_lobby := false   ## true when the lobby is the user's model
 
 
 func setup(set_kind: String) -> void:
@@ -26,9 +31,10 @@ func setup(set_kind: String) -> void:
 			half_z = 2.6
 			_build_unknown_office()
 		"hotel_lobby":
-			half_x = 4.0
-			half_z = 3.2
-			_build_hotel_lobby()
+			if not _build_lobby_model():
+				half_x = 4.0
+				half_z = 3.2
+				_build_hotel_lobby()
 		"detention_office":
 			half_x = 5.0
 			half_z = 4.0
@@ -50,9 +56,9 @@ func mark(mark_name: String) -> Dictionary:
 		"unknown_office:voice":
 			return {"pos": Vector3(-1.1, 0.0, 0.9), "yaw": -0.25}
 		"hotel_lobby:clerk":
-			return {"pos": Vector3(0.4, 0.0, -2.25), "yaw": PI}
+			return {"pos": Vector3(0.0, 0.0, -8.6), "yaw": PI} if _model_lobby else {"pos": Vector3(0.4, 0.0, -2.25), "yaw": PI}
 		"hotel_lobby:arthur":
-			return {"pos": Vector3(0.1, 0.0, 0.3), "yaw": 0.0}
+			return {"pos": Vector3(0.0, 0.0, -5.0), "yaw": 0.0} if _model_lobby else {"pos": Vector3(0.1, 0.0, 0.3), "yaw": 0.0}
 		"detention_office:client":
 			return {"pos": Vector3(-0.8, 0.0, -2.0), "yaw": PI}
 		"detention_office:arthur":
@@ -65,6 +71,14 @@ func mark(mark_name: String) -> Dictionary:
 
 
 func shot(shot_name: String) -> Dictionary:
+	if _model_lobby and kind == "hotel_lobby":
+		match shot_name:
+			"clerk":   # from the front-left, so Arthur at the desk is out of frame
+				return _shot(Vector3(-1.7, 2.0, -5.2), Vector3(-1.4, 2.0, -5.5), Vector3(0.0, 1.5, -8.6), Vector3(0.0, 1.5, -8.6), 10.0, 36.0)
+			"arthur":  # from behind the desk on her right, looking at Arthur's face
+				return _shot(Vector3(2.5, 1.7, -8.6), Vector3(2.1, 1.7, -8.3), Vector3(0.0, 1.6, -5.0), Vector3(0.0, 1.6, -5.0), 10.0, 42.0)
+			_:
+				return _shot(Vector3(4.2, 2.7, 7.8), Vector3(3.9, 2.6, 7.4), Vector3(0.0, 1.2, -5.5), Vector3(0.0, 1.2, -5.5), 14.0, 58.0)
 	match kind + ":" + shot_name:
 		"unknown_office:sloane":
 			return _shot(Vector3(0.9, 1.6, 1.4), Vector3(0.6, 1.6, 1.0), Vector3(0.1, 1.3, -1.85), Vector3(0.1, 1.3, -1.85), 10.0, 40.0)
@@ -149,6 +163,24 @@ func _build_unknown_office() -> void:
 
 
 # ---- the hotel lobby -----------------------------------------------------------------
+
+## Loads the lobby model (floor at y 0, door on the south side, desk on the north wall). Returns false
+## when it is missing, and the box-built lobby is made instead.
+func _build_lobby_model() -> bool:
+	var packed := load(LOBBY_MODEL) as PackedScene
+	if packed == null:
+		return false
+	var room := packed.instantiate()
+	add_child(room)
+	half_x = 12.0
+	half_z = 10.0
+	height = 8.0
+	for light in room.find_children("*", "Light3D", true, false):
+		(light as Light3D).shadow_enabled = false
+		(light as Light3D).light_energy *= LOBBY_LIGHT_SCALE
+	_model_lobby = true
+	return true
+
 
 func _build_hotel_lobby() -> void:
 	var shell := ColorBatch.new()

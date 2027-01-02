@@ -295,3 +295,9 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Scene 3 (detention office) holds one camera angle for the whole scene (the Whitmore-side shot, following Whitmore); it never cuts to a speaker.
 - Every other staged scene glides to the new shot over `GLIDE_SECONDS` (1.2 s) instead of snapping, and the dialogue box waits `speaker_lead` (1.1 s) when the speaker changes, so the camera is already turning before the words show. Tapping during the wait shows the line at once. The first shot of a scene is still a plain cut. Courtroom cuts glide for the same time.
 - The Caldwell building search site was at the centre of a 28 m building block, so nobody could reach it. `City.SITE_MOVES` puts it at (-40, 0, -13), the street face, like the other sites.
+
+## Argent Hotel lobby is now the user's model
+- `assets/story/argent_hotel_lobby.glb` (about 52k triangles, 6 omni lights, 5 textures, 24 x 20 x 8 m; door on the south side, reception desk on the north wall) replaces the code-built lobby. `StorySet._build_lobby_model()` loads it with shadows off; the old box-built lobby stays only as a fallback if the file is missing.
+- Marks: receptionist behind the desk at (0, 0, -8.6), Arthur at the desk (0, 0, -5.0); he starts at the door (0, 0, 7.0) and walks the length of the lobby on the first narration line. Shots: clerk (front-left, Arthur out of frame), Arthur (from behind the desk), wide (from the south-east, follows Arthur).
+- No guests yet: the user will add their own models later.
+- `tools/capture_lobby_model.gd` and `tools/capture_lobby.gd` render the model alone and scene 4 in the real world.

@@ -127,9 +127,13 @@ func on_beat(beat: Dictionary) -> void:
 			else:
 				_act(spk == "WHIT")
 		"scene04":
-			_cut(_active_set.shot("clerk" if spk == "HOTEL" else ("arthur" if spk == "ARTHUR" else "wide")))
+			var lobby_shot: Dictionary = _active_set.shot("clerk" if spk == "HOTEL" else ("arthur" if spk == "ARTHUR" else "wide"))
+			if spk != "HOTEL" and spk != "ARTHUR" and _active_set._model_lobby and _arthur != null:
+				lobby_shot["follow"] = _arthur   # the camera keeps Arthur in view as he crosses the lobby
+			_cut(lobby_shot)
 			if String(beat["id"]) == "CH01_NARR_012" and _arthur_actor != null:
-				_arthur_actor.walk([Vector3(0.1, 0.0, 0.3)], 0.0)   # in from the street to the desk
+				var desk: Dictionary = _active_set.mark("arthur")   # in from the street to the desk
+				_arthur_actor.walk([desk["pos"]], 0.0)
 			_act(spk == "HOTEL")
 		"scene05":
 			if _mercer_actor != null:
@@ -307,7 +311,8 @@ func _enter_set(kind: String) -> void:
 		_arthur = arthur
 		_arthur_actor = StageActorScript.attach(arthur)
 		if _arthur_actor != null:
-			_arthur_actor.place(Vector3(0.1, 0.0, 2.7), 0.0)
+			# He starts at the street door; the model lobby's door is at the far south end.
+			_arthur_actor.place(Vector3(0.0, 0.0, 7.0) if _active_set._model_lobby else Vector3(0.1, 0.0, 2.7), 0.0)
 
 
 ## Adds a person to the active set on one of its marks (`is_player_model`: that model faces +Z).
