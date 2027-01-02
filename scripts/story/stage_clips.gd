@@ -15,9 +15,10 @@ const FILES := {
 	"stand_up": "Sit_To_Stand.fbx",
 	"head_turn": "Cocky_Head_Turn.fbx",
 	"turn_away": "Turn_Briefcase.fbx",
+	"stand_idle": "Standing_Idle.fbx",
 }
-const LOOPING := ["walk", "sit_idle", "sit_talk"]
-const IN_PLACE := ["walk", "sit_idle", "sit_talk", "head_turn", "turn_away"]
+const LOOPING := ["walk", "sit_idle", "sit_talk", "stand_idle"]
+const IN_PLACE := ["walk", "sit_idle", "sit_talk", "head_turn", "turn_away", "stand_idle"]
 const SOURCE_ANIMATION := "mixamo_com"
 const CLIP_HIPS_HEIGHT := 0.9887   ## the standing hips height in the clips, in metres
 const MAX_SIMPLE_DELTA := 0.75   ## radians; above this the simple rest-pose retarget is not trusted
@@ -97,8 +98,8 @@ static func install(player: AnimationPlayer, skeleton: Skeleton3D) -> Dictionary
 		if clip == "head_turn":
 			standing_pose = _first_frame(anim)
 		holder.free()
-	if standing_pose != null:
-		library.add_animation("stand_idle", standing_pose)
+	if standing_pose != null and not library.has_animation("stand_idle"):
+		library.add_animation("stand_idle", standing_pose)   # only if the standing idle clip is missing
 	player.add_animation_library(LIBRARY, library)
 	return result
 

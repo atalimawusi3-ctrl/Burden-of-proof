@@ -54,3 +54,12 @@ func test_mercer_rig_names_map_to_mixamo() -> void:
 	check(StageClips.plain("upperArmL") == "LeftArm", "Mercer's plain rig names map onto Mixamo's")
 	check(StageClips.plain("hips") == "Hips", "hips maps")
 	check(StageClips.FILES.has("turn_away"), "the turn clip is registered")
+
+
+func test_standing_idle_is_a_real_looping_clip() -> void:
+	var figure := _elias()
+	var player: AnimationPlayer = figure.enable_stage_clips()
+	var anim := player.get_animation("stage/stand_idle")
+	check(anim != null and anim.length > 1.0, "the standing idle is a moving clip, not a single pose")
+	check(anim.loop_mode == Animation.LOOP_LINEAR, "the standing idle loops")
+	figure.free()

@@ -318,3 +318,6 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 ## New Elias Vale model
 - `assets/characters/elias/elias_vale.glb` (22 bones, own clips Idle-loop/Speak-loop/Nod/Look_down/Walk-loop, generated with three.js) replaces the old Gordon model, whose folder and CC BY credit were removed; the credits line now reads "Elias Vale: generated for the game with three.js". Role `elias` in `CharacterLibrary` points at it.
 - Scene 2 was re-rendered with it: the walk, sit, stand and turn clips retarget through the global path like Whitmore's.
+
+## Standing idle clip
+- `Standing_Idle.fbx` (from the user) is now the `stage/stand_idle` clip: a looping, in-place breathing idle used by every stage-clip figure that stands still (Elias, Whitmore, Arthur when he has no idle of his own). The old first-frame pose of the head turn is kept only as a fallback if the file is missing.
