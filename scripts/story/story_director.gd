@@ -51,6 +51,7 @@ var _whit: Node3D
 var _officer: Node3D
 var _whit_actor: Node
 var _officer_actor: Node
+var _mercer_actor: Node
 var _arthur_actor: Node
 var _gestures := 0
 var _sets := {}
@@ -119,10 +120,18 @@ func on_beat(beat: Dictionary) -> void:
 				_act(spk == "WHIT")
 		"scene04":
 			_cut(_active_set.shot("clerk" if spk == "HOTEL" else ("arthur" if spk == "ARTHUR" else "wide")))
+			if String(beat["id"]) == "CH01_NARR_012" and _arthur_actor != null:
+				_arthur_actor.walk([Vector3(0.1, 0.0, 0.3)], 0.0)   # in from the street to the desk
 			_act(spk == "HOTEL")
 		"scene05":
-			_cut(_active_set.shot("detective" if spk == "MERCER" else ("arthur" if spk == "ARTHUR" else "wide")))
-			_act(spk == "MERCER")
+			if _mercer_actor != null:
+				_cut(_corridor_shot("detective" if spk == "MERCER" else ("arthur" if spk == "ARTHUR" else "wide")))
+			else:
+				_cut(_active_set.shot("detective" if spk == "MERCER" else ("arthur" if spk == "ARTHUR" else "wide")))
+			if _mercer_actor != null:
+				_stage_corridor(String(beat["id"]), spk)
+			else:
+				_act(spk == "MERCER")
 		"scene08":
 			_cut(_active_set.shot("sloane" if spk == "SLOANE" else ("voice" if spk == "VOICE2" else "wide")))
 			_act(spk == "SLOANE")
@@ -166,6 +175,7 @@ func cleanup(scene_id: String) -> void:
 	_officer = null
 	_whit_actor = null
 	_officer_actor = null
+	_mercer_actor = null
 	_actor = null
 	_shot = {}
 	if _active_set != null:
@@ -250,6 +260,8 @@ func _enter_set(kind: String) -> void:
 		_actor = detective
 		var arthur: Node3D = PlayerModelScript.new()
 		_place(arthur, "arthur", true)
+		_arthur = arthur
+		_enter_corridor(detective, arthur)
 	else:
 		var clerk: Node3D = CharacterLibrary.new_figure("receptionist")
 		_place(clerk, "clerk", false)
@@ -257,6 +269,10 @@ func _enter_set(kind: String) -> void:
 		_actor = clerk
 		var arthur: Node3D = PlayerModelScript.new()
 		_place(arthur, "arthur", true)
+		_arthur = arthur
+		_arthur_actor = StageActorScript.attach(arthur)
+		if _arthur_actor != null:
+			_arthur_actor.place(Vector3(0.1, 0.0, 2.7), 0.0)
 
 
 ## Adds a person to the active set on one of its marks (`is_player_model`: that model faces +Z).
@@ -312,6 +328,65 @@ func _enter_detention() -> void:
 	_arthur_actor.place(Vector3(DETENTION_DOOR.x - 0.5, 0.0, 0.3), PI / 2.0)
 	_officer.position = DETENTION_DOOR + Vector3(0.3, 0.0, 0.0)
 	_officer.rotation.y = PI / 2.0
+
+
+## Scene 5: Mercer waits at the far end, walks down the corridor, and at the end turns and leaves.
+const CORRIDOR_MERCER_FAR := Vector3(0.0, 0.0, -4.2)
+const CORRIDOR_ARTHUR := Vector3(0.0, 0.0, 2.2)
+
+
+func _enter_corridor(detective: Node3D, arthur: Node3D) -> void:
+	_mercer_actor = StageActorScript.attach(detective)
+	_arthur_actor = StageActorScript.attach(arthur)
+	if _mercer_actor == null or _arthur_actor == null:
+		_mercer_actor = null
+		return
+	_arthur_actor.place(CORRIDOR_ARTHUR, 0.0)
+	_mercer_actor.place(CORRIDOR_MERCER_FAR, PI)
+	detective.visible = false
+
+
+## Cameras that follow the people: over Arthur's shoulder onto Mercer, and the other way round.
+func _corridor_shot(kind: String) -> Dictionary:
+	var s := _active_set
+	match kind:
+		"detective":
+			return {"from": s.to_global(Vector3(0.55, 1.6, 3.4)), "to": s.to_global(Vector3(0.5, 1.6, 3.0)),
+					"look_from": s.to_global(Vector3(0.0, 1.5, -2.0)), "look_to": s.to_global(Vector3(0.0, 1.5, -2.0)),
+					"follow": _actor, "seconds": 10.0, "fov": 46.0}
+		"arthur":
+			return {"from": s.to_global(Vector3(0.8, 1.6, -1.6)), "to": s.to_global(Vector3(0.7, 1.6, -1.3)),
+					"look_from": s.to_global(Vector3(0.0, 1.5, 2.0)), "look_to": s.to_global(Vector3(0.0, 1.5, 2.0)),
+					"follow": _arthur, "seconds": 10.0, "fov": 46.0}
+		_:
+			return s.shot("wide")
+
+
+func _stage_corridor(line_id: String, spk: String) -> void:
+	var toward_arthur := PI   # facing convention: 0 looks down -Z, PI down +Z
+	var toward_mercer := 0.0
+	match line_id:
+		"CH01_MERCER_001":
+			_actor.visible = true
+			_mercer_actor.walk([Vector3(0, 0, -1.8)], toward_arthur)
+		"CH01_MERCER_002":
+			_mercer_actor.walk([Vector3(0, 0, -1.2)], toward_arthur)
+		"CH01_MERCER_003":
+			_mercer_actor.walk([Vector3(0, 0, -0.2)], toward_arthur)
+		"CH01_MERCER_005":
+			_mercer_actor.turn(toward_arthur, true)
+		"CH01_ARTHUR_034":
+			_arthur_actor.walk([Vector3(0, 0, 1.6)], toward_mercer)
+		"CH01_MERCER_007":
+			_mercer_actor.walk([Vector3(0, 0, 0.5)], toward_arthur)
+		"CH01_MERCER_008":
+			_mercer_actor.walk([Vector3(0, 0, 0.3)], toward_arthur)
+		"CH01_MERCER_010":
+			await _mercer_actor.turn_away("walk")
+			_mercer_actor.walk([Vector3(0, 0, -1.5), CORRIDOR_MERCER_FAR], toward_mercer)
+			_hide_after(_mercer_actor, _actor)
+	_mercer_actor.talking(spk == "MERCER")
+	_arthur_actor.talking(false)
 
 
 ## Scene 3: Arthur walks in and sits, Whitmore talks, then the officer takes him away.

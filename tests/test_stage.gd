@@ -48,3 +48,9 @@ func test_an_interrupted_action_is_finished_at_its_end() -> void:
 	check(actor.seated, "snap leaves the actor seated")
 	check(figure.position.z < -2.0, "sitting moves the body back onto the chair")
 	figure.free()
+
+
+func test_mercer_rig_names_map_to_mixamo() -> void:
+	check(StageClips.plain("upperArmL") == "LeftArm", "Mercer's plain rig names map onto Mixamo's")
+	check(StageClips.plain("hips") == "Hips", "hips maps")
+	check(StageClips.FILES.has("turn_away"), "the turn clip is registered")

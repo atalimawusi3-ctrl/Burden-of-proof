@@ -176,6 +176,23 @@ func turn(end_facing: float, head := true) -> void:
 	_final = {}
 
 
+## Turns round on the spot with the 180-degree turn clip (the clip turns the body, so the figure is
+## rotated by the same half turn once it ends) and carries straight on into `then_clip`.
+func turn_away(then_clip := "") -> void:
+	var token := _begin()
+	if seated or not player.has_animation(StageClips.LIBRARY + "/turn_away"):
+		return
+	var end_yaw := figure.rotation.y + PI
+	_final = {"yaw": end_yaw, "clip": _rest_clip()}
+	play("turn_away", 0.15)
+	await get_tree().create_timer(clip_length("turn_away")).timeout
+	if token != _token:
+		return
+	figure.rotation.y = end_yaw
+	play(then_clip if then_clip != "" else _rest_clip(), 0.0)
+	_final = {}
+
+
 ## Walks the route, then sits back onto the chair behind the last point (facing `facing_dir`).
 func walk_then_sit(points: Array, facing_dir: float) -> void:
 	var token := _begin()

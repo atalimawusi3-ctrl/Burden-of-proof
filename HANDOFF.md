@@ -285,3 +285,8 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Set: `story_set.gd` detention office has the steel door in the east wall (the old free-standing slab is gone), an interview table and two chairs. Whitmore sits north of the table, Arthur south.
 - Blocking: `story_director._stage_detention`: Arthur walks in (WHIT_001) and sits (ARTHUR_011); the officer appears at OFFICER_001; both stand (WHIT_019, ARTHUR_025); Whitmore is led out at WHIT_020. Cameras follow the actors (`_detention_shot`).
 - `tools/capture_scene3.gd` renders the scene at each beat to /tmp/s3_*.png.
+
+## Scenes 4 and 5 staged
+- Scene 5 (corridor): Mercer walks down the corridor toward Arthur in steps, stops close, and on "Go home" turns with your `Turn_Briefcase.fbx` clip (registered as `turn_away`) and walks off. Cameras follow the actors. Mercer's 19-bone rig maps onto Mixamo names through `StageClips.ALIASES`.
+- Scene 4 (lobby): Arthur walks in to the desk; the receptionist uses her own Greet/Offer_keys clips. No guests yet: they come later as the user's own models, so none are placeholder-built.
+- Note: the turn clip is a briefcase turn, so Mercer's arm may hold a carrying pose for the turn (no prop).

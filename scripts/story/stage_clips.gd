@@ -14,9 +14,10 @@ const FILES := {
 	"sit_talk": "Sitting_Talking.fbx",
 	"stand_up": "Sit_To_Stand.fbx",
 	"head_turn": "Cocky_Head_Turn.fbx",
+	"turn_away": "Turn_Briefcase.fbx",
 }
 const LOOPING := ["walk", "sit_idle", "sit_talk"]
-const IN_PLACE := ["walk", "sit_idle", "sit_talk", "head_turn"]
+const IN_PLACE := ["walk", "sit_idle", "sit_talk", "head_turn", "turn_away"]
 const SOURCE_ANIMATION := "mixamo_com"
 const CLIP_HIPS_HEIGHT := 0.9887   ## the standing hips height in the clips, in metres
 const MAX_SIMPLE_DELTA := 0.75   ## radians; above this the simple rest-pose retarget is not trusted
@@ -24,7 +25,19 @@ const CLIP_WALK_SPEED := 1.4917    ## metres per second the walk covers at speed
 
 
 ## Plain bone name: "mixamorig7_Hips" and "mixamorig_Hips_01" are both "Hips".
+## Models with a plain (non-Mixamo) rig, such as Mercer's: their bone names map onto Mixamo's.
+const ALIASES := {
+	"hips": "Hips", "spine": "Spine", "chest": "Spine1", "neck": "Neck", "head": "Head",
+	"shoulderL": "LeftShoulder", "upperArmL": "LeftArm", "forearmL": "LeftForeArm", "handL": "LeftHand",
+	"shoulderR": "RightShoulder", "upperArmR": "RightArm", "forearmR": "RightForeArm", "handR": "RightHand",
+	"thighL": "LeftUpLeg", "shinL": "LeftLeg", "footL": "LeftFoot",
+	"thighR": "RightUpLeg", "shinR": "RightLeg", "footR": "RightFoot",
+}
+
+
 static func plain(bone: String) -> String:
+	if ALIASES.has(bone):
+		return ALIASES[bone]
 	var n := bone
 	if n.begins_with("mixamorig"):
 		n = n.substr(9)
