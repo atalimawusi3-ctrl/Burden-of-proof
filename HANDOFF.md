@@ -279,7 +279,7 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Not done: no standing idle clip for Elias (he holds a still pose), no "slide the file" clip, other scenes are not choreographed yet.
 
 ## Scene 3 (detention office) staged, Whitmore model
-- `assets/characters/whitmore/whitmore.glb` (user's model, 22 bones, its own Idle/Look_down/Nod/Speak/Walk clips) is the `whitmore` role in `character_library.gd`. The credits say "model supplied by the developer": put the real author/licence in `data/story/credits.json` if it has one.
+- `assets/characters/whitmore/whitmore.glb` (user's model, 22 bones, its own Idle/Look_down/Nod/Speak/Walk clips) is the `whitmore` role in `character_library.gd`. Credited as generated with three.js.
 - `stage_clips.gd` now retargets two ways: rigs close to Mixamo's (Arthur, Elias) copy the rotations; rigs posed or built differently (Whitmore: identity bone frames and an A-pose) go through `_retarget_global` (model-space swing plus a rest alignment step). The switch is `MAX_SIMPLE_DELTA`.
 - The officer rig has only 9 bones and turned upside down with the clips, so the officer is not given stage clips: he is placed and slid (`_slide`). A full-skeleton officer model would let him walk and stand properly.
 - Set: `story_set.gd` detention office has the steel door in the east wall (the old free-standing slab is gone), an interview table and two chairs. Whitmore sits north of the table, Arthur south.
