@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://chmmcqrk3ybkr"
-path="res://.godot/imported/gordon.glb-ca65052f16d2b9f4855988f6bd1f0d05.scn"
+uid="uid://xi7yaf7kb5a4"
+path="res://.godot/imported/elias_vale.glb-7e5666b4018168464084072c1ee080a2.scn"
 
 [deps]
 
-source_file="res://assets/characters/gordon/gordon.glb"
-dest_files=["res://.godot/imported/gordon.glb-ca65052f16d2b9f4855988f6bd1f0d05.scn"]
+source_file="res://assets/characters/elias/elias_vale.glb"
+dest_files=["res://.godot/imported/elias_vale.glb-7e5666b4018168464084072c1ee080a2.scn"]
 
 [params]
 

@@ -31,12 +31,8 @@
 			"text": "Samuel Whitmore: generated for the game with three.js"
 		},
 		{
-			"t": "credit",
-			"what": "Elias Vale",
-			"title": "Gordon - LOD Man character",
-			"by": "Egunoff",
-			"licence": "CC BY 4.0",
-			"where": "sketchfab.com"
+			"t": "text",
+			"text": "Elias Vale: generated for the game with three.js"
 		},
 		{
 			"t": "credit",

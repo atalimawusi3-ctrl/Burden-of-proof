@@ -314,3 +314,7 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Marks: Sloane at the window (1.7, 0, -5.0) with his back to the room; at the phone (1.5, 0, -3.1) behind the desk; the second man stands in front of the desk in shadow (-0.2, 0, 0.7). The near wing chair hides him at the start of the push-in; he shows as the camera comes closer. Move his mark in `StorySet.mark` if that should change.
 - Camera: one 60 s push-in, from the south-east corner (high, over the armchair) toward the desk and window.
 - `tools/capture_model_top.gd` renders any model from above and four sides (for placing marks).
+
+## New Elias Vale model
+- `assets/characters/elias/elias_vale.glb` (22 bones, own clips Idle-loop/Speak-loop/Nod/Look_down/Walk-loop, generated with three.js) replaces the old Gordon model, whose folder and CC BY credit were removed; the credits line now reads "Elias Vale: generated for the game with three.js". Role `elias` in `CharacterLibrary` points at it.
+- Scene 2 was re-rendered with it: the walk, sit, stand and turn clips retarget through the global path like Whitmore's.
