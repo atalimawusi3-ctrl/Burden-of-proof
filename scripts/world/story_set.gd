@@ -19,6 +19,10 @@ var kind := ""
 var half_x := 3.0
 var half_z := 2.6
 var height := 3.2
+const HANDSET_REST := Vector3(-0.7, 0.93, -0.9)
+const HANDSET_EAR := Vector3(-0.83, 1.52, -1.78)
+
+var handset: MeshInstance3D   ## Sloane's telephone handset (the office set only)
 var _model_lobby := false   ## true when the lobby is the user's model
 
 
@@ -51,10 +55,12 @@ func setup(set_kind: String) -> void:
 ## Where a person stands: local position and the yaw they face (Godot yaw: 0 faces -Z).
 func mark(mark_name: String) -> Dictionary:
 	match kind + ":" + mark_name:
-		"unknown_office:sloane":
-			return {"pos": Vector3(0.1, 0.0, -1.85), "yaw": PI}
-		"unknown_office:voice":
-			return {"pos": Vector3(-1.1, 0.0, 0.9), "yaw": -0.25}
+		"unknown_office:sloane":   # at the window with his back to the room
+			return {"pos": Vector3(0.35, 0.0, -2.1), "yaw": 0.0}
+		"unknown_office:phone":    # behind the desk, at the telephone
+			return {"pos": Vector3(-0.7, 0.0, -1.85), "yaw": PI}
+		"unknown_office:voice":    # by the door, in shadow
+			return {"pos": Vector3(-2.15, 0.0, 1.35), "yaw": -0.6}
 		"hotel_lobby:clerk":
 			return {"pos": Vector3(0.0, 0.0, -8.6), "yaw": PI} if _model_lobby else {"pos": Vector3(0.4, 0.0, -2.25), "yaw": PI}
 		"hotel_lobby:arthur":
@@ -71,6 +77,9 @@ func mark(mark_name: String) -> Dictionary:
 
 
 func shot(shot_name: String) -> Dictionary:
+	if kind == "unknown_office" and shot_name == "push":
+		# One slow drift for the whole scene: from the glass on the desk toward Sloane.
+		return _shot(Vector3(2.4, 1.5, 2.4), Vector3(1.1, 1.6, 0.8), Vector3(-0.6, 1.2, -0.2), Vector3(-0.3, 1.5, -2.0), 60.0, 58.0)
 	if _model_lobby and kind == "hotel_lobby":
 		match shot_name:
 			"clerk":   # from the front-left, so Arthur at the desk is out of frame
@@ -134,8 +143,9 @@ func _build_unknown_office() -> void:
 	var walnut := Color("#4a2e1c")
 	shell.add_box(Vector3(0, 0.76, -1.0), Vector3(2.4, 0.07, 1.0), walnut)
 	shell.add_box(Vector3(0, 0.38, -0.85), Vector3(2.2, 0.72, 0.6), walnut.darkened(0.25))
-	shell.add_box(Vector3(0.05, 0.55, -2.35), Vector3(0.8, 0.12, 0.7), Color("#2a1410"))
-	shell.add_box(Vector3(0.05, 1.15, -2.62), Vector3(0.84, 1.1, 0.12), Color("#2a1410"))
+	# The leather chair is pushed back to the left, so Sloane can stand at the window.
+	shell.add_box(Vector3(-1.5, 0.55, -2.2), Vector3(0.8, 0.12, 0.7), Color("#2a1410"))
+	shell.add_box(Vector3(-1.5, 1.15, -2.47), Vector3(0.84, 1.1, 0.12), Color("#2a1410"))
 	shell.add_box(Vector3(-0.2, 0.45, 0.2), Vector3(0.5, 0.08, 0.5), Color("#3a2216"))
 	shell.add_box(Vector3(-0.2, 0.8, 0.43), Vector3(0.5, 0.7, 0.07), Color("#3a2216"))
 	# On the desk: whiskey glass and decanter, telephone, blotter, lamp, an ashtray.
@@ -155,11 +165,27 @@ func _build_unknown_office() -> void:
 	shell.add_cylinder(Vector3(half_x - 0.04, 2.3, 0.0), 0.28, 0.28, 0.05, Color("#c9bda2"), 14, Basis(Vector3.BACK, PI / 2.0))
 	shell.add_box(Vector3(half_x - 0.075, 2.32, 0.0), Vector3(0.02, 0.02, 0.2), Color("#15100c"))
 	shell.add_box(Vector3(0.0, 0.015, -0.2), Vector3(3.4, 0.03, 2.8), Color("#3b1f1c"))
+	# The door in the west wall, where the second man waits.
+	shell.add_box(Vector3(-half_x + 0.04, 1.1, 1.5), Vector3(0.08, 2.2, 1.0), Color("#2a1a10"))
+	shell.add_box(Vector3(-half_x + 0.07, 1.05, 1.15), Vector3(0.05, 0.05, 0.12), Color("#b08d3c"))
 	_finish(shell, glow)
+	# The telephone handset is a prop of its own, so the director can lift it to Sloane's ear.
+	handset = MeshInstance3D.new()
+	handset.name = "Handset"
+	var bar := CapsuleMesh.new()
+	bar.radius = 0.028
+	bar.height = 0.22
+	handset.mesh = bar
+	var black := StandardMaterial3D.new()
+	black.albedo_color = Color("#222226")
+	handset.material_override = black
+	handset.position = HANDSET_REST
+	handset.rotation.z = PI / 2.0
+	add_child(handset)
 	_omni("DeskLamp", Vector3(0.95, 1.4, -0.7), Color(1.0, 0.72, 0.42), 1.8, 6.0)
 	_omni("WindowGlow", Vector3(0, 2.0, -half_z + 0.6), Color(0.45, 0.55, 0.75), 0.55, 4.5)
 	_omni("Fill", Vector3(0, 2.7, 1.0), Color(0.9, 0.75, 0.55), 1.1, 8.0)
-	_omni("VoiceLight", Vector3(-0.4, 2.0, 0.2), Color(1.0, 0.8, 0.6), 0.9, 4.0)
+	_omni("VoiceLight", Vector3(-0.4, 2.0, 0.2), Color(1.0, 0.8, 0.6), 0.3, 3.0)
 
 
 # ---- the hotel lobby -----------------------------------------------------------------

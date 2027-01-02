@@ -26,7 +26,7 @@ const ARTHUR_SEAT_DROP := 0.0
 const STAGED := ["scene01", "scene02", "scene03", "scene04", "scene05", "scene06", "scene07", "scene08"]
 ## Scenes played in a small built set, far from the street: which set, and where it stands.
 const SET_FOR := {"scene03": "detention_office", "scene04": "hotel_lobby", "scene05": "hotel_corridor", "scene08": "unknown_office"}
-const SET_ORIGINS := {"detention_office": Vector3(-400, 0, 1200), "hotel_lobby": Vector3(-400, 0, 800), "hotel_corridor": Vector3(-400, 0, 1600), "unknown_office": Vector3(-400, 0, 400)}
+const SET_ORIGINS := {"detention_office": Vector3(-400, 0, 1200), "hotel_lobby": Vector3(-400, 0, 800), "hotel_corridor": Vector3(-400, 0, 1600), "unknown_office": Vector3(-400, 0, 2000)}
 ## Which courtroom shot covers each speaker.
 const COURT_SHOTS := {"JUDGE": "judge", "REED": "prosecutor", "MERCER": "witness", "WHIT": "witness",
 		"ARTHUR": "defense", "FINCH": "clerk", "OFFICER": "wide", "NARR": "wide"}
@@ -145,7 +145,11 @@ func on_beat(beat: Dictionary) -> void:
 			else:
 				_act(spk == "MERCER")
 		"scene08":
-			_cut(_active_set.shot("sloane" if spk == "SLOANE" else ("voice" if spk == "VOICE2" else "wide")))
+			# One slow push-in for the whole scene; the camera never cuts between the two men.
+			if _held_shot != "scene08":
+				_held_shot = "scene08"
+				_cut(_active_set.shot("push"))
+			_stage_sloane(String(beat["id"]))
 			_act(spk == "SLOANE")
 		"scene06", "scene07":
 			courtroom.cut_to(String(COURT_SHOTS.get(spk, "wide")), GLIDE_SECONDS)
@@ -290,6 +294,9 @@ func _enter_set(kind: String) -> void:
 		var voice: Node3D = CharacterLibrary.new_figure("")
 		_place(voice, "voice", false)
 		voice.setup("defense", 77, false, false)
+		_in_shadow(voice)
+		_active_set.handset.position = _active_set.HANDSET_REST
+		_active_set.handset.rotation.z = PI / 2.0
 	elif kind == "detention_office":
 		_enter_detention()
 	elif kind == "hotel_corridor":
@@ -368,6 +375,37 @@ func _enter_detention() -> void:
 	_arthur_actor.place(Vector3(DETENTION_DOOR.x - 0.5, 0.0, 0.3), PI / 2.0)
 	_officer.position = DETENTION_DOOR + Vector3(0.3, 0.0, 0.0)
 	_officer.rotation.y = PI / 2.0
+
+
+## Darkens a figure so it stands in shadow (a black see-through layer over every mesh).
+func _in_shadow(who: Node3D) -> void:
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.0, 0.0, 0.0, 0.72)
+	dark.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for mesh in who.find_children("*", "MeshInstance3D", true, false):
+		(mesh as MeshInstance3D).material_overlay = dark
+
+
+## Scene 8: Sloane stands at the window; when the telephone rings he turns, steps to the desk, lifts
+## the handset to his ear, and puts it back down when he hangs up.
+func _stage_sloane(line_id: String) -> void:
+	if _actor == null or _active_set == null:
+		return
+	match line_id:
+		"CH01_SLOANE_007":
+			var phone: Dictionary = _active_set.mark("phone")
+			var tween := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			tween.tween_property(_actor, "position", phone["pos"], 1.6)
+			tween.tween_property(_actor, "rotation:y", float(phone["yaw"]), 1.4)
+			var lift := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			lift.tween_interval(1.2)
+			lift.tween_property(_active_set.handset, "position", _active_set.HANDSET_EAR, 0.9)
+			lift.parallel().tween_property(_active_set.handset, "rotation:z", 0.2, 0.9)
+		"CH01_SLOANE_010":
+			var put := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			put.tween_property(_active_set.handset, "position", _active_set.HANDSET_REST, 0.8)
+			put.parallel().tween_property(_active_set.handset, "rotation:z", PI / 2.0, 0.8)
 
 
 ## Scene 5: Mercer waits at the far end, walks down the corridor, and at the end turns and leaves.

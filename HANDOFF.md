@@ -301,3 +301,9 @@ This section is the missing handoff. The plan comes from the user's chat with Ru
 - Marks: receptionist behind the desk at (0, 0, -8.6), Arthur at the desk (0, 0, -5.0); he starts at the door (0, 0, 7.0) and walks the length of the lobby on the first narration line. Shots: clerk (front-left, Arthur out of frame), Arthur (from behind the desk), wide (from the south-east, follows Arthur).
 - No guests yet: the user will add their own models later.
 - `tools/capture_lobby_model.gd` and `tools/capture_lobby.gd` render the model alone and scene 4 in the real world.
+
+## Scene 8 (Sloane's office) staged
+- Sloane stands at the window with his back to the room (his 9-bone model has no clips, so he is moved by tween). On "Yes?" (`CH01_SLOANE_007`) he turns, steps to the desk, and the telephone handset prop lifts to his ear; on `CH01_SLOANE_010` ("He hangs up") it goes back. The handset is a code-made draft prop (`StorySet.handset`), replaceable.
+- The second man (placeholder figure) stands by a new west-wall door, in shadow (a dark see-through layer over his meshes, `_in_shadow`). The leather chair moved left to clear the window.
+- One slow 60 s push-in camera for the whole scene, no cuts between speakers.
+- Bug fixed: Sloane's office was built at the same origin as the player's home (-400, 0, 400), so the home's bed and wardrobe showed up in the scene. It is now at (-400, 0, 2000).

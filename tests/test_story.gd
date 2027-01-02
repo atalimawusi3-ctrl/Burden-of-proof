@@ -233,3 +233,14 @@ func test_the_story_is_walked_by_missions_not_a_taxi() -> void:
 	check(not missions.enabled, "the missions stay off in headless runs, like the opening")
 	main.free()
 
+
+
+func test_story_sets_do_not_share_an_origin_with_the_home_or_office() -> void:
+	var director_script := load("res://scripts/story/story_director.gd")
+	var main_script := load("res://scripts/main.gd")
+	var seen := {}
+	for kind in director_script.SET_ORIGINS:
+		var at: Vector3 = director_script.SET_ORIGINS[kind]
+		check(not seen.has(at), "%s has its own origin" % kind)
+		seen[at] = true
+		check(at != main_script.HOME_ORIGIN and at != main_script.OFFICE_ORIGIN, "%s is away from the home and the office" % kind)
